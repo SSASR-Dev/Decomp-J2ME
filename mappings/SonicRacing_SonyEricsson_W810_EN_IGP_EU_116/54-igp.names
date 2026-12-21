@@ -1,0 +1,235 @@
+# InGamePromotion (Cls_v): Gameloft IGP client. See docs/architecture/igp.md
+# Page model: pages 0..promoCount-1 = one page per promoted game (JAD IGP-PROMOS), then promoPageIndex (generic PROMO page),
+# whatsNewPageIndex / bestSellersPageIndex (item lists), operatorPageIndex (operator catalogue) and landingPageIndex (only in operator-only mode).
+
+# ---- public API (called by RacingGame) ----
+M Cls_v m_a_233 initialize                     | initialize(MIDlet, Canvas, screenW, screenH): without a command listener
+M Cls_v m_a_234 initializeWithListener         | real initialize: stores screen metrics, reads dataIGP and the JAD URL properties
+M Cls_v m_a_83 isAvailable                     | true when at least one IGP page has a usable URL (used to show/hide the "More games" menu entry)
+M Cls_v m_a_80 getAvailabilityStatus           | 0 when available, -1 when not
+M Cls_v m_a_192 enterIGP                       | enterIGP(loadingMsg, language index): starts the IGP session (log string "enterIGP(...)")
+M Cls_v m_a_92 updateAndHandleKey              | per-frame state machine step with the pressed internal key (21 up, 23 left, 24 right, 25/27 select, 26 back, 32 down); returns true when IGP is finished and the game must resume
+M Cls_v m_a_206 paint                          | draws the current IGP state onto the canvas Graphics (also performs the pending platformRequest)
+M Cls_v m_a_251 setSuspended                   | true: game interrupted (state 0 or 2 -> 5, nothing is drawn); false: restore the previous state
+
+# ---- data file (dataIGP) access ----
+M Cls_v m_b_398 openDataTable                  | opens /dataIGP and reads u16 entry count + u32 offset table into dataOffsets
+M Cls_v m_a_82 releaseDataTable                | drops dataOffsets / cached entries and calls System.gc()
+M Cls_v m_a_93 readDataEntry                   | reads entry n (bytes dataOffsets[n]..dataOffsets[n+1], data begins at 2 + 4 * count); null if empty
+M Cls_v m_a_258 readU16                        | little endian u16 at readPosition, advances it
+M Cls_v m_a_261 readBlock                      | u16 length + that many bytes
+M Cls_v m_a_259 readImage                      | u16 length + PNG bytes -> Image
+M Cls_v m_a_267 createImage                    | Image.createImage(bytes, offset, length)
+M Cls_v m_a_262 readStringArray                | u16 count, then (u16 length + bytes) strings
+M Cls_v m_a_188 getAppProperty                 | MIDlet.getAppProperty (JAD / manifest)
+M Cls_v m_a_187 openResource                   | getResourceAsStream
+F Cls_v i_K dataEntryCount                     | number of u32 offsets in the dataIGP header (entries = count - 1)
+F Cls_v ai_b dataOffsets                       | u32 offsets of the entries, relative to the end of the offset table
+F Cls_v aab_a maybeCachedEntries               | entry cache, never filled (always null)
+F Cls_v i_L readPosition                       | cursor into the byte[] being parsed (shared by the read* helpers)
+F Cls_v str_d dataFileVersion                  | version string of dataIGP ("2.1"; "2.1z" selects 16 bit glyph x/y records)
+F Cls_v str_a classVersion                     | "2.1": IGP class version the data file must start with
+F Cls_v str_b signatureString                  | "IGP-Signature=2.1"
+F Cls_v i_c unusedInt                          | never used
+
+# ---- configuration / pages ----
+M Cls_v m_b_397 loadConfiguration              | reads dataIGP entry 0 (languages, promo keys, WN/BS/category keys, flags, version), builds the page tables and registers the URL of each page from the JAD
+M Cls_v m_a_296 assignTextIds                  | computes the localized-text ids that follow the per-promo captions (see textId fields)
+M Cls_v m_a_150 registerPage                   | registerPage(page, key, checks, propertyName, template): resolves the page URL (from URL-TEMPLATE-GAME / IGP-PROMOS / URL-<key>) and marks it available
+M Cls_v m_a_170 registerItemList               | registerItemList(list, keys, firstTextId, propertyName): resolves the per-item URLs of the What's New / Best Sellers lists
+M Cls_v m_a_193 isValueUsable                  | bit 1: non empty, bit 2: not "DEL", bit 4: not "NO"/"0" (JAD value switches a page off)
+M Cls_v m_a_199 resolveTemplateUrl             | looks up "<key>=<value>;" in a JAD property and substitutes it for "XXXX" in the URL template ("OP" key keeps the operator URL)
+M Cls_v m_b_396 countAvailablePages            | number of true entries in isPageAvailable
+M Cls_v m_c_488 findFirstAvailablePage         | index of the first available page or -1
+M Cls_v m_a_86 getDataEntryForPage             | dataIGP entry that holds the images of a page (4 promo, 5 promo page, 6 WN, 7 BS, 8 operator, extra)
+M Cls_v m_b_437 resetSession                   | resetSession(loadingMsg, language): resets state, creates the system font and the line width buffer
+M Cls_v m_g_575 touchRecordStore               | opens (creating if needed) and closes the RecordStore "igp19"; nothing is stored in it
+M Cls_v m_d_521 onPageSelected                 | per-page setup after a page change: list/button flags, caption id, button text id, scroll reset
+F Cls_v az_a maybeOperatorOnlyFlags            | flags read from dataIGP header; flag 0 true = extra landing page (landingPageIndex) instead of promo/WN/BS pages (unconfirmed meaning)
+F Cls_v ai_a maybeOperatorOnlyEntryIds         | data entry id for each flag in maybeOperatorOnlyFlags (positive when set, negative placeholder otherwise)
+F Cls_v i_a negativeEntryIdCounter             | counts down from -1 for disabled flag entries
+F Cls_v i_b lastEntryIdCounter                 | counts up from 8: id of the last assigned data entry
+F Cls_v i_k releaseDataStepId                  | loading step id after the last entry: releases the offset table
+F Cls_v i_l promoPageIndex                     | page index of the generic PROMO page (== promoCount)
+F Cls_v i_m whatsNewPageIndex                  | page index of the "What's New" list (WN)
+F Cls_v i_n bestSellersPageIndex               | page index of the "Best Sellers" list (BS)
+F Cls_v i_o operatorPageIndex                  | page index of the operator page (OP / catalogue link, "&ctg=CCTL")
+F Cls_v i_p landingPageIndex                   | page index of the extra landing page (only when the first flag is set)
+F Cls_v i_U promoCount                         | number of promoted games (IGP-PROMOS)
+F Cls_v i_V pageCount                          | total number of pages (promoCount + 4, +1 with the landing page)
+F Cls_v i_an availablePageCount                | number of pages with a usable URL; arrows are shown when > 1
+F Cls_v az_b isPageAvailable                   | per page: URL present and enabled
+F Cls_v astr_g pageUrls                        | per page: URL to open
+F Cls_v ai_e pageKinds                         | per page: 4 = single promoted game page, 5 = generic promo page
+F Cls_v i_ao promoLinkCounter                  | counts promo pages, used for "&ctg=SCnn" in the URL
+F Cls_v astr_a languageCodes                   | public: language codes in dataIGP ("EN", ...; "JP", "DOCOMO", "ZH-TW" get special handling)
+F Cls_v astr_c whatsNewKeys                    | WN item keys (last one = link to the full WN category)
+F Cls_v astr_d bestSellerKeys                  | BS item keys (last one = link to the full BS category)
+F Cls_v astr_e categoryKeys                    | category keys (WN, BS, PROMO, ZVIP, OP); only its length is used
+F Cls_v astr_b LIST_URL_PROPERTY_KEYS          | JAD keys for the list fallback URLs: URL-WN, URL-BS, URL
+F Cls_v str_e urlTemplate                      | JAD URL-TEMPLATE-GAME
+F Cls_v z_b isRedirectTemplate                 | the template contains "ingameads.gameloft.com/redir": append "&ctg=" and "&lg=<language>"
+F Cls_v z_c hasUrlTemplate                     | URL-TEMPLATE-GAME is present: URLs built with templates instead of per-page URL-* properties
+F Cls_v str_j operatorUrl                      | JAD URL-OPERATOR
+F Cls_v str_h promoText                        | JAD URL-PT: optional tagline (max 2 lines) shown on the promo page; "0" or invalid = none
+F Cls_v z_h isIgpAvailable                     | dataIGP loaded and at least one page usable
+F Cls_v i_av languageIndex                     | index into languageCodes of the current game language
+F Cls_v str_i loadingMessage                   | text shown on the loading screen (e.g. "Loading")
+
+# ---- list pages (What's New / Best Sellers) ----
+F Cls_v aaimage_a listIcons                    | [list][item] icon images (list 0 WN, 1 BS)
+F Cls_v aastr_a listUrls                       | [list][item] URL of each entry
+F Cls_v aai_a listItemIndices                  | [list][n] key index of the n-th usable item
+F Cls_v aai_b listItemTextIds                  | [list][key index] localized text id of the item label
+F Cls_v ai_d listItemCounts                    | per list: number of usable items
+F Cls_v i_ad currentList                       | list shown now (0 WN, 1 BS)
+F Cls_v i_ae listItemCount                     | items in the shown list
+F Cls_v i_af visibleRowCount                   | rows that fit on screen
+F Cls_v i_ag firstVisibleRow                   | scroll offset
+F Cls_v i_ah selectedItem                      | selected item index
+F Cls_v i_ai selectedRow                       | selected row relative to firstVisibleRow
+F Cls_v i_aj listX                             | left of the selection frame
+F Cls_v i_ak selectionY                        | top of the selection frame
+F Cls_v i_al listWidth                         | width of the selection frame
+F Cls_v i_am rowHeight                         | height of one list row
+F Cls_v z_k isListPage                         | current page is a WN/BS list
+M Cls_v m_c_514 drawItemList                   | draws the list rows with icons, labels, scroll arrows and the selection frame
+M Cls_v m_a_215 drawScrollArrow                | filled triangle arrow with an outline colour, up or down
+
+# ---- state machine ----
+F Cls_v i_X state                              | 0 loading step by step, 1 browsing, 2 loading the images of the new page, 3 confirm dialog (unreachable), 4 finished, 5 suspended, 6 open URL
+F Cls_v i_Y currentKey                         | internal key passed to updateAndHandleKey
+F Cls_v i_Z currentPage                        | page being shown
+F Cls_v i_aa savedState                        | state to restore after setSuspended(false)
+F Cls_v i_ab loadStep                          | current loading step (a dataIGP entry id; -1 allocates the image arrays)
+F Cls_v i_ac loadStepCount                     | steps to run before browsing (4 + pageCount); progress bar maximum
+F Cls_v z_g isActive                           | IGP session running
+F Cls_v z_n maybeIsHeadlessMode                | never set (always false): would make updateAndHandleKey return at once and paint nothing
+F Cls_v z_i maybeFinishOnDone                  | never set; only read together with z_n
+F Cls_v i_aA heldKey                           | never assigned (always 0); compared to 21/27/32 to highlight the pressed button/arrow
+F Cls_v z_m maybeIsFireReleased                | never set; false makes the pressed button look highlighted when heldKey == 27
+F Cls_v z_d isLeftArrowFlashing                | left page arrow pressed animation
+F Cls_v z_e isRightArrowFlashing               | right page arrow pressed animation
+F Cls_v i_W arrowFlashTicks                    | frames counted while an arrow flashes
+F Cls_v str_c pendingUrl                       | public: URL to open with platformRequest, consumed by openPendingUrl
+F Cls_v str_f maybePendingConfirmUrl           | never set; copied to pendingUrl in the unreachable confirm state
+F Cls_v str_g unusedString                     | never used
+F Cls_v z_f useCommandSoftKeys                 | host passed a CommandListener: soft keys are LCDUI Commands instead of drawn icons
+F Cls_v ov_a instance                          | the Runnable/CommandListener object registered on the canvas (public)
+F Cls_v commandListener_a hostCommandListener  | the game's own CommandListener, restored when IGP ends
+F Cls_v command_a okCommand                    | Command.OK (select / open link)
+F Cls_v command_b backCommand                  | Command.BACK (exit IGP)
+F Cls_v mIDlet_a midlet                        | MIDlet used for getAppProperty / platformRequest / notifyDestroyed
+F Cls_v canvas_a canvas                        | the game canvas
+F Cls_v z_l unusedFlagL                        | never used
+F Cls_v i_aB unusedIntB                        | never used
+F Cls_v i_aC unusedIntC                        | never used
+F Cls_v hashtable_a unusedTable                | never used
+M Cls_v m_h_587 openPendingUrl                 | platformRequest(pendingUrl), sleep 200 ms, notifyDestroyed (the game exits to the phone browser)
+M Cls_v m_a_256 setCommands                    | removes both Commands then adds okCommand / backCommand as requested
+M Cls_v m_f_561 removeCommands                 | removes and drops both Commands
+M Cls_v m_a_91 loadStep                        | performs one loading step: loads dataIGP entry n (0 table, 1 texts of the language, 2 font + glyph table, 3 UI images, 4 promo images, 5 promo page image, 6/7 list icons, 8 operator image)
+M Cls_v m_b_445 releaseResources               | frees page images; with true frees everything (font, UI images, texts)
+
+# ---- screen metrics ----
+F Cls_v i_aw screenWidth                       | canvas width
+F Cls_v i_ax screenHeight                      | canvas height
+F Cls_v i_ay screenCenterX                     | screenWidth / 2
+F Cls_v i_az screenCenterY                     | screenHeight / 2
+F Cls_v i_g topMargin                          | 5 percent of screenHeight: top of the Gameloft logo
+F Cls_v i_h buttonCenterYMiddle                | screenHeight / 2: vertical centre of the button on promo game pages
+F Cls_v i_i buttonCenterYBottom                | 93 percent of screenHeight: vertical centre of the button on the generic promo and operator pages
+F Cls_v i_e softKeyMarginLeft                  | 2: margin of the left soft key icon
+F Cls_v i_f softKeyMarginRight                 | 2: margin of the right soft key icon
+
+# ---- text ids (index into the localized text table of dataIGP entry 1) ----
+F Cls_v astr_f texts                           | localized strings of the current language (upper-cased, UTF-8 decoded)
+F Cls_v as_a textOffsets                       | start offset of each string in the UTF-8 byte block
+F Cls_v i_q landingHeadingTextId               | text measured on the landing page
+F Cls_v i_r landingBodyTextId                  | text drawn on the landing page
+F Cls_v i_s defaultButtonTextId                | button label on generic pages
+F Cls_v i_t promoButtonTextId                  | button label on single game pages
+F Cls_v i_u maybeWrappedTextIdU                | wrapped like a button label but never drawn
+F Cls_v i_v unusedTextIdV                      | reserved id, never used
+F Cls_v i_w okCommandTextId                    | label of okCommand
+F Cls_v i_x backCommandTextId                  | label of backCommand
+F Cls_v i_y maybeWrappedTextIdY                | wrapped like a button label but never drawn
+F Cls_v i_z unusedTextIdZ                      | reserved id, never used
+F Cls_v i_A unusedTextIdA                      | reserved id, never used
+F Cls_v i_B unusedTextIdB                      | reserved id, never used
+F Cls_v i_C confirmDialogTextId                | text of the (unreachable) confirm dialog
+F Cls_v i_D whatsNewFirstTextId                | text id of the first What's New item label
+F Cls_v i_E whatsNewLastTextId                 | text id of the last What's New item label
+F Cls_v i_F bestSellersFirstTextId             | text id of the first Best Sellers item label
+F Cls_v i_G bestSellersLastTextId              | text id of the last Best Sellers item label
+F Cls_v i_H unusedTextIdH                      | reserved id, never used
+F Cls_v i_I loadingTextId                      | text shown on the state 2 bar (loading a page)
+F Cls_v i_ap captionTextId                     | text id of the caption of the shown page (== currentPage)
+F Cls_v i_aq currentButtonTextId               | text id on the button of the shown page
+M Cls_v m_a_88 getText                         | "" + texts[id]
+M Cls_v m_i_599 wrapAllTexts                   | word-wraps the captions, button labels and list labels to the available width
+M Cls_v m_a_196 wrapText                       | wrapText(text, width, maxLines, isCjk): inserts '\n' at the break positions
+M Cls_v m_a_198 computeLineBreaks              | line break positions and widths into lineBreakBuffer (short[0] = line count, then position/width pairs)
+M Cls_v m_b_434 insertCjkBreakMarks            | adds '|' break marks after CJK punctuation, '\n' -> ' '; ZH-TW without any break is split in the middle
+M Cls_v m_c_511 removeBreakMarks               | removes the '|' marks
+M Cls_v m_c_489 formatPromoText                | validates promoText (charset, max 2 lines of screen width) and wraps it, upper-cased; null if invalid
+F Cls_v as_b lineBreakBuffer                   | shared short[50] result of computeLineBreaks
+
+# ---- bitmap font drawn from the dataIGP font image ----
+F Cls_v ab_a glyphTable                        | per character code: x, y, width, height of the glyph in the font image (4 bytes, or 6 with 16 bit x/y in "2.1z")
+F Cls_v i_aD glyphRecordExtraBytes             | 0, or 2 for "2.1z" data
+F Cls_v i_N glyphFieldX                        | offset of x in a glyph record (0)
+F Cls_v i_O glyphFieldY                        | offset of y in a glyph record (1, or 2)
+F Cls_v i_P glyphFieldWidth                    | offset of width in a glyph record (2, or 4)
+F Cls_v i_Q glyphFieldHeight                   | offset of height in a glyph record (3, or 5)
+F Cls_v aimage_a fontImages                    | the font image in three colours: [0] original (white), [1] recoloured 0x00B5EF (blue), [2] 0xFF0000 (red)
+F Cls_v i_R fontColorIndex                     | index into fontImages used by drawBitmapText (reset to 1 after each draw)
+F Cls_v i_M fontLineHeight                     | height of the space glyph record 32 (13 px normal)
+F Cls_v i_j letterSpacing                      | 0 when fontLineHeight == 13, else -1
+F Cls_v ai_c lineWidths                        | width of each text line of the last measured text (max 10 lines)
+F Cls_v i_S textBlockHeight                    | height of the last measured text
+F Cls_v i_T textBlockWidth                     | width of the widest line of the last measured text
+F Cls_v z_a measureOnly                        | one-shot: next drawBitmapText call only measures
+F Cls_v font_a loadingFont                     | Font.getFont(system, plain, small) for the loading screen text
+M Cls_v m_a_97 getGlyphField                   | getGlyphField(char, field): one byte (or u16 for x/y with 6 byte records) of the glyph record
+M Cls_v m_a_151 drawTextById                   | drawBitmapText of texts[id]
+M Cls_v m_a_201 drawString                     | drawString(text, g, width(ignored), x, y, anchor)
+M Cls_v m_a_200 drawBitmapText                 | measures (always) then draws multi-line text char by char with drawRegion; anchor flags LEFT 4/RIGHT 8/HCENTER 1/TOP 16/BOTTOM 32/VCENTER 2; '\n' and "\N" break lines (max 10)
+M Cls_v m_a_222 drawGlyph                      | drawRegion of one glyph from the font image
+M Cls_v m_a_272 recolorPngPalette              | patches palette entry n of a PNG (PLTE chunk) to an RGB colour and recomputes its CRC32, then decodes it
+
+# ---- UI images and drawing ----
+F Cls_v i_J uiImageCount                       | 14 images in dataIGP entry 3
+F Cls_v aimage_b uiImages                      | [0..3] trailing arrow chevrons (0 left pressed, 1 left, 2 right pressed, 3 right), [4..7] arrows (4 left pressed, 5 left, 6 right pressed, 7 right), [8] right soft key icon, [9] left soft key icon, [10] Gameloft logo, [11] "more" icon for the last list item, [12],[13] never loaded
+F Cls_v aimage_c pageImages                    | per page image (game promo art, operator image, ...)
+F Cls_v image_a promoBadgeImage                | language specific badge drawn at the bottom-right of the generic promo image
+F Cls_v image_b operatorTextImage              | image replacing the operator page text (JP / DOCOMO)
+F Cls_v image_l backgroundImage                | never assigned: optional page background (else filled with black or white)
+F Cls_v image_c overrideUiImage9               | never assigned: replaces uiImages[9]
+F Cls_v image_d overrideUiImage8               | never assigned: replaces uiImages[8]
+F Cls_v image_g overrideUiImage4               | never assigned: replaces uiImages[4]
+F Cls_v image_i overrideUiImage5               | never assigned: replaces uiImages[5]
+F Cls_v image_h overrideUiImage6               | never assigned: replaces uiImages[6]
+F Cls_v image_j overrideUiImage7               | never assigned: replaces uiImages[7]
+F Cls_v image_k overrideUiImage10              | never assigned: replaces uiImages[10]
+F Cls_v image_e overrideUiImage12              | never assigned: replaces uiImages[12]
+F Cls_v image_f overrideUiImage13              | never assigned: replaces uiImages[13]
+F Cls_v aimage_d unusedPromoImages             | allocated, never used
+F Cls_v i_d buttonFillColor                    | 0xCF0900: fill of the button (0xFF8000 in landing mode)
+F Cls_v z_j hasButton                          | the page shows the action button
+F Cls_v i_ar buttonWidth                       | text width + half a space
+F Cls_v i_as buttonHeight                      | text height + a third of a glyph height, made even
+F Cls_v i_at buttonX                           | left of the button
+F Cls_v i_au buttonY                           | top of the button
+F Cls_v b_a softKeyVisibleMask                 | bit 0 left icon, bit 1 right icon (both forced on when not using Commands)
+F Cls_v b_b unusedByte                         | only reset
+M Cls_v m_b_439 drawPage                       | draws the background, the page content (list, landing, promo, operator or generic page), soft keys and page arrows
+M Cls_v m_e_544 layoutButton                   | measures the button text and computes buttonX/Y/Width/Height
+M Cls_v m_d_539 drawButton                     | draws the button (blinking) with its text
+M Cls_v m_e_558 drawSoftKeyIcons               | draws the two soft key icons when not using Commands
+M Cls_v m_a_211 fillAlphaRect                  | fillAlphaRect(g, x, y, w, h, argb): drawRGB with a constant colour
+M Cls_v m_a_214 fillGradient                   | vertical gradient between two RGB colours (optionally mirrored around the middle)
+M Cls_v m_a_209 drawProgressBar                | white frame and red bar: progress value / maximum at a y, with a width
+M Cls_v m_a_212 fillTriangle                   | Graphics.fillTriangle
+M Cls_v m_a_221 drawImage                      | Graphics.drawImage
+M Cls_v m_b_441 setClipClamped                 | setClip clamped to the screen

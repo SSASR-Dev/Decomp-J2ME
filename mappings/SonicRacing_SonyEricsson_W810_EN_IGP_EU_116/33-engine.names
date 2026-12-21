@@ -1,0 +1,90 @@
+# GameEngine (Cls_p): Gameloft base layer. Only members verified by reading the code are named; the rest of this class
+# (RMS, pack loading, text, drawing helpers ...) is still open.
+
+# ---- application / lifecycle
+F Cls_p mIDlet_a midlet                | The MIDlet (passed to the constructor)
+F Cls_p display_a display              | MIDP Display
+F Cls_p op_a instance                  | The single engine instance
+F Cls_p i_a loopState                  | >= 0 while the game loop runs; -1 requests exit
+F Cls_p z_W isPaused                   | True between pause() and resume() (hideNotify/showNotify)
+F Cls_p z_a isFrameInProgress          | Re-entrancy guard of paintFrame
+F Cls_p z_X hasJustResumed             | Set by resume(), cleared by the loop after the first repaint
+M Cls_p m_g_575 start                  | Initialises canvas size, key state arrays and back buffer, seeds the RNG, then starts the game thread (or uses callSerially)
+M Cls_p m_h_587 releaseResources       | Frees key arrays and back buffer when the loop ends
+M Cls_p m_a_82 pause                   | Pauses (hideNotify): sets isPaused and tells the sound layer to stop
+M Cls_p m_b_397 resume                 | Resumes (showNotify): resets timers and key state, repaints
+M Cls_p m_i_599 showOnDisplay          | Makes this canvas current and switches to full-screen mode
+M Cls_p m_f_561 updateAndRender        | ABSTRACT per-frame hook implemented by the game: logic and drawing for one frame
+
+# ---- frame loop and timing
+F Cls_p i_b canvasWidth                | Canvas width in pixels (initialised from DeviceConfig, updated by sizeChanged)
+F Cls_p i_c canvasHeight               | Canvas height in pixels
+F Cls_p graphics_a graphics            | Graphics every drawing routine of the game uses this frame
+F Cls_p image_a backBuffer             | Off-screen buffer when double buffering is configured
+F Cls_p graphics_d backBufferGraphics  | Graphics of backBuffer
+F Cls_p i_d frameIntervalMs            | Target frame time = 1000 / DeviceConfig frame rate
+F Cls_p j_a lastLoopTimeMs             | Time stamp of the last loop iteration
+F Cls_p j_b previousFrameTimeMs        | Start time of the previous frame
+F Cls_p j_d frameStartTimeMs           | Start time of the current frame
+F Cls_p j_e lastPaintTimeMs            | Last paint time, used to detect long suspensions
+F Cls_p i_fb frameDeltaMs              | Milliseconds since the previous frame, clamped to 0..1000
+F Cls_p i_fc totalElapsedMs            | Sum of all frameDeltaMs
+F Cls_p i_bk frameCounter              | Number of frames painted
+F Cls_p i_fa maybeLoopDelayMs          | If >= 0 and the config flag is set, replaces the computed sleep time; TODO(verify)
+M Cls_p m_a_206 paintFrame             | Called from paint(): suspension check, frame timing, then updateAndRender and drawing to the screen
+
+# ---- input
+F Cls_p hashtable_a keyCodeToLogicalKey | Raw key code (digits, # *, soft keys) -> logical key index 0..23
+F Cls_p hashtable_b navKeyToLogicalKey  | Raw d-pad / fire code -> logical key index
+F Cls_p ab_w liveKeyStates              | Per logical key: >0 frames held, 0 idle, <0 just released (written by keyPressed/keyReleased)
+F Cls_p ab_v frameKeyStates             | Snapshot of liveKeyStates taken once per frame (this is what the game reads)
+F Cls_p i_fd justPressedMask            | Bit-mask variant of the key state (used when the array variant is off)
+F Cls_p i_fe justReleasedMask           | Bit-mask variant
+F Cls_p i_fg heldMask                   | Bit-mask variant: keys currently down
+F Cls_p i_fh pressedSinceFrameMask      | Bit-mask variant: pressed since last frame
+F Cls_p i_fi releasedSinceFrameMask     | Bit-mask variant: released since last frame
+F Cls_p i_fj currentKeyCode             | Last raw key code while single-key mode is on; -9999 = none
+M Cls_p m_j_611 initKeyMaps             | Builds the key code tables (digits 48..57, #, *, soft keys, d-pad) incl. device specific soft key order
+M Cls_p m_k_623 resetKeyMaps            | Creates empty key code tables
+M Cls_p m_a_254 mapKey                  | (isNavKey, rawKeyCode, logicalKey) adds a table entry
+M Cls_p m_a_85 translateKeyCode         | Raw key code -> logical key index (0 if unknown)
+M Cls_p m_c_489 updateKeyStates         | Once per frame: copies liveKeyStates to frameKeyStates and ages the counters
+M Cls_p m_l_632 clearKeyStates          | Zeroes both key state arrays
+M Cls_p m_d_527 isKeyJustPressed        | (logicalKey) true only on the frame the key went down
+M Cls_p m_e_548 isKeyJustReleased       | (logicalKey) true only on the frame the key was released
+
+# ---- fixed-point maths and random numbers
+F Cls_p i_fl FIXED_ONE                  | 1.0 in fixed point: 1 << DeviceConfig fixed-point shift (4096)
+F Cls_p i_fm FIXED_HALF                 | 0.5 in fixed point
+F Cls_p i_fp ANGLE_FULL_CIRCLE          | Angle units per full circle: 1 << DeviceConfig angle shift (2048)
+F Cls_p i_fq ANGLE_90                   | 90 degrees in angle units
+F Cls_p i_fr ANGLE_180                  | 180 degrees in angle units
+F Cls_p i_fs ANGLE_270                  | 270 degrees in angle units
+F Cls_p i_ft ANGLE_360                  | 360 degrees in angle units
+F Cls_p i_fu FIXED_PI                   | pi in fixed point (1686629713 / 2^29)
+F Cls_p i_fv maybeAngleUnitsPerDegree   | angle units per degree as a fixed-point number; TODO(verify)
+F Cls_p random_a random                 | java.util.Random of the game
+M Cls_p m_x_693 fixedToInt              | Rounds a fixed-point value to an int: (v + half) >> shift
+M Cls_p m_i_604 fixedDivide             | (a, b) = a * ONE / b, rounded
+M Cls_p m_a_171 seedRandom              | Creates or reseeds the random generator
+M Cls_p m_c_496 randomRange             | (min, max) uniform integer in [min, max)
+M Cls_p m_a_172 haveSameSign            | True if the long values have the same sign
+
+# ---- text and data
+F Cls_p str_k textEncoding              | "UTF-8", used for the text pack
+
+# ---- LZMA range decoder (the game's data packs are LZMA-compressed)
+F Cls_p ab_x lzmaInput                  | Compressed input buffer
+F Cls_p i_fx lzmaInputLength            | Length of the compressed input
+F Cls_p i_fy lzmaInputPos               | Read position in the compressed input
+F Cls_p j_f lzmaRange                   | Range decoder range (starts at 0xFFFFFFFF)
+F Cls_p j_g lzmaCode                    | Range decoder code value
+F Cls_p as_b lzmaProbabilities          | Adaptive bit probabilities (11-bit, shift 5, as in LZMA)
+M Cls_p m_a_264 initLzmaDecoder         | (input, length) resets the decoder and reads the 5 start bytes
+M Cls_p m_a_80 lzmaReadByte             | Next input byte, 255 at the end
+M Cls_p m_a_86 lzmaDecodeBit            | (probIndex) decodes one bit and adapts the probability
+M Cls_p m_b_400 lzmaDecodeByteTree      | (probBase) decodes an 8-bit symbol with a bit tree (literal)
+M Cls_p m_a_97 lzmaDecodeBitTree        | (probBase, bits) decodes a bit-tree symbol
+M Cls_p m_j_616 lzmaDecodeReverseBitTree | (probBase, bits) decodes a reverse bit-tree symbol
+M Cls_p m_c_491 lzmaDecodeDirectBits    | (bits) decodes bits with fixed probability 1/2
+M Cls_p m_b_407 lzmaDecodeLength        | (probBase, posState) decodes a match length

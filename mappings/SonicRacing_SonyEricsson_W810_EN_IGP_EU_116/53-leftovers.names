@@ -1,0 +1,92 @@
+# Leftovers: members that were still unnamed in RacingGame (Cls_i), AlphaSpriteFrameCache (Cls_c), RaceEffects (Cls_s),
+# RaceEntity (Cls_u) and AnimatedSprite (Cls_m). Many are dead data of the Gameloft toolchain (never read on W810).
+
+# ---------------------------------------------------------------- RaceEffects (Cls_s)
+M Cls_s m_b_396 findFreeEffectSlot       | Index of the first pooled effect animator that is not assigned (0 when all are busy)
+M Cls_s m_a_108 projectToScreen          | (slot, lateralOffset, forwardOffset, heightOffset) projects a point near a visible road slot (offsets in road units, forward along the road direction) to the screen; returns {screenX, screenY, scale} or null when behind the camera. Scale is 750 / depth in fixed point, capped to the closest distance
+M Cls_s m_a_110 queueEffectDraw          | (poolSlot, screenX, screenY, scale, pending) stores the screen position of a pooled effect for this frame; pending = 1 requests the draw
+M Cls_s m_g_575 drawQueuedEffects        | Draws every pooled effect animator that has a pending draw request (and is still running), then clears the request
+M Cls_s m_c_494 updateEffects            | (deltaTime) advances the running pooled effects; finished ones are removed from RacingGame.dynamicRoadObjects (and the pool indices stored there are shifted)
+
+# ---------------------------------------------------------------- AlphaSpriteFrameCache (Cls_c)
+# NOTE: in this class the earlier names Cls_c m_a_99 "releaseFrame" and m_b_409 "releaseAnimation" are actually prepareFrame / prepareAnimation
+# wrappers (copied from SpriteFrameCache where the numbering differs); the real release methods are m_c_497 / m_d_529 below.
+M Cls_c m_b_424 prepareFrameImpl                   | (sprite, frame, palettes, scaleSteps, secondBank, scaledMode) renders the frame into the cache (pre-scaled when scaledMode and scaleSteps > 0), skipped when already cached
+M Cls_c m_a_146 prepareFrameWithPalettes           | (sprite, frame, palettes, scaleSteps, secondBank) prepareFrameImpl with the default scaling mode
+M Cls_c m_a_148 prepareFrameWithMode               | (sprite, frame, palettes, secondBank, scaledMode) prepareFrameImpl without scale steps
+M Cls_c m_c_505 prepareAnimationImpl               | (sprite, anim, palettes, scaleSteps, secondBank, scaledMode) prepares every frame of the animation and builds the animation table (5 shorts per animation frame)
+M Cls_c m_b_423 prepareAnimationWithPalettes       | (sprite, anim, palettes, scaleSteps, secondBank) prepareAnimationImpl with the default scaling mode
+M Cls_c m_c_497 releaseCachedFrame                 | (sprite, frame) removes a cached frame of the first sprite bank
+M Cls_c m_a_140 releaseCachedFrameInBank           | (sprite, frame, secondBank) removes a cached frame
+M Cls_c m_d_529 releaseCachedAnimation             | (sprite, anim) removes a cached animation and its frames (first sprite bank)
+M Cls_c m_b_422 releaseCachedAnimationInBank       | (sprite, anim, secondBank) removes the animation entry and every frame it uses
+M Cls_c m_a_112 drawFrameDefault                   | (sprite, frame, scale, x, y, flags) drawFrame in the first bank with the global fade
+M Cls_c m_a_125 drawFrame                          | (sprite, frame, scale, x, y, flags, secondBank, alpha, ignoreCrossFade) draws a cached frame; scale in fixed point (4096 = 1.0, ignored above 3.2x); alpha 0 = use the global fade
+M Cls_c m_a_128 getFrameMetric                     | (sprite, frame, metric, scale, secondBank) cached frame metric: 0 width, 1 height, 2 x offset, 3 y offset; scaled by scale (4096 = 1.0, picks the pre-scaled step in scaled mode)
+M Cls_c m_a_105 getFrameMetricFirstBank            | (sprite, frame, metric, scale) getFrameMetric for the first sprite bank
+
+# ---------------------------------------------------------------- RaceEntity (Cls_u)
+F Cls_u z_c isDriftSparksActive          | maybe: only ever cleared (never set true), so the drift sparks overlay of drawDustAndSkidEffects (flag 4) is never drawn
+F Cls_u ou_a avoidTarget                 | AI: racer being passed; never assigned, so the branch that sets avoidDirection 3 (stay) is dead
+F Cls_u i_ah timedOverlayRemaining       | Static: time left of a timed overlay animation; counted down in updateTimers, reset by RacingGame; only drawn when > 0 (never set > 0 on W810)
+F Cls_u i_ai timedOverlaySprite          | Static: sprite id of the timed overlay (never assigned)
+F Cls_u i_aj timedOverlayAnim            | Static: animation id of the timed overlay (never assigned)
+F Cls_u i_ak timedOverlayOffsetX         | Static: x offset of the timed overlay relative to the kart (never assigned)
+F Cls_u oy_a unusedVolumeController      | Static VolumeController that is never created; only passed to the sprite release helper of RacingGame
+F Cls_u j_a lastBrakeTimeMs              | Static: System.currentTimeMillis() when the brake was last held on the player kart (written only)
+F Cls_u i_bi UNUSED_QUARTER_FIXED_ONE    | Unused constant FIXED_ONE / 4 (only referenced by an empty static initializer)
+F Cls_u i_bj UNUSED_HALF_FIXED_ONE       | Unused constant FIXED_ONE / 2
+F Cls_u i_bk UNUSED_ANGLE_36_DEG         | Unused constant: 36 degrees in angle units
+F Cls_u i_bl UNUSED_ANGLE_21_DEG         | Unused constant: 21 degrees in angle units
+F Cls_u i_bm UNUSED_SCALED_35            | Unused constant: 35 in fixed point
+F Cls_u i_bn UNUSED_SCALED_19            | Unused constant: 19 in fixed point
+
+# ---------------------------------------------------------------- RacingGame (Cls_i)
+M Cls_i m_aj_362 initAtanTable           | Calls atan2(100, 0) once so that the lazy atan lookup table of GameEngine is built before the race (result unused)
+F Cls_i i_el postDriftLeanFrame          | Never assigned (always 0): frame counter of the lean decay after a drift (<4 lean x3, <8 x2, <12 x1)
+F Cls_i i_em postDriftLeanDirection      | Driftdirection (-1/1) of the player kart stored when a drift ended; used for steerLean while the body angle recovers
+
+# Data sheets read by loadGameTables (pack 6 entry 0) that nothing uses except getClassFlagCount; the W810 data is placeholder content
+# (text id 262 everywhere, values 10/20/30/40/50/60/255/-1). Layout recorded for completeness.
+F Cls_i as_f unusedSheetATextIds          | Sheet A: one u16 id per entry (4 entries)
+F Cls_i aas_b unusedSheetARows            | Sheet A: [entry][row*3] u8 values; length of the outer array is returned by getClassFlagCount
+F Cls_i as_g unusedSheetBTextIds          | Sheet B (3 entries): one u16 id per entry
+F Cls_i aab_a unusedSheetBGroupStart      | Sheet B: [entry][sheetA entries + 1] cumulative start row of each group (0, 3, 7, 11, 14)
+F Cls_i ab_a unusedSheetBRowCount         | Sheet B: number of rows per entry (14)
+F Cls_i ab_b unusedSheetBHeader           | Sheet B: 3 bytes per entry (signed bytes for entry 1)
+F Cls_i aab_b unusedSheetBGroupHeader     | Sheet B: [entry][sheetA entries * 3] bytes
+F Cls_i aab_c unusedSheetBRowValues       | Sheet B: [entry][row*3] bytes
+F Cls_i aab_d unusedSheetBRowGroup        | Sheet B: [entry][row] byte (0, 1 or 2)
+F Cls_i aab_e unusedSheetBRowFlag         | Sheet B: [entry][row] byte (all 0)
+F Cls_i aaai_b unusedSheetBRowRecords     | Sheet B: [entry][row][k*13] ints (field 9 u16 text id, fields 11/12 u32, others signed bytes)
+F Cls_i aas_c unusedSheetBRowTextIds      | Sheet B: [entry][row] u16 ids
+F Cls_i as_h unusedSheetCTextIds          | Sheet C: one u16 id per entry
+F Cls_i aas_d unusedSheetCRows            | Sheet C: [entry][row*5] u8 values
+
+# ---------------------------------------------------------------- AnimatedSprite (Cls_m)
+# PNG builder (DeviceConfig.z_Y / z_Z, off on W810)
+F Cls_m i_c pngCurrentModule             | Static: module index being converted to a PNG; selects the precomputed IHDR / IDAT CRC (not used on W810)
+F Cls_m i_d pngChunkIndex                | Static: counter of the PNG chunk being finished (0 IHDR, 1 PLTE, 2 tRNS, 3 IDAT) to choose the precomputed CRC (not used on W810)
+F Cls_m i_e pngCurrentPalette            | Palette index being converted to a PNG; selects the precomputed PLTE / tRNS CRC (not used on W810)
+# lazy module image ring cache (DeviceConfig.z_aF)
+F Cls_m i_l imageCachePool               | Index of the image ring cache this sprite belongs to, -1 = none (not used on W810)
+F Cls_m aas_a imageCacheEntries          | Static [pool][slot] = (palette << 10) | module of the image cached in that slot (not used on W810)
+F Cls_m ai_d imageCacheNextSlot          | Static: next slot of each ring cache to be overwritten
+F Cls_m ai_e imageCacheSize              | Static: number of slots of each ring cache
+F Cls_m aaom_a imageCacheOwners          | Static [pool][slot]: sprite that owns the cached image
+# recolour-on-load (DeviceConfig.z_bY)
+F Cls_m z_i isRecolorLoadEnabled         | Copy of DeviceConfig.z_bY (off on W810)
+F Cls_m ai_v recolorLoadState            | Static recolour-on-load parameters: [0] enabled, [1] mode, [6] first module, [7]/[8] last frame, [9] chosen palette (not used on W810)
+# recorded draw calls (DeviceConfig.z_bw, drawMode 2)
+F Cls_m i_v recordedBatchIndex           | Static: current batch of recorded draw calls, -1 = none (not used on W810)
+F Cls_m i_u recordedCommandIndex         | Static: index of the next recorded draw call in the batch
+F Cls_m aaobject_a recordedImages        | [batch][command] image of a recorded draw call
+F Cls_m aas_c recordedX                  | [batch][command] destination x
+F Cls_m aas_d recordedY                  | [batch][command] destination y
+F Cls_m aas_e recordedWidth              | [batch][command] width
+F Cls_m aas_f recordedHeight             | [batch][command] height
+F Cls_m aai_a recordedTransform          | [batch][command] transform flags
+F Cls_m aas_g recordedSourceX            | [batch][command] source x in the atlas (only when DeviceConfig.z_au is off)
+F Cls_m aas_h recordedSourceY            | [batch][command] source y in the atlas
+F Cls_m aab_b maybeModuleByteTable       | maybe: byte[][] storage variant that is never allocated on W810; only cleared on unload
+F Cls_m z_h isDrawSuppressed             | Static debug toggle (key 6 when DeviceConfig.z_bR): when set the sprite draw routine draws nothing

@@ -1,0 +1,32 @@
+[
+ {
+  "file": "SoundManager.java",
+  "old": "                        int var2;\n                        try {\n                            var2 = var0;\n                            var2 = !DeviceConfig.hasSound || !u_z_b\n                                ? false\n                                : (var2 < u_i_i && u_aplayer_a[var2] != null ? u_aplayer_a[var2].getState() == 400 : false);\n                        } catch (Exception var3) {\n                            var2 = 0;\n                        }\n\n                        if ((var2 == 0)) {",
+  "new": "                        boolean var2;\n                        try {\n                            var2 = !DeviceConfig.hasSound || !u_z_b\n                                ? false\n                                : (var0 < u_i_i && u_aplayer_a[var0] != null ? u_aplayer_a[var0].getState() == 400 : false);\n                        } catch (Exception var3) {\n                            var2 = false;\n                        }\n\n                        if (!var2) {",
+  "why": "is-channel-playing check: register reused as int then boolean"
+ },
+ {
+  "file": "RacingGame.java",
+  "old": "if (((((var2 = (((SoundManager.um_a_71(var0) ? 1 : 0) == 0))) != 0) ? 1 : 0))) {",
+  "new": "if ((var2 = SoundManager.um_a_71(var0) ? 0 : 1) != 0) {",
+  "why": "register reused as boolean then int"
+ },
+ {
+  "file": "GameEngine.java",
+  "old": "        Image var5 = null;\n        if (6 > var0) {\n            if (u_oc_b.u_b_f != 0 && (u_oc_b.u_b_f & 64) == 64 && (u_oc_b.u_b_f & 63) == 8) {\n                var5 = u_aaimage_a_e[6 + (u_oc_b.u_b_f & 63)];\n            } else {\n                var5 = u_aaimage_a_e[var0 + (u_oc_b.u_i_b_c << 1)];\n            }\n        } else {\n            var5 = u_aaimage_a_e[var0];\n        }\n\n        int var6 = ((Object[])var5).length;",
+  "new": "        Image var5 = null;\n        Image[] var5a;\n        if (6 > var0) {\n            if (u_oc_b.u_b_f != 0 && (u_oc_b.u_b_f & 64) == 64 && (u_oc_b.u_b_f & 63) == 8) {\n                var5a = u_aaimage_a_e[6 + (u_oc_b.u_b_f & 63)];\n            } else {\n                var5a = u_aaimage_a_e[var0 + (u_oc_b.u_i_b_c << 1)];\n            }\n        } else {\n            var5a = u_aaimage_a_e[var0];\n        }\n\n        int var6 = var5a.length;",
+  "why": "register held an Image[] and then one of its Images"
+ },
+ {
+  "file": "GameEngine.java",
+  "old": "var5 = (Image)((Object[])var5)[var7];",
+  "new": "var5 = var5a[var7];",
+  "why": "see above"
+ },
+ {
+  "file": "GameEngine.java",
+  "old": "                        Object var22 = null;\n                        var21.um_a_48(u_graphics_b, 0, 0, 64);",
+  "new": "                        int var22 = 0;\n                        var21.um_a_48(u_graphics_b, 0, 0, 64);",
+  "why": "register typed Object from a null init, used as int"
+ }
+]

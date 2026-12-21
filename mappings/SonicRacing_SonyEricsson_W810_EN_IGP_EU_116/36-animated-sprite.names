@@ -1,0 +1,307 @@
+# AnimatedSprite (Cls_m, Gameloft "ASprite"): sprite sheet loader and renderer. Binary format: docs/architecture/animated-sprite.md
+# Terminology: module = one bitmap (or a coloured primitive shape); frame = list of module placements ("frame modules");
+# animation = list of animation frames (frame id + duration + offset). A sprite can have several palettes.
+# Many fields exist in several storage variants selected by DeviceConfig flags; the names describe the content, W810 uses the byte/short variant noted.
+
+# ---------------------------------------------------------------- core data of a loaded sprite
+F Cls_m i_y featureFlags               | u32 read from the header: bit mask that selects which optional data exists and how wide fields are (see doc)
+F Cls_m i_x moduleCount                | Number of modules (u16 at the start of the module table)
+F Cls_m i_z paletteCount               | Number of palettes (u8 in the palette section); also length of per-palette Image arrays
+F Cls_m i_A paletteColorCount          | Colours per palette (u8, 0 means 256)
+F Cls_m i_B currentPalette             | Palette index used for drawing (setCurrentPalette)
+F Cls_m s_a pixelEncoding              | u16 id of the module pixel codec: 25840 run-length with index in low bits, 10225, 22258, 5632 (4 bpp), 1024 (2 bpp), 512 (1 bpp), 22018 (8 bpp raw)
+F Cls_m i_D runIndexMask               | Codec 25840: (1 << runLengthShift) - 1, mask of the palette index inside a data byte
+F Cls_m i_E runLengthShift             | Codec 25840: number of bits needed for (colorCount - 1); the run length is (byte >> shift) + 1
+F Cls_m z_e hasTransparentColors       | Some palette entry is fully transparent
+F Cls_m z_f hasTranslucentColors       | Some palette entry has a partial alpha value
+F Cls_m i_C renderFlags                | Per-instance render mode bits (bit 0 = keep modules as int[] RGB arrays, bit 1 = whole-frame cache disabled); only consulted when the matching DeviceConfig flags are on
+F Cls_m i_ab fontScale                 | Text scale in 1/256 units (-1 = no scaling); only used when DeviceConfig.z_cr is on (off on W810)
+
+# ---- module table
+F Cls_m ab_J moduleType                | Per module: 0 bitmap, 1 outline rectangle, 2 filled rectangle, 3 arc outline, 4 filled arc, 5 layer marker / empty, 6 triangle outline, 7 filled triangle
+F Cls_m ai_t moduleColor               | Per module: u32 colour of shape modules (ARGB; read little endian)
+F Cls_m ab_K moduleColorIndex          | Variant of moduleColor holding one byte (DeviceConfig.z_bG, off on W810)
+F Cls_m as_c moduleSourceX             | Per module: x of the module inside the PNG atlas (present when featureFlags bit 5 is set, short variant)
+F Cls_m as_d moduleSourceY             | Per module: y inside the PNG atlas
+F Cls_m ab_m moduleSourceXByte         | Byte variant of moduleSourceX (not read on W810)
+F Cls_m ab_n moduleSourceYByte         | Byte variant of moduleSourceY (not read on W810)
+F Cls_m ab_o moduleWidth               | Per module width in pixels (u8)
+F Cls_m ab_p moduleHeight              | Per module height in pixels (u8)
+F Cls_m as_e moduleWidthShort          | Short variant of moduleWidth (not used on W810)
+F Cls_m as_f moduleHeightShort         | Short variant of moduleHeight (not used on W810)
+F Cls_m as_g moduleShapeParams         | Extra shape parameters: 2 shorts (arc start angle, arc angle) for types 3/4, 4 shorts (x2, y2, x3, y3) for types 6/7
+F Cls_m as_h moduleShapeParamIndex     | Pairs (moduleId, offset into moduleShapeParams) for the shape modules that have extra parameters
+F Cls_m ab_L moduleUsageMask           | Per module bit mask of the transform variants that are used (DeviceConfig.z_bz, off on W810)
+
+# ---- frame module table (the placements that make up a frame)
+F Cls_m ab_v frameModuleModuleId       | Per frame module: module id (u8)
+F Cls_m as_o frameModuleModuleIdShort  | Wider variant of the module id (not used on W810)
+F Cls_m as_p frameModuleOffsetX        | Per frame module: x offset (s16, or s8 when featureFlags bit 10 is clear)
+F Cls_m as_q frameModuleOffsetY        | Per frame module: y offset (same width as x)
+F Cls_m ab_x frameModuleOffsetXByte    | Byte variant of frameModuleOffsetX (not used on W810)
+F Cls_m ab_y frameModuleOffsetYByte    | Byte variant of frameModuleOffsetY (not used on W810)
+F Cls_m ab_w frameModuleFlags          | Per frame module: bit 0 flip X, bit 1 flip Y, bit 2 rotate 90 (swap width/height), bit 4 nested frame (off on W810)
+F Cls_m ab_z frameModulePalette        | Per frame module: palette override (not on W810)
+F Cls_m ab_u frameModulePacked         | Packed 4-byte frame modules (module, x, y, flags), DeviceConfig.z_aC, off on W810
+
+# ---- frame table
+F Cls_m ab_q frameModuleCount          | Per frame: number of frame modules (u8)
+F Cls_m as_i frameModuleCountShort     | Wider variant (not used on W810)
+F Cls_m as_j frameFirstModule          | Per frame: index of its first frame module (u16)
+F Cls_m ab_r frameBounds               | Per frame bounding box as bytes x, y, w, h (computed at load time on W810, featureFlags bit 10 clear: byte variant)
+F Cls_m as_k frameBoundsShort          | Per frame bounding box as shorts x, y, w, h (when featureFlags bit 10 is set)
+F Cls_m ab_s frameExtraBytes           | Optional extra per-frame data (DeviceConfig.z_bK, off on W810)
+F Cls_m as_l frameExtraShorts          | Optional extra per-frame data, short variant (off on W810)
+F Cls_m ab_t frameRectsByte            | Frame rectangles x, y, w, h as bytes (featureFlags bit 15, bit 10 clear)
+F Cls_m as_m frameRectsShort           | Frame rectangles x, y, w, h as shorts (featureFlags bit 15 and bit 10)
+F Cls_m as_n frameFirstRect            | Cumulative start index of each frame's rectangles in the rect list (frameCount + 1 entries)
+
+# ---- animation frame table
+F Cls_m ab_C animFrameFrameId          | Per animation frame: frame id (u8)
+F Cls_m as_t animFrameFrameIdShort     | Wider variant (not used on W810)
+F Cls_m ab_D animFrameDuration         | Per animation frame: duration in animation ticks (u8)
+F Cls_m as_u animFrameOffsetX          | Per animation frame: x offset (s16 when featureFlags bit 18 is set, else s8)
+F Cls_m as_v animFrameOffsetY          | Per animation frame: y offset
+F Cls_m ab_E animFrameOffsetXByte      | Byte variant (not used on W810)
+F Cls_m ab_F animFrameOffsetYByte      | Byte variant (not used on W810)
+F Cls_m ab_G animFrameFlags            | Per animation frame: transform flags (low 4 bits like frameModuleFlags; applied to the whole frame)
+F Cls_m ab_B animFramePacked           | Packed 5-byte animation frames (DeviceConfig.z_aC, off on W810)
+
+# ---- animation table
+F Cls_m ab_A animationFrameCount       | Per animation: number of animation frames (u8)
+F Cls_m as_r animationFrameCountShort  | Wider variant (not used on W810)
+F Cls_m as_s animationFirstFrame       | Per animation: index of its first animation frame (u16)
+
+# ---- palettes and pixel data
+F Cls_m aai_b palettes                 | [palette][colour] ARGB palette colours (alpha 0 = transparent, 0x00FF00FF/0xFFF800F8 style magenta = colour key)
+F Cls_m aas_j palettesArgb4444         | ARGB4444 variant of palettes (DeviceConfig.z_X, off on W810)
+F Cls_m ab_H moduleDataBlob            | All module pixel streams concatenated (PNG sprites: the whole PNG file)
+F Cls_m ai_i moduleDataOffset          | Per module: offset of its pixel stream inside moduleDataBlob
+F Cls_m as_w moduleDataOffsetShort     | Short variant of moduleDataOffset
+F Cls_m aab_a moduleDataPerModule      | One byte[] per module (DeviceConfig.z_ce, off on W810)
+F Cls_m ab_I paletteVariantPngPalettes | PNG sprites: PLTE+tRNS chunk data of every palette variant, i_z * (3n+4 + n+4) bytes
+F Cls_m aas_i moduleRemapTables        | [table][module] -> module id, per-palette module substitution (DeviceConfig.z_aB, off on W810)
+F Cls_m i_ac currentRemapTable         | Index into moduleRemapTables, -1 = none
+F Cls_m aaimage_a moduleImages         | [palette][module] decoded module Images (PNG sprites: [palette][0] is the whole atlas image)
+F Cls_m aaaimage_a moduleImageVariants | [palette][module][transform] Images (DeviceConfig z_ad/z_ae path)
+F Cls_m aaai_a moduleRgbArrays         | [palette][module] decoded ARGB int[] (RGB-array storage mode)
+F Cls_m aaas_a moduleArgb4444Arrays    | [palette][module] ARGB4444 short[] (z_X mode, off on W810)
+F Cls_m aaimage_b frameImageCache      | [palette][frame] pre-composed whole-frame Images (DeviceConfig.z_bZ)
+F Cls_m aaai_b frameRgbCache           | [palette][frame] pre-composed whole-frame ARGB arrays
+F Cls_m aimage_a baseImages            | Images supplied by the caller for the DeviceConfig.z_aD mode
+F Cls_m ai_k pngPlteCrcByPalette       | PNG builder (DeviceConfig.z_Z, flag bit 25): precomputed CRC of the PLTE chunk per palette
+F Cls_m ai_l pngTrnsCrcByPalette       | PNG builder: precomputed CRC of the tRNS chunk per palette
+F Cls_m ai_m pngIhdrCrcByModule        | PNG builder: precomputed CRC of the IHDR chunk per module (depends on the size)
+F Cls_m ai_n maybePngAdlerByModule     | PNG builder: per-module checksum stored next to the CRCs; never read here, probably the zlib Adler-32; TODO(verify)
+F Cls_m ai_o pngIdatCrcByModule        | PNG builder: precomputed CRC of the IDAT chunk per module
+
+# ---- font (character map) state
+F Cls_m aas_b charMapBuckets           | Hash table char code -> glyph frame: bucket (code % charMapSize) = [code, glyph, code, glyph...]
+F Cls_m s_b charMapSize                | Number of hash buckets of charMapBuckets
+F Cls_m ab_k charMap                   | Direct char -> glyph byte table (used when DeviceConfig.z_bS is off); initialised to defaultCharMap
+F Cls_m i_p fontHeight                 | Glyph cell height (distance between the first two frame-module y offsets of frame 0)
+F Cls_m i_q lineSpacing                | Extra pixels between text lines
+F Cls_m i_Y charSpacing                | Extra pixels between characters (0 on W810)
+F Cls_m i_Z spaceWidth                 | Advance of the space character
+F Cls_m i_aa fontBaselineOffset        | -(y offset of frame 0 module 0): added to y when drawing a string
+F Cls_m z_c isUnderlined               | Text state toggled by the "\_" escape: draw '_' under every glyph
+F Cls_m z_d isBold                     | Text state toggled by the "\^" escape: every glyph is drawn twice, 1 px apart
+F Cls_m oq_a bitmapFontDelegate        | BitmapFont used for glyph drawing/width when useBitmapFontDelegate is set (not on W810)
+F Cls_m z_j useBitmapFontDelegate      | Delegate text to bitmapFontDelegate
+F Cls_m i_W fontClipMinY               | Delegate mode: glyphs above this y are skipped
+F Cls_m i_X fontClipMaxY               | Delegate mode: glyphs below this y are skipped
+F Cls_m ai_f bitmapFontPalettes        | Palette id pairs set for the delegate font (per sprite palette)
+F Cls_m ai_w boundsScratch             | 4-int scratch array for bounds queries
+
+# ---------------------------------------------------------------- statics
+F Cls_m ab_j defaultCharMap            | Default value of charMap for new sprites
+F Cls_m ai_u frameBoundsScratch        | Shared int[4] used by the frame-size getters when bounds are not precomputed
+F Cls_m ai_g sharedDecodeBuffer        | Shared int[] ARGB output of module decoding (DeviceConfig.i_B pixels); Cls_i.ai_bb aliases it
+F Cls_m ai_h secondaryDecodeBuffer     | Second decode buffer (DeviceConfig.i_C pixels) for scaled mode
+F Cls_m as_b sharedDecodeBufferShort   | short[] ARGB4444 decode buffer (z_X mode)
+F Cls_m ab_l sharedDecodeBufferIndexed | byte[] palette-index decode buffer
+F Cls_m ai_p FLAGS_TO_MIDP_TRANSFORM   | transform flags (1 flipX, 2 flipY, 4 rotate) -> javax.microedition.lcdui.game.Sprite TRANS_* constant
+F Cls_m ai_q FLAGS_AFTER_FLIP_X        | transform flags after applying an extra horizontal flip
+F Cls_m ai_r FLAGS_AFTER_FLIP_Y        | transform flags after applying an extra vertical flip
+F Cls_m ai_s FLAGS_AFTER_ROTATE        | transform flags after applying an extra 90 degree rotation
+F Cls_m i_w drawMode                   | 0 = draw, 1 = only accumulate the bounding box (getFrameBounds), 2/3 = record draw calls / used-module flags
+F Cls_m i_O boundsMinX                 | getFrameBounds accumulator
+F Cls_m i_P boundsMinY                 | getFrameBounds accumulator
+F Cls_m i_Q boundsMaxX                 | getFrameBounds accumulator
+F Cls_m i_R boundsMaxY                 | getFrameBounds accumulator
+F Cls_m i_m savedPaletteIndex          | Palette to restore after a text draw that changes palettes
+F Cls_m i_n textWidth                  | Result of measureText: width of the widest line in pixels (read by many screens to centre text)
+F Cls_m i_o textHeight                 | Result of measureText: height of the text block
+F Cls_m i_r drawLineStart              | While drawing wrapped text: index of the first character of the current line (-1 = whole string)
+F Cls_m i_s drawLineEnd                | While drawing wrapped text: end index of the current line (-1 = whole string)
+F Cls_m i_t drawCharLimit              | While drawing wrapped text: maximum character index to draw (typewriter effect), -1 = none
+F Cls_m as_a wrapLinesBuffer           | Shared result array of wrapText: [lineCount, (lineEnd, lineWidth)*]
+F Cls_m z_g isGcAllowed                | System.gc() may be called after loading/unloading (temporarily cleared during batch loads)
+F Cls_m z_a isScaledRendering          | Software screen scaling active (DeviceConfig.z_bE, off on W810)
+F Cls_m z_b isScalePowerOfTwo          | Scaling uses shifts (scaleShiftX/Y) instead of multiply/divide
+F Cls_m i_f scaleShiftX                | Horizontal scale as a left shift
+F Cls_m i_g scaleShiftY                | Vertical scale as a left shift
+F Cls_m i_h unscaledScreenWidth        | Screen width before scaling
+F Cls_m i_i unscaledScreenHeight       | Screen height before scaling
+F Cls_m i_j scaledScreenWidth          | Screen width after scaling
+F Cls_m i_k scaledScreenHeight         | Screen height after scaling
+F Cls_m ai_b scaleSourcePixels         | Screen pixels read back for scaling
+F Cls_m ai_c scaleTargetPixels         | Scaled screen pixels drawn with drawRGB
+F Cls_m ai_j softwareFrameBuffer       | Optional software render target for primitives (DeviceConfig.z_ca, off on W810)
+F Cls_m i_F softwareFrameBufferWidth   | Width of softwareFrameBuffer
+F Cls_m i_G softwareFrameBufferHeight  | Height of softwareFrameBuffer
+F Cls_m i_H maybeSoftwareFrameBufferStride | Passed along with width/height to the software primitives; TODO(verify)
+F Cls_m i_I softwareClipX              | Emulated clip rectangle of the software target
+F Cls_m i_J softwareClipY              | Emulated clip y
+F Cls_m i_K softwareClipWidth          | Emulated clip width
+F Cls_m i_L softwareClipHeight         | Emulated clip height
+F Cls_m ab_a PNG_SIGNATURE             | 89 'PNG' 0D 0A 1A 0A
+F Cls_m ab_b PNG_TAG_IHDR              | "IHDR"
+F Cls_m ab_c PNG_TAG_PLTE              | "PLTE"
+F Cls_m ab_d PNG_TAG_TRNS              | "tRNS"
+F Cls_m ab_e PNG_TAG_IDAT              | "IDAT"
+F Cls_m ab_f PNG_IHDR_TAIL             | bit depth 8, colour type 3 (indexed), compression/filter/interlace 0
+F Cls_m ab_g PNG_IEND_CHUNK            | IEND chunk with its CRC
+F Cls_m ab_h ZLIB_STORED_HEADER        | 78 9C 01: zlib header + first stored deflate block
+F Cls_m ab_i pngBuildBuffer            | Scratch buffer in which PNG files are assembled (DeviceConfig.z_Y, off on W810)
+F Cls_m i_a pngWritePosition           | Write position in pngBuildBuffer
+F Cls_m i_b pngChunkStart              | Start of the chunk whose CRC is being computed
+F Cls_m ai_a crcTable                  | CRC-32 table (poly 0xEDB88320)
+
+# ---------------------------------------------------------------- loading
+M Cls_m m_a_264 load                   | (data, offset) loads a sprite from a pack entry payload with all palettes and no base image
+M Cls_m m_a_273 loadImpl               | (data, offset, paletteMask, arg, baseImage) skips 2 bytes, reads featureFlags, then the tables and the palette/pixel sections
+M Cls_m m_a_162 readModules            | Module table: count, then per module type byte [colour u32][source x,y s16][w,h u8][shape params]
+M Cls_m m_b_428 readFrameModules       | Frame-module table: count, then per entry module u8, x, y (s8/s16), flags u8
+M Cls_m m_c_507 readFrames             | Optional frame rect list, then the frame table: per frame count u8, first u16, [rect count s8]
+M Cls_m m_d_536 readAnimationFrames    | Animation-frame table: per entry frame u8, duration u8, x, y (s8/s16), flags u8
+M Cls_m m_e_557 readAnimations         | Animation table: per animation frame count u8, first animation frame u16
+M Cls_m m_a_165 readPalettesAndPixelData | Palette section (format id, count, colours) + pixelEncoding + per-module pixel streams (or PNG)
+M Cls_m m_a_164 readPngVariants        | PNG-atlas sprites: the PNG file and the PLTE/tRNS data of the other palettes
+M Cls_m m_k_630 readRgbImages          | Alternative image section with ready ARGB images (DeviceConfig.z_at, off on W810)
+M Cls_m m_f_572 readModulesColumnar    | Same data as readModules in column layout (one array after the other), used when DeviceConfig.z_bc is set; off on W810
+M Cls_m m_g_584 readFrameModulesColumnar | Column layout twin of readFrameModules (z_bc)
+M Cls_m m_h_596 readFramesColumnar     | Column layout twin of readFrames (z_bc)
+M Cls_m m_i_608 readAnimationFramesColumnar | Column layout twin of readAnimationFrames (z_bc)
+M Cls_m m_j_620 readAnimationsColumnar | Column layout twin of readAnimations (z_bc)
+M Cls_m m_a_276 readShortArray         | (src, pos, dst, dstOffset, count, bytesAsSigned) reads count little-endian shorts (or sign-extended bytes)
+M Cls_m m_a_275 copyStrided            | Copies bytes into every stride-th element of a destination array
+M Cls_m m_a_82 releaseTables           | Frees all module/frame/animation tables and image caches
+M Cls_m m_b_397 releasePixelData       | Frees the pixel data, palette variant data and module Images (palettes are kept)
+M Cls_m m_c_489 releaseDecodeData      | Frees palettes, pixel blob and checksums (DeviceConfig.z_Z mode)
+M Cls_m m_e_544 releaseModuleImages    | Drops all module Images / RGB arrays
+
+# ---------------------------------------------------------------- accessors
+M Cls_m m_a_80 getFrameCount           | Number of frames
+M Cls_m m_a_86 getAnimationFrameCount  | (animation) number of animation frames
+M Cls_m m_a_97 getAnimationFrameDuration | (animation, index) duration of an animation frame
+M Cls_m m_d_528 getAnimationFrameFrameId | (animation, index) frame id of an animation frame
+M Cls_m m_d_523 getAnimationFrameOffsetX | (absolute animation frame index) x offset
+M Cls_m m_e_546 getAnimationFrameOffsetY | (absolute animation frame index) y offset
+M Cls_m m_b_400 getModuleWidth         | (module) width in pixels
+M Cls_m m_c_491 getModuleHeight        | (module) height in pixels
+M Cls_m m_k_625 getModuleType          | (module) shape type, 0 = bitmap
+M Cls_m m_j_613 getFrameModuleCount    | (frame) number of modules placed in the frame
+M Cls_m m_e_549 getFrameModuleModuleId | (frame, index) module id of a frame module
+M Cls_m m_f_566 getFrameModuleFlags    | (frame, index) transform flags of a frame module
+M Cls_m m_g_580 getFrameModulePalette  | (frame, index) palette of a frame module (current palette when not stored)
+M Cls_m m_b_407 getFrameModuleOffsetX  | (frame, index) x offset of a frame module
+M Cls_m m_c_496 getFrameModuleOffsetY  | (frame, index) y offset of a frame module
+M Cls_m m_l_633 frameModuleOffsetXAt   | (absolute frame module index) x offset
+M Cls_m m_m_640 frameModuleOffsetYAt   | (absolute frame module index) y offset
+M Cls_m m_n_647 getFrameBoundsX        | (frame) left edge of the frame's bounding box
+M Cls_m m_o_654 getFrameBoundsY        | (frame) top edge of the bounding box
+M Cls_m m_f_563 getFrameWidth          | (frame) width of the bounding box
+M Cls_m m_g_577 getFrameHeight         | (frame) height of the bounding box
+M Cls_m m_a_284 getFrameBounds         | (out[4], frame, x, y, flags) bounding box (x1,y1,x2,y2) of a frame drawn at x,y, found by a dry-run draw
+M Cls_m m_a_145 getFrameRect           | (frame, rectIndex, out[4], flags) one stored frame rectangle (x,y,w,h), mirrored for flip flags
+M Cls_m m_a_87 getPalette              | (index) palette array (int[] ARGB) or null
+M Cls_m m_a_166 setPalette             | (index, int[] colors) replaces a palette
+M Cls_m m_a_91 setCurrentPalette       | (index) selects the palette used for drawing
+M Cls_m m_b_403 setRemapTable          | (index) selects the module remap table
+M Cls_m m_e_543 getRemapTable          | Current remap table index or -1
+M Cls_m m_a_92 hasModuleData           | Pixel data for the module is loaded
+M Cls_m m_a_93 getModuleDataBuffer     | byte[] that holds the pixel stream of a module
+M Cls_m m_p_660 getModuleDataOffset    | Offset of the module's stream inside that buffer
+M Cls_m m_a_98 getModuleImage          | (module, palette) cached module Image or null
+M Cls_m m_q_665 findShapeParamIndex    | Offset of the extra parameters of a shape module in moduleShapeParams, -1 if none
+
+# ---------------------------------------------------------------- palette helpers
+M Cls_m m_a_99 setPaletteAlpha         | (palette, alpha 0..255) sets the alpha of all (non colour key) colours
+M Cls_m m_a_144 setPaletteAlphaImpl    | Same with explicit transparency flags
+M Cls_m m_b_409 copyAlphaFromPalette   | (dst, src) takes the alpha of dst colours from the red channel of the src palette
+M Cls_m m_a_104 copyPaletteWithAlpha   | (srcPalette, dstPalette, alpha) fills dstPalette from srcPalette with a new alpha; true when it has transparent entries
+M Cls_m m_a_137 copyPaletteWithAlphaImpl | Implementation of the above
+M Cls_m m_a_167 applyPaletteEffect     | static (effect, palette) returns a new palette with effect 1 red / 2 blue / 3 green tint, 4 grey, 5 darkened (allowed ones via DeviceConfig.i_G bits)
+M Cls_m m_a_168 applyPaletteEffectInto | (effect, palette, targetPaletteIndex) same, writing into a palette of this sprite
+M Cls_m m_a_169 applyPaletteEffectImpl | Implementation of the two above
+M Cls_m m_f_560 addPalette             | Appends an empty palette slot and returns its index (-1 if unsupported)
+M Cls_m m_c_494 ensurePaletteSlot      | Allocates the per-palette module image arrays
+
+# ---------------------------------------------------------------- decoding / image creation
+M Cls_m m_a_270 decodeModulePixels     | (data, offset, w, h) decodes a module pixel stream with the current palette into the shared decode buffer
+M Cls_m m_a_271 decodeModuleToIndexed  | Same, returns the byte[] palette-index buffer
+M Cls_m m_b_406 decodeModuleToArgb     | (module) decodes a module to the shared ARGB buffer
+M Cls_m m_b_405 decodeModuleToIndexed  | (module) decodes to the shared indexed buffer
+M Cls_m m_a_106 buildModuleImages      | (palette, firstModule, lastModule, sharedFromPalette) decodes modules and creates their Images/arrays for a palette
+M Cls_m m_b_447 storeModuleImage       | (argb, w, h, palette, module) creates the Image (RGB image) or stores the array
+M Cls_m m_a_103 prepareFrame           | (palette, frame, remapTable) makes sure every module of a frame has its image
+M Cls_m m_a_149 cacheModuleImageLazily | Stores a module image in a small ring cache and evicts the oldest (DeviceConfig.z_aF)
+M Cls_m m_e_547 beginRecolorLoad       | Recolour-on-load bookkeeping (DeviceConfig.z_bY, off on W810)
+M Cls_m m_c_518 storeRecoloredModuleImage | Stores a module image and a recoloured copy (z_bY)
+M Cls_m m_a_283 transformPixels        | static (argb, w, h, flags) flips/rotates a pixel array
+M Cls_m m_a_282 getTransformTarget     | Buffer for the transformed result
+M Cls_m m_a_278 getSharedDecodeBuffer  | Allocates/returns the primary or secondary decode buffer
+M Cls_m m_a_94 scaleModulePixels       | Scales decoded pixels to the scaled screen (DeviceConfig.z_bE)
+M Cls_m m_a_293 scalePixels            | static nearest-neighbour scaling of an ARGB array
+M Cls_m m_h_589 scaleX                 | static: scaled x coordinate
+M Cls_m m_i_601 scaleY                 | static: scaled y coordinate
+M Cls_m m_a_220 drawScaledScreen       | static: reads the off-screen Image and draws it scaled with drawRGB (z_h && z_i)
+M Cls_m m_f_561 initCrcTable           | Fills crcTable (PNG builder only)
+M Cls_m m_a_260 pngWriteBytes          | Appends bytes to pngBuildBuffer
+M Cls_m m_d_526 pngWriteInt            | Appends a big-endian int
+M Cls_m m_b_446 pngBeginChunk          | Writes length + tag, remembers the chunk start
+M Cls_m m_g_575 pngEndChunk            | Writes the CRC of the current chunk (computed or precomputed)
+M Cls_m m_a_158 buildModuleImage       | (palette, flag, module, w, h, variant) creates a module Image through the PNG builder
+M Cls_m m_a_161 buildPngImage          | Assembles an indexed PNG in memory and creates an Image (PNG builder, off on W810)
+M Cls_m m_a_269 crc32                  | static CRC-32
+M Cls_m m_a_173 adler32                | static Adler-32
+
+# ---------------------------------------------------------------- drawing
+M Cls_m m_a_213 drawAnimationFrame     | (g, animation, index, x, y, flags, hx, hy) draws one animation frame: frame id + offset + flags
+M Cls_m m_a_212 drawFrame              | (g, frame, x, y, flags, hx, hy) draws all modules of a frame (or only the visible layer)
+M Cls_m m_b_442 drawFrameModule        | (g, frame, index, x, y, flags, hx, hy) places one frame module, composing flip/rotate flags and offsets
+M Cls_m m_a_209 drawModule             | (g, module, x, y, flags) draws one module (bitmap or shape), or only grows the bounding box in drawMode 1
+M Cls_m m_a_210 drawCachedFrame        | Draws a frame from the whole-frame cache (Image or RGB array); true if done
+M Cls_m m_a_100 hasFrameCache          | (frame, palette) whole-frame cache exists
+M Cls_m m_a_101 getFrameRgbCache       | (frame, palette) cached ARGB array
+M Cls_m m_b_408 getFrameImageCache     | (frame, palette) cached frame Image
+M Cls_m m_a_185 shouldDrawImage        | Decides whether an Image is drawn now or recorded (DeviceConfig.z_bw)
+M Cls_m m_a_83 isOverdrawGuardActive   | maybe: DeviceConfig.z_aG and bit 31 of i_T clear; TODO(verify)
+M Cls_m m_a_252 initUsageMasks         | Fills moduleUsageMask by a dry-run draw of all frames (DeviceConfig.z_bz && z_by, off on W810)
+M Cls_m m_a_289 drawRgbToBuffer        | static: blits an ARGB array with flip/rotate into the software frame buffer, clipped
+M Cls_m m_a_287 fillRectInBuffer       | static: fills a rectangle in the software frame buffer with alpha blending
+M Cls_m m_b_448 drawRectInBuffer       | static: rectangle outline in the software frame buffer
+M Cls_m m_a_292 copyBufferRegion       | static: copies a clipped region of an int buffer
+M Cls_m m_c_519 drawLineInBuffer       | static: line in the software frame buffer
+
+# ---------------------------------------------------------------- text
+M Cls_m m_a_297 setCharMap             | (short[]) installs the char -> glyph map: [bucketCount, (bucketKey, default)*, (bucket, n, (char, glyph)*)*]
+M Cls_m m_r_669 getGlyph               | (char) glyph frame for a character (1 if unmapped)
+M Cls_m m_h_587 updateFontMetrics      | Recomputes fontHeight, baseline, line spacing and space width from the metric frame 0
+M Cls_m m_d_521 refreshFontHeight      | Recomputes fontHeight only
+M Cls_m m_i_599 computeLineSpacing     | Sets lineSpacing
+M Cls_m m_j_611 computeSpaceWidth      | Sets spaceWidth
+M Cls_m m_k_623 computeCharSpacing     | Sets charSpacing
+M Cls_m m_d_520 getFontHeight          | Glyph cell height (scaled by fontScale)
+M Cls_m m_c_488 getFontHeightAlt       | Same value as getFontHeight on W810 (alternative accessor)
+M Cls_m m_b_396 getLineSpacing         | lineSpacing (scaled)
+M Cls_m m_g_574 getSpaceWidth          | spaceWidth (scaled)
+M Cls_m m_h_586 getCharSpacing         | charSpacing (scaled)
+M Cls_m m_s_673 getCharWidth           | (glyph) advance width of a glyph
+M Cls_m m_a_194 wrapText               | (text, maxWidth) word-wraps; returns [lineCount, (endIndex, width)*] in wrapLinesBuffer
+M Cls_m m_a_191 wrapTextToString       | (text, maxWidth) the wrapped text with '\n' inserted
+M Cls_m m_a_204 measureText            | (String, char[]) sets textWidth and textHeight
+M Cls_m m_a_217 drawString             | (g, text, x, y, anchor, restorePalette) draws text with a MIDP anchor
+M Cls_m m_a_218 drawStringImpl         | Draws a String or char[] with the escapes: \_ underline, \^ bold, \digit palette, 1 = palette follows, 2 = next char literal
+M Cls_m m_a_219 drawWrappedText        | (g, text, lines, x, y, firstLine, lineCount, anchor, charLimit) draws lines produced by wrapText

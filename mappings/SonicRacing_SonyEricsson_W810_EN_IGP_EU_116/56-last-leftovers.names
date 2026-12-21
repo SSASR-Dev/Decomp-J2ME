@@ -1,0 +1,26 @@
+# The last members of the W810 build that still had temporary names (checked against their uses).
+
+# AnimatedSprite (Cls_m)
+F Cls_m i_M decodedModuleImageCount      | Static statistic: module images decoded so far (incremented per created image, decremented on release)
+F Cls_m i_N decodedModuleImageBytes      | Static statistic: bytes held by decoded module images
+F Cls_m i_S maybeDecodedModuleCacheMask  | Static: mask tested against a module key in the last-decoded-module cache; TODO(verify)
+F Cls_m i_T maybeDecodedModuleCacheKey   | Static: key of the last decoded module (0x0FFFFFFF = invalid; top bit set = cache disabled); TODO(verify)
+F Cls_m i_U maybePaletteEffectPalette    | Palette index the per-module stamps in modulePaletteStamps belong to; TODO(verify)
+F Cls_m i_V maybePaletteEffectStamp      | Revision stamp written into modulePaletteStamps when a module is recoloured; TODO(verify)
+F Cls_m ab_M modulePaletteStamps         | Per module: stamp of the palette effect it was last drawn with (null when the effect path is off)
+
+# RaceEntity (Cls_u)
+F Cls_u i_bG unusedDefault3000           | Static, initialised to 3000 and never read
+
+# RacingGame (Cls_i)
+F Cls_i i_B musicStartDelay              | Music restart gate: 0 allows (re)starting music, set to 2000 after a state change; the music check requires it to be <= 0
+F Cls_i i_eY currentSurfaceType          | Index into surfaceTypes of the surface the player is driving on (column 7 = top speed percent)
+
+# SoundManager (Cls_y), sprite animation instance part
+F Cls_y i_g constantAlphaEffectParam     | Parameter of the constant-alpha screen effect (effect 10) used when this animation is drawn; -1 = none
+F Cls_y i_h scaleAlphaEffectParam        | Parameter of the scale-alpha screen effect (effect 11) used when this animation is drawn; -1 = none
+
+# Layout constants
+C Ifc_k RibbonBufferLayout               | Size of the scanline buffer used by the (unused) ribbon renderer
+F Ifc_k i_a RIBBON_BUFFER_HEIGHT         | spriteScratchBufferSize / 176: rows that fit in the scratch buffer at 176 pixels per row
+F Ifc_w i_h MAYBE_TEXT_AREA_HEIGHT       | BAR_HEIGHT - 25; TODO(verify) which element it sizes

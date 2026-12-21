@@ -1,0 +1,30 @@
+# GameEngine (Cls_p): resource packs. Format documented in docs/architecture/pack-format.md
+
+M Cls_p m_a_187 getResourceStream       | (path) Class.getResourceAsStream from the JAR
+M Cls_p m_b_433 openResource            | (path) opens a JAR resource; when the preload cache is on, reads it fully once through the /999 index and serves it from memory
+M Cls_p m_a_189 openPack                | (name) opens a pack and reads its header: entryCount, partCount, first entry of each part, then the first part's offset table
+M Cls_p m_d_521 readPartOffsets         | Reads the (entries in part + 1) int offsets of the current part into partEntryOffsets
+M Cls_p m_m_639 closePackStream         | Closes the pack stream and resets the position
+M Cls_p m_A_2 openPackEntry             | (entryIndex) switches to the right part file ("name.N"), seeks to the entry, reads its type byte and returns the payload length
+M Cls_p m_a_93 readPackEntry            | (entryIndex) returns the entry payload, LZMA-decompressed when flagged
+M Cls_p m_c_494 seekPackStream          | (offset) moves the pack stream to an absolute position (reopens the part if it is behind)
+M Cls_p m_a_178 decompressLzmaEntry     | (stream, length) reads the 13-byte LZMA header and the payload and decodes it into decompressedEntry
+M Cls_p m_d_520 readByte                | Next byte of the pack stream (advances packStreamPosition)
+M Cls_p m_e_543 readShortLE             | Unsigned little-endian 16-bit value
+M Cls_p m_f_560 readIntLE               | Little-endian 32-bit value
+M Cls_p m_a_265 readFully               | (buffer, offset, length) reads from the pack stream
+
+F Cls_p str_a currentPackName           | Path of the open pack
+F Cls_p s_a packEntryCount              | Total number of entries in the pack (header u16)
+F Cls_p s_b packPartCount               | Number of part files (header u16)
+F Cls_p as_a packPartFirstEntry         | Index of the first entry of each part (header u16 array)
+F Cls_p i_f currentPackPart             | Index of the open part (0 = the file itself, N = file "name.N")
+F Cls_p ai_d partEntryOffsets           | Offsets of the entries of the open part, plus the end offset
+F Cls_p i_e packStreamPosition          | Bytes consumed from the pack stream
+F Cls_p inputStream_a packStream        | Stream of the open pack part
+F Cls_p i_fw entryTypeId                | First byte of the last opened entry (>= 127 means compressed, 127 is subtracted)
+F Cls_p z_b isEntryCompressed           | The last opened entry is an LZMA stream
+F Cls_p ab_y decompressedEntry          | Output buffer of decompressLzmaEntry
+F Cls_p hashtable_c resourceIdByName    | "/name" -> index in resourceCache (from the /999 index)
+F Cls_p hashtable_d resourceSizeByName  | "/name" -> size of the resource in bytes
+F Cls_p aab_a resourceCache             | Fully cached resource files

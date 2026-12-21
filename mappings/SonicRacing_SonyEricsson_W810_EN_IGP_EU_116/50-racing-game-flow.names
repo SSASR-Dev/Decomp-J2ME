@@ -1,0 +1,527 @@
+# RacingGame (Cls_i): core flow = state machine, loading, track loading, race loop.
+# Documentation: docs/architecture/game-flow.md (state table, loading steps) and docs/architecture/track-format.md (pack 13 layout).
+#
+# The game is a state machine driven from GameEngine.updateAndRender -> runFrame -> dispatchState(phase).
+# phases: 0 enter, 1 update, 2 draw, 3 exit (before the switch to the next state), 4 resume (showNotify), 5 pause (hideNotify)
+
+# ---------------------------------------------------------------- lifecycle / state machine
+M Cls_i m_f_561 updateAndRender        | Per-frame hook: runFrame() with exceptions printed
+M Cls_i m_a_82 pause                   | hideNotify: stops music, runs the current state's phase 5 (pause)
+M Cls_i m_b_397 resume                 | showNotify: marks the frame as resumed, runs the current state's phase 4 (resume)
+M Cls_i m_r_668 runFrame               | Runs enter (once) / update / draw phases of the current state, applies a pending state change (exit phase, then the switch), draws the soft keys, ticks the music
+M Cls_i m_l_634 dispatchState          | (phase) calls the handler of gameState with the phase; also counts the global frame counters and runs the idle-music timer for menus
+M Cls_i m_q_664 initStateMachine       | gameState = 1 (boot), no pending change, clears the frame counters
+M Cls_i m_k_626 requestState           | (state) schedules the switch to a new state at the end of the frame
+M Cls_i m_s_672 initStateStack         | Creates the 32-entry state stack
+M Cls_i m_m_641 pushState              | (state) pushes the state on the stack and switches to it
+M Cls_i m_t_676 popState               | Pops the stack and switches back to the state below the current one
+M Cls_i m_n_648 pushOrRewindToState    | (state) if the state is already on the stack rewinds the stack to it (back navigation), otherwise pushes it
+M Cls_i m_a_86 getStackedState         | (depth 1..32) state on the stack, 0 if out of range
+F Cls_i i_e gameState                  | Current state, see game-flow.md (-1 exit, 1 boot, 2 legal, 3 sound prompt, 4 loading, 5 title, 6 main menu, ... 42 racing)
+F Cls_i i_f nextGameState              | State to switch to when isStateChangePending
+F Cls_i i_d previousGameState          | State that was active before the last switch
+F Cls_i z_b isStateChangePending       | A switch to nextGameState happens at the end of this frame
+F Cls_i z_c isStateJustEntered         | True until the enter phase (0) of the current state has run
+F Cls_i i_g stateFrameCount            | Frames since the state was entered
+F Cls_i i_h stateElapsedMs             | Milliseconds since the state was entered (sum of frame deltas)
+F Cls_i ai_h stateStack                | Navigation stack of states (back navigation of the menus)
+F Cls_i i_j stateStackDepth            | Number of valid entries of stateStack
+F Cls_i i_fF musicRestartCountdown | Frames after a resume until the menu/race music is started again; set to 12 on resume, -1 once handled
+F Cls_i i_i redrawFrameCounter | Forces a full redraw for the first 200 draw frames; reset to 0 on resume
+F Cls_i z_a hasSoundQuestion           | JAD property HAS-SOUND-QUESTION: show the "Do you want sound?" screen (default true)
+M Cls_i m_p_659 readSoundQuestionProperty | Reads the HAS-SOUND-QUESTION JAD property into hasSoundQuestion
+F Cls_i z_M isScreenDirty              | The current screen must be fully redrawn this frame (menus only repaint when set or after resume)
+F Cls_i z_d hasBeenPaused              | Set by pause(); menu states re-layout once after a pause
+
+# state handlers (one per state number, the parameter is the phase 0..5)
+M Cls_i m_B_7 stateExit                | State -1: sets the engine loop state to -1 (quit)
+M Cls_i m_C_10 stateBoot               | State 1: loads save data, allocates the sprite tables (62 ui sprites, 4 fonts, 92 race sprites), starts sound, then pushes state 2
+M Cls_i m_D_13 stateLegalScreens       | State 2: Gameloft/SEGA logo (3 s), legal text (HAS-SOUND...), loads the common sprites during the logo, then state 3 or straight to loading
+M Cls_i m_E_16 stateSoundPrompt        | State 3: "DO YOU WANT SOUND?" ON/OFF, then loading state 4 (menu resources) -> title
+M Cls_i m_F_19 stateLoading            | State 4: loading screen with progress bar; runs stepLoading until done, then goes to targetStateAfterLoading
+M Cls_i m_G_22 stateTitle              | State 5: title screen, press fire -> main menu (6)
+M Cls_i m_H_25 stateMainMenu           | State 6: main menu (PLAY, PLAY MORE GAMES, OPTIONS, HELP, ABOUT, QUIT) with sliding description text
+M Cls_i m_I_28 stateConfirmQuit        | State 7: "EXIT GAME?" yes/no (in-race variant "MENU")
+M Cls_i m_J_31 stateConfirmBackToMenu  | State 8: "BACK TO MAIN MENU?" yes/no: reloads the menu resources (loading flags 4 -> state 6)
+M Cls_i m_K_34 stateConfirmRetry       | State 9: "RETRY?" yes/no: restarts the current race (state 40)
+M Cls_i m_L_37 stateConfirmReset       | State 10: "RESET" / "ARE YOU SURE?": erases all save data
+M Cls_i m_N_43 stateTrackSelect        | State 12: "SELECT TRACK" carousel (also used for cup race preview)
+M Cls_i m_O_46 stateVehicleSelect      | State 14: "SELECT VEHICLE" (driver/character) carousel with stat bars
+M Cls_i m_P_49 stateMissionSelect      | State 15: "MISSIONS" list (collect / drift / stop and go / last but not least)
+M Cls_i m_S_58 stateCupSelect          | State 16: "TROPHY": diamond / club / heart / spade cup
+M Cls_i m_Q_52 statePlayMenu           | State 17: "PLAY" menu: Trophy, Arcade, Time Attack, Missions, Tutorial
+M Cls_i m_R_55 stateClassSelect        | State 18: "SELECT CLASS": 50cc / 125cc / 250cc
+M Cls_i m_T_61 stateOptions            | State 30: "OPTIONS" (sound, vibration, reset game)
+M Cls_i m_U_64 stateHelp               | State 31: "HELP" scrolling text
+M Cls_i m_V_67 stateAbout              | State 32: "ABOUT": version, support addresses, scrolling credits
+M Cls_i m_W_70 statePauseMenu          | State 33: in-race pause menu (resume, restart, options, help, main menu, quit)
+M Cls_i m_X_73 stateInGameHelp         | State 35: in-race help pages (controls, objective, items)
+M Cls_i m_Y_76 stateInGameOptions      | State 34: in-race options (sound, vibration)
+M Cls_i m_Z_79 statePostRaceMenu       | State 36: after a race: NEXT RACE / RETRY / MENU
+M Cls_i m_ai_361 stateRatePrompt       | State 37: "DID YOU LIKE THIS GAME?" screen
+M Cls_i m_aa_342 stateCupResult        | State 38: end of a cup / challenge: "CONGRATULATIONS"/"YOU LOST", ring medal, unlock messages
+M Cls_i m_ab_345 stateRaceGridIntro    | State 39: grid presentation (racer names) before the race, "PRESS 5 TO CONTINUE"
+M Cls_i m_ac_348 stateRaceBriefing     | State 40: pre-race screen after the loading (initialises the race on first entry), continues to 39 (trophy) or 41
+M Cls_i m_ad_351 stateRaceCountdown    | State 41: race start sequence: camera intro and 3-2-1-GO countdown, then state 42
+M Cls_i m_ae_353 stateRacing           | State 42: the race itself (update = updateRaceFrame, draw = drawRaceFrame); left/soft key opens the pause menu 33
+M Cls_i m_ah_359 stateRaceResults      | State 43: race results table with championship points
+M Cls_i m_M_40 stateConfirmTutorial    | State 45: "PLAY THE TUTORIAL?" yes/no
+M Cls_i m_aj_363 stateMoreGames        | State 46: "PLAY MORE GAMES" (InGamePromotion)
+
+# ---------------------------------------------------------------- generic menu helpers
+F Cls_i str_j textPackName             | "/EN": the text pack, entry 0 = softkeys/legal, 1 = loading, 2 = menus, 3 = in-game text
+F Cls_i i_cg selectedEventCategory     | Event category chosen in the play menu / mission menu; selects the list aaab_b[category] of (track, variant) pairs; 0 trophy/arcade race, 6 tutorial
+F Cls_i z_l isCupMode                  | True while a trophy cup (3 races, championship points) is running
+F Cls_i z_m hasWonCup                  | Player finished the cup in first place
+F Cls_i i_Q cupRaceIndex               | Index of the current race inside the cup (0..2)
+F Cls_i i_R cupRank                    | Final rank of the player in the cup (0 = winner)
+F Cls_i z_L isInRaceMenu               | The menus are opened from the race (pause menu variant)
+F Cls_i i_x lastMenuState              | State the player returns to from the post-race / pause screens (3 = options..., 15 = missions, 17 = play menu)
+F Cls_i as_b menuSelections            | Persistent cursor of each menu: [6] main menu, [12] track, [13] lap choice, [14] vehicle, [15] mission, [16] cup, [17] play menu, [18] class, [30] options
+F Cls_i as_a menuColumnCursors         | 32 per-menu secondary cursors, cleared by initMenu
+M Cls_i m_w_690 initMenu               | (itemCount) clears the cursors, sets itemCount and starts the slide-in
+M Cls_i m_x_694 setMenuCursor          | (index) sets the cursor (wrapped by itemCount)
+F Cls_i i_v menuCursor                 | Selected item of the current menu
+F Cls_i i_w menuItemCount              | Number of items of the current menu
+F Cls_i i_J maybeMenuSlideX | Starts at the screen width and runs to 0 when a menu slides in; TODO(verify)
+F Cls_i i_K maybeMenuSlideOffset | Goes to -192 when the menu slides out after a selection; TODO(verify)
+F Cls_i i_L maybeMenuSlideCounter | Item counter used while the main menu slides out (set to the item count, 6 when a selection starts); TODO(verify)
+F Cls_i z_k maybeIsMenuSlidingOut | The menu slides out after a selection; TODO(verify)
+F Cls_i i_M menuInputDelay             | Frames to wait before the next menu input is accepted
+M Cls_i m_a_131 handleMenuNavigation   | (count, enabledMask, axisMask, ..) moves the cursor with the d-pad (up/down, left/right) and returns true when fire is pressed
+M Cls_i m_a_104 handleMenuInput | (itemCount, a, b) wrapper of handleMenuNavigation
+M Cls_i m_a_135 handleMenuInputWithFlag | (itemCount, a, b, flag) wrapper of handleMenuNavigation
+M Cls_i m_a_138 handleMenuInputWithFlags | (itemCount, a, b, flagA, flagB, flagC) wrapper of handleMenuNavigation
+M Cls_i m_A_3 setScreenTitle           | (textId) loads the text of the title bar and measures it in the font
+F Cls_i str_a screenTitle              | Text of the title bar
+F Cls_i str_b displayedScreenTitle     | Last title drawn
+M Cls_i m_I_26 drawTitleBar            | Draws the title bar and the centred title
+M Cls_i m_a_277 setItemDescriptions    | (textIds) description line per menu item; measures the widths for the ticker
+M Cls_i m_a_298 setItemDescriptionTable | (textIds[][]) same for menus with several description columns
+F Cls_i ai_l itemDescriptionIds        | Text ids of the item descriptions
+F Cls_i ai_m itemDescriptionWidths     | Pixel width of each description
+F Cls_i i_H descriptionTickerX         | X of the scrolling description text (counts down by 4 per frame)
+M Cls_i m_J_29 resetDescriptionTicker  | Description text starts at the right edge
+M Cls_i m_K_32 drawItemDescription     | Draws the description of the selected item at the bottom
+M Cls_i m_L_35 scrollItemDescription   | Moves the ticker left and restarts it when it is out
+M Cls_i m_b_429 drawMenuList | (menuId, textIds) draws the sliding main menu list
+M Cls_i m_y_698 initPopup              | (itemCount) opens a small yes/no or list popup
+M Cls_i m_z_702 resetPopupCursor       | (cursor) positions the popup cursor
+M Cls_i m_a_166 setPopupItems          | (rows, textIds) item labels of the popup
+F Cls_i ai_V popupItemTextIds          | Text ids of the popup rows
+M Cls_i m_an_371 setPopupTitle         | (textId) popup headline
+M Cls_i m_l_637 setPopupTitles         | (textId, textId2) headline and second line
+F Cls_i i_bf popupTitleTextId          | Text id of the popup headline, -1 none
+F Cls_i i_bg popupSubtitleTextId       | Text id of the second line, -1 none
+M Cls_i m_e_553 drawPopup              | (cursor, x, y) draws the popup frame, headline, rows and cursor
+M Cls_i m_b_410 handlePopupNavigation  | (a, b) moves the popup cursor and returns true on confirm
+F Cls_i i_y popupSelection             | Item chosen in the popup (0 = first)
+M Cls_i m_c_497 setSoftKeys            | (left, right) ids into softKeyLabels for the left/right soft key, -1 none
+F Cls_i i_u leftSoftKeyId              | Index of the left soft key label
+F Cls_i i_t rightSoftKeyId             | Index of the right soft key label
+F Cls_i astr_a softKeyLabels           | SELECT, OK(0/1), BACK, SKIP strings
+M Cls_i m_w_688 loadSoftKeyLabels      | Reads the soft key strings from the text pack
+M Cls_i m_c_492 getSoftKeyLabel        | (id) label or null
+M Cls_i m_a_206 drawSoftKeys           | Draws the left/right soft key labels at the screen corners
+M Cls_i m_v_686 drawMenuBackground     | (flags) bit 0 = tile the menu background pattern
+M Cls_i m_d_529 drawBackgroundStripes  | (y, count) draws count 14 px high background strips
+F Cls_i image_b menuBackgroundImage    | Background tile image
+M Cls_i m_H_23 startPromptBlink        | Starts the endless blink (e.g. "PRESS 5")
+M Cls_i m_g_581 startBlink             | (duration or -1 for endless, halfPeriod) starts the blink timer
+M Cls_i m_e_545 isBlinkVisible         | True while the blinking element is shown
+M Cls_i m_g_579 updateBlink            | (dt) advances the blink timer, true when a one-shot blink ended
+F Cls_i i_F blinkTimer                 | Remaining blink time
+F Cls_i i_E blinkHalfPeriod            | Half a blink period
+F Cls_i z_g isBlinkEndless             | The blink repeats forever
+F Cls_i i_G BLINK_HALF_PERIOD          | 500 ms as fixed seconds
+F Cls_i z_j blinkVisibleCached | Title screen: last value of isBlinkVisible, a change forces a redraw
+F Cls_i z_i soundPromptChoice          | Sound prompt: true = ON selected
+
+# ---------------------------------------------------------------- sound helpers
+M Cls_i m_a_251 setSoundEnabled        | (on)
+M Cls_i m_d_522 isSoundEnabled         | 
+F Cls_i z_f isSoundEnabled             | Sound is on (chosen at the prompt / options)
+F Cls_i z_v useSoundManager            | true: SoundManager (multi channel) is used, otherwise the single SimpleAudioPlayer
+F Cls_i oae_a simpleAudioPlayer        | Fallback player
+M Cls_i m_a_91 stopSoundChannel        | (channel) stops the sound of the channel
+M Cls_i m_C_8 stopAllSounds            | Stops channels 0 and 1
+M Cls_i m_b_400 getPlayingSoundId      | (channel) id of the sound on the channel, -1 when sound is off
+M Cls_i m_a_92 isSoundPlaying          | (channel) sound is on and the channel is playing
+M Cls_i m_a_140 playSound | (channel, soundId, flag) playSoundWithPriority with priority 0
+M Cls_i m_a_142 playSoundWithPriority | (channel, soundId, flag, priority) SoundManager.postPlay (volume 100); sound ids 10, 15, 16, 17 always use channel 1; a running higher priority sound is not replaced
+M Cls_i m_E_15 getSoundPriority        | (soundId) priority 0..10 used to decide whether a new sound replaces the current one
+M Cls_i m_f_567 restartMusicIfStopped | (channel, soundId) restarts the music when nothing is playing; after two retries the music stays muted for 30 s
+M Cls_i m_u_682 loadSoundEffect        | (id) loads sound id from pack /8 (SoundManager or fallback player)
+M Cls_i m_v_684 initSoundSystem        | Reads the MIME list /0, creates the SoundManager and sets the volume to 100
+M Cls_i m_e_550 prepareSound | (channel, soundId) SoundManager.postPrepare with priority 0 when sound is on
+M Cls_i m_c_500 prepareSoundWithPriority | (channel, soundId, priority) SoundManager.postPrepare when sound is on
+M Cls_i m_am_368 selectRaceMusic       | Chooses raceMusicId from the track slot
+F Cls_i i_ev raceMusicId               | Sound id of the music of the current track
+F Cls_i i_ew musicRetryCount           | How often the menu music was restarted
+F Cls_i z_P isMusicSuppressed          | Music is muted for 30 s after repeated restarts
+
+# ---------------------------------------------------------------- save data (RMS)
+M Cls_i m_c_490 loadSaveData           | Reads the "Sonic_Racing" record (progress, unlocks, records) or creates defaults
+M Cls_i m_B_5 saveGameData             | Writes the "Sonic_Racing" record
+M Cls_i m_aK_319 resetSaveData         | Restores the default progress (unlocks, scores, records)
+M Cls_i m_x_692 saveModeRecords        | Writes "Sonic_Racing_Mode_Record" (best scores of stop-and-go and last-but-not-least)
+M Cls_i m_y_696 loadModeRecords        | Reads "Sonic_Racing_Mode_Record"
+M Cls_i m_z_700 saveTimeAttackRecords  | Writes "Sonic_Racing_Time_Attack" (3 best times per track)
+M Cls_i m_A_1 loadTimeAttackRecords    | Reads "Sonic_Racing_Time_Attack"
+M Cls_i m_a_268 writeIntLE             | (buffer, offset, value) 4 bytes little endian
+M Cls_i m_a_263 readIntLE              | (buffer, offset) 4 bytes little endian
+F Cls_i ai_i timeAttackBestTimes       | 3 best times per time-attack track (index track*3+rank), fixed seconds
+F Cls_i ai_j stopAndGoBestScores       | Best score of each stop-and-go track
+F Cls_i ai_k lastButNotLeastBestScores | Best score of each last-but-not-least track
+M Cls_i m_as_380 initRecordTables      | Allocates the three tables above filled with the default medal values of the event table
+
+# ---------------------------------------------------------------- loading screen and resource loading
+# Loading is a cooperative job: stateLoading (4) calls stepLoading() once per frame; each call runs ONE step (loadStep).
+F Cls_i i_k loadJobFlags               | Job bit mask: 2 = load a race (from the menus), 4 = load the menu resources, 8 = reload a race (next race/retry from a race)
+F Cls_i i_l loadStep                   | Current step of the job
+F Cls_i i_m loadSubIndex               | Index inside a step that loops over many items (sprite index, ...)
+F Cls_i i_n loadStepCount              | Number of steps of the job: 56 (race), 18 (menus)
+F Cls_i i_o loadProgressTotal          | Total of the progress bar: 241 (race), 142 (menus)
+F Cls_i i_p loadProgress               | Progress counter for the bar (also advanced inside the looping steps)
+F Cls_i i_q pendingLoadFlags           | Job flags the next loading state executes
+F Cls_i i_r stateAfterLoading          | State entered when the loading is finished (5 title, 6 main menu, 17 play menu, 38 cup result, 40 race briefing, 41 race countdown)
+F Cls_i z_e isLoadingDone              | The job has run all its steps
+M Cls_i m_o_655 startLoading           | (flags) starts the job: resets the counters, step count and progress total
+M Cls_i m_b_409 setLoadingTarget       | (flags, nextState) sets pendingLoadFlags and stateAfterLoading
+M Cls_i m_C_9 getLoadStepCount         | (flags) steps of the job
+M Cls_i m_D_12 getLoadProgressTotal    | (flags) progress bar total of the job
+M Cls_i m_b_398 isLoadingDone          | 
+M Cls_i m_u_680 stepLoading            | Runs the next step of the job (loadRaceStep or loadMenuStep) and advances the counters
+M Cls_i m_N_41 prepareLoadingScreen    | Loads the sprites and texts of the loading screen (progress bar, track picture, tip)
+M Cls_i m_g_585 loadRaceStep           | (isReload) one step of the race load, see game-flow.md for the step list; step 6 loads the track from pack 13, 28..33 call RaceEffects.preloadStageSprites
+M Cls_i m_an_370 loadMenuStep          | one of 18 steps that (re)load the menu resources: text, game tables (pack 6), event tables (pack 14), sounds
+M Cls_i m_h_597 unloadRace             | (full) frees everything of the previous race (sprites, track data, racers, images)
+M Cls_i m_ao_372 unloadMenuResources   | Frees the menu-only sprites before a race is loaded
+M Cls_i m_a_136 loadSprite             | (packEntry, paletteMask, alpha, prepare, animate) loads an AnimatedSprite from the open pack (wrapper)
+M Cls_i m_b_421 loadSpriteImpl         | Creates the AnimatedSprite from the pack entry, applies alpha to the palettes, optionally prepares/starts it
+M Cls_i m_a_157 loadSpriteSimple       | (packEntry, prepare, palette, ..) AnimatedSprite from the open pack
+M Cls_i m_d_535 loadMenuSprite         | (id, prepare) uiSprites[id] = loadSpriteSimple(id)
+M Cls_i m_s_674 prepareMenuSprite      | (id) prepares and animates the sprite
+M Cls_i m_t_678 unloadMenuSprite       | (id) disposes uiSprites[id]
+M Cls_i m_c_506 loadRaceSprite         | (id, prepare) raceSprites[id] = loadSpriteSimple(id)
+M Cls_i m_p_661 unloadRaceSprite       | (id) raceSprites[id] = null
+M Cls_i m_q_666 requireMenuSprite      | (id) marks the sprite to load in the loading stage
+M Cls_i m_a_144 requireMenuSpriteWith  | (id, paletteMask, flagA, flagB) same with load options
+M Cls_i m_r_670 prepareRequiredSprite  | (id) prepares a loaded sprite according to the options
+M Cls_i m_b_427 markSpriteForRace      | (id, flag) marks race sprite id in raceSpriteFlags
+M Cls_i m_a_159 markSpriteForRaceEx    | (id, flagA, flagB) 
+M Cls_i m_a_89 loadImageFromPack       | (entry) reads a PNG image from the open pack
+M Cls_i m_a_232 getImageRgb            | (image, buffer, offset, scanlength, x, y, w, h) wrapper of getRGB
+M Cls_i m_am_369 convertBackgroundToPixels | (index) converts background image index to an int[] pixel array (magenta = transparent) and drops the Image
+F Cls_i aom_a fonts                    | The two game fonts (0 = title/menu font, 1 = text font)
+F Cls_i aom_b menuSprites              | 62 AnimatedSprites indexed by their entry in pack 9 (ui, HUD, backgrounds)
+F Cls_i aom_c raceSprites              | 92 AnimatedSprites for the race (sprite pack entries)
+F Cls_i aimage_b smallImages           | 22 loose images (e.g. [5] from pack 10)
+F Cls_i az_a menuSpriteRequired        | Per menu sprite: loading stage must load it
+F Cls_i ai_ba menuSpriteLoadOptions    | Per menu sprite: palette mask | 0x10000 prepare | 0x20000 animate
+F Cls_i az_c raceSpriteFlags           | 4 booleans per race sprite id (needed, flag A, flag B ...)
+F Cls_i az_b soundLoaded               | 23 booleans: sound id loaded
+F Cls_i image_d loadingBackgroundImage | Loading screen backdrop (freed with the menu resources)
+F Cls_i om_a hudSprite61               | Alias of menuSprites[61] kept during the race (counter digits)
+
+# ---------------------------------------------------------------- race list and event selection
+F Cls_i i_ce currentRaceIndex          | Index into the race list of the cup/event (0 for single races)
+F Cls_i i_cf raceCount                 | Number of races in the list (3 in a cup, else 1)
+F Cls_i ab_c raceTrackSlot             | Per race: track slot (index into the track table of pack 6)
+F Cls_i ab_d raceTrackIndex            | Per race: track data index (entry of pack 13 and pack 14)
+F Cls_i ab_g raceVariantIndex          | Per race: variant (index into aaai_d[track]) = the event description of the track
+F Cls_i ab_e raceThumbnailFrame        | Per race: frame of the loading screen track picture
+F Cls_i ab_f raceSecondaryImageFrame   | Per race: second frame value from the track table; TODO(verify)
+F Cls_i ab_h raceEventType             | Per race: event type = aaai_d[track][variant][0] (see game-flow.md)
+F Cls_i astr_c raceTrackNames          | Per race: track name
+F Cls_i astr_d raceModeNames           | Per race: mode name text (NORMAL RACE ...)
+F Cls_i astr_e raceModeHints           | Per race: one line help text of the mode
+M Cls_i m_e_556 setRaceTrack           | (track, isCup) fills the race list entry of currentRaceIndex: slots, event type, names
+M Cls_i m_X_72 getRaceTrackSlot        | (raceIndex)
+M Cls_i m_r_669 getRaceTrackIndex      | (raceIndex) track data index
+M Cls_i m_s_673 getRaceVariantIndex    | (raceIndex)
+M Cls_i m_t_677 getRaceEventType       | (raceIndex) 0 race .. 6 tutorial, 7..12 see game-flow.md
+M Cls_i m_Y_75 getRaceThumbnailFrame   | (raceIndex)
+M Cls_i m_d_524 getRaceTrackName       | (raceIndex)
+M Cls_i m_i_600 isLastRace             | currentRaceIndex is the last one of the list
+M Cls_i m_R_53 sortCupStandings        | Sorts the six drivers by championship points into cupStandingOrder
+M Cls_i m_g_574 getPlayerCupPosition   | Index of the player in cupStandingOrder
+F Cls_i ai_C cupPointsBefore           | Championship points per driver before the last race
+F Cls_i ai_D cupPoints                 | Championship points per driver (indexed by characterType)
+F Cls_i ai_E CUP_POINTS_BY_PLACE       | 8, 6, 4, 3, 2, 1 points for the places 1..6
+F Cls_i ai_N cupStandingOrder          | Driver (characterType) per standing, best first
+F Cls_i aai_e CUP_TRACKS               | Tracks of each of the 4 cups (three each)
+F Cls_i aaab_b eventsByType            | [eventType 0..6] -> list of {track, variant} pairs found in the event tables
+F Cls_i aou_a racers                   | All racers of the race, ordered by current position (index 0 = leader); includes the player
+F Cls_i aou_b itemProjectiles          | Pool of 10 item projectile entities
+F Cls_i ou_a playerRacer               | The player's RaceEntity (also present in racers)
+
+# ---------------------------------------------------------------- game tables (pack 6, loaded by loadGameTables)
+M Cls_i m_ap_374 loadGameTables        | Reads pack 6 entry 0: driver (vehicle) table, character/skin groups, track table
+M Cls_i m_h_586 getDriverCount         | Total number of selectable drivers (sum of group sizes)
+M Cls_i m_Q_51 getDriverGroupOf        | (driverIndex) group a driver belongs to
+M Cls_i m_R_54 pickRandomOpponent      | (group) random driver of the group not used yet
+M Cls_i m_k_628 getDriverField         | (driverIndex, field) one of the 10 shorts of a driver record
+M Cls_i m_i_598 getTrackCount          | Number of records of the track table
+M Cls_i m_S_57 getTrackSelectionSpriteId | (trackSlot) track table field 0
+M Cls_i m_T_60 getTrackEventEntry      | (trackSlot) field 1: entry of pack 14 holding its events, -1 none
+M Cls_i m_U_63 getTrackThumbFrame      | (trackSlot) field 2
+M Cls_i m_V_66 getTrackSecondaryFrame  | (trackSlot) field 3
+M Cls_i m_W_69 getTrackOpponentGroup   | (trackSlot) field 7: driver group the opponents are taken from, -1 any
+F Cls_i aas_a driverGroupRecords       | [group][driver*10+field] driver records (field 8 = group tag, field 9 = u16)
+F Cls_i as_d driverGroupSizes          | Number of drivers per group, last entry = total
+F Cls_i as_c driverGroupValues         | One u16 per group
+F Cls_i aaab_a driverGroupBytes        | [group][driver] -> byte list
+F Cls_i as_e trackTable                | 8 shorts per track slot (see track-format.md)
+F Cls_i ai_T usedOpponents             | Drivers already picked as opponents
+F Cls_i i_au usedOpponentCount         | Number of valid entries of usedOpponents
+
+# ---------------------------------------------------------------- event tables (pack 14)
+M Cls_i m_ar_378 loadEventTables       | Reads one pack 14 entry per track slot: names, medal tables and event descriptions; fills eventsByType and initialises the records
+F Cls_i aaai_d eventParams             | [track][variant][17]: 0 event type, 1..3 gold/silver/bronze threshold, 4 name index, 5 laps, 6/7 zone start/length, rest see track-format.md
+F Cls_i aaai_e eventLapBonus           | [track][variant] -> triples of (u16, u8, u16)
+F Cls_i aai_u eventLapBonusCount       | [track][variant] number of triples
+F Cls_i aaai_f eventCollectibles       | [track][variant] -> 6 ints per collectible group (u8, u16, u8, u16, u16, runtime state)
+F Cls_i aai_v eventCollectibleCount    | [track][variant] number of collectible records
+F Cls_i aaai_g eventExtraInts          | [track][variant] -> u32 values
+F Cls_i aai_w eventExtraIntCount       | [track][variant]
+F Cls_i aai_k trackNameTextIds         | [track][i] text id of the track name
+F Cls_i aai_l trackInfoB               | [track][i] u16; TODO(verify)
+F Cls_i aai_m trackInfoC               | [track][i] u16; TODO(verify)
+F Cls_i aai_n trackInfoD               | [track][i] u8; TODO(verify)
+F Cls_i aai_o trackInfoE               | [track][i] u32; TODO(verify)
+F Cls_i aai_p trackInfoF               | [track][i] signed byte; TODO(verify)
+F Cls_i aai_q trackInfoG               | [track][i] signed byte; TODO(verify)
+F Cls_i aai_r trackInfoH               | [track][i] u8; TODO(verify)
+F Cls_i aai_s trackInfoI               | [track][i] u8; TODO(verify)
+F Cls_i aai_t trackInfoJ               | [track][i] u8; TODO(verify)
+
+# ---------------------------------------------------------------- track loading (pack 13, one entry per track)
+M Cls_i m_al_367 loadTrackData         | (trackIndex) opens pack 13 entry and parses the whole track description, see track-format.md
+M Cls_i m_aq_376 unloadTrackData       | Releases all per-track arrays
+M Cls_i m_bJ_459 readScenerySets       | Part of the track entry: scenery groups with typed element records (colour, sprite, animated parts)
+M Cls_i m_bK_460 unloadScenerySets     | Frees scenery sets
+M Cls_i m_k_622 readRgbColor           | Reads 3 bytes R,G,B -> 0xFFRRGGBB
+M Cls_i m_l_631 readSignedByte         | Sign-magnitude byte (bit 7 = sign, 7 bit magnitude)
+M Cls_i m_m_638 readSignedShort        | Sign-magnitude 16 bit (little endian)
+M Cls_i m_n_645 readSignedInt          | Sign-magnitude 32 bit (little endian)
+F Cls_i ai_at trackColors              | [5] sky colour, [6]..[10] horizon/ground colours, [11],[12] extra colours, [13] overlay image entry; [0] = start angle byte; [2..4] u16 values (see track-format.md)
+F Cls_i i_dD fogStartDistance          | Camera depth from which the fog/ground blend starts (u16, 17408 = full)
+F Cls_i as_n backgroundImageIds        | Image entries (pack 10) of the parallax background layers
+F Cls_i i_dE roadHalfWidth             | Half width of the road in lateral units (2048); the road is 2*i_dE wide
+F Cls_i i_dF shoulderWidth             | Extra drivable/wall margin beyond a blocked road edge (150 or 100)
+F Cls_i b_c laneDivisions              | The road width is split into this many lanes (6)
+F Cls_i i_dH laneWidth                 | roadHalfWidth * 2 / laneDivisions
+F Cls_i i_dG maybeOverlayColor | 24 bit colour read from the track, used with alpha 0xCC; TODO(verify)
+F Cls_i i_eR weatherChanceType2 | Weather roll (0..99): below this value weatherType = 2
+F Cls_i i_eS weatherClearThreshold | Weather roll: below this (and not type 2/3) weatherType = 0, otherwise 1
+F Cls_i i_eT weatherChanceType3 | Weather roll: below chanceType2 + this value weatherType = 3
+F Cls_i i_eU weatherParamMin           | Minimum of the weather intensity random draw
+F Cls_i i_eV weatherParamMax           | Maximum of the weather intensity random draw
+F Cls_i i_eW weatherIntensity          | Random value between min and max
+F Cls_i i_cP weatherType               | 0 none, 1 drawn by drawWeatherType1, 2 drawn by drawWeatherType2, 3 none (forced 0 on tracks 3 and 5, 1 on track 0)
+F Cls_i i_cO maybeWeatherDensity | Random 50..150; TODO(verify)
+F Cls_i z_K isWeatherEnabled           | Weather layer is active in the current race
+F Cls_i i_dI segmentCount              | Number of 10 m road segments of one lap
+F Cls_i i_dJ totalSegments             | laps * segmentCount
+F Cls_i i_dK objectSlotsPerSegment     | Roadside object slots per segment (20)
+F Cls_i as_q segmentObjects            | segmentCount * objectSlotsPerSegment shorts: packed roadside object references (high nibble 1 = sprite object)
+F Cls_i ai_au segmentCurve             | Per segment heading change in angle units (signed byte degrees * 2048/360)
+F Cls_i ai_av segmentSlope             | Per segment road pitch (angle units * fixed one)
+F Cls_i ab_l segmentRoadFlags          | Per segment: bit 0/1 = left/right lane blocked (width laneWidth), bits 2-3 / 4-5 = left/right extra margin shoulders
+F Cls_i ai_aU segmentPaletteA          | Per segment index into roadPalettes (even stripes)
+F Cls_i ai_aV segmentPaletteB          | Per segment index into roadPalettes (odd stripes)
+F Cls_i ai_aT roadPalettes             | 13 ints per palette: 3 colours (road, grass, borders) + 8 values
+F Cls_i i_dO roadPaletteCount          | Number of road palettes
+F Cls_i ai_aS maybeSurfaceStyleSizes | Per surface style u16; TODO(verify)
+F Cls_i ab_m surfaceStyleFlags         | Per surface style flags (bit 0/1 = left/right edge)
+F Cls_i aai_x surfaceStyleColors       | Per surface style two colours (even/odd segments)
+F Cls_i i_dN surfaceStyleCount         | Number of surface styles
+F Cls_i ab_r segmentSurfaceStyle       | Per segment: bits 6-7 = 1 -> uses surface style (low 4 bits)
+F Cls_i ab_s maybeSegmentByteS | Per segment byte; TODO(verify)
+F Cls_i ab_n maybeSegmentByteN | Per segment byte (read, never used in the renderer); TODO(verify)
+F Cls_i ab_u maybeSegmentFlagsU | Optional per segment byte (only if the table has segmentCount entries), used for road piece heights; TODO(verify)
+F Cls_i ab_t segmentRoadsideImage      | 2 bytes per segment: [0] index of the roadside image, [1] kind (5/6 = special)
+F Cls_i ai_bd medalTimesMs             | Three gold/silver/bronze times of the track (fixed seconds)
+F Cls_i i_dY skyLayerSpriteId | Sprite id of the layer behind the road: forced to 22 for tracks 0, 1 and 4, otherwise -1
+F Cls_i i_dR horizonSpriteId           | Signed byte sprite id of the horizon image
+F Cls_i i_dS horizonSpriteY            | Y of the horizon image
+F Cls_i i_dT backgroundScrollOffset    | Base of the background layer scroll position
+F Cls_i i_ee maybeBackgroundYOffset | Signed 16 bit value after the segment count; used as i_dh = this + 70; TODO(verify)
+F Cls_i ai_ay maybeBranchTableA | 4 shorts per record: [0],[1] segments where a branch starts, [2],[3] target segments (second road); TODO(verify)
+F Cls_i ai_az maybeBranchTableB | Second table of 4 shorts per record (same layout, merge side?); TODO(verify)
+F Cls_i as_i maybeTrackShortGroups | Groups of 6 signed shorts read after the per segment curve table; TODO(verify)
+F Cls_i as_r maybeTrackTriples | (u16, u8, u8) triples, only read when z_A is set; TODO(verify)
+F Cls_i aas_e introCameraPaths | Per path: keyframes of 4 shorts (segment, height, yaw offset in degrees, speed in km/h) for the fly-by before the race
+M Cls_i m_a_102 getRoadPaletteValue    | (side, segment, index) value of the palette used by the segment
+M Cls_i m_bE_454 loadOverlayImage      | Reads the overlay image ai_at[13] into ai_bm pixel array, keeping only the masked bits
+M Cls_i m_u_681 getLeftRoadEdge        | (segment) lateral limit on the left side (left lane blocked/extra margin considered)
+M Cls_i m_v_685 getRightRoadEdge       | (segment) lateral limit on the right side
+M Cls_i m_a_126 maybeMoveLaterallyWithWalls | (segment, lateral, dLateral, progress, ?, ?) lateral move limited by the road edges plus shoulder; TODO(verify)
+M Cls_i m_o_654 getCurveRunSum         | (segment) sum of curve of consecutive segments turning the same way
+M Cls_i m_ap_375 detectSharpCurveAhead | Sets isSharpCurveAhead when the curve run is more than 40 degrees
+F Cls_i z_N isSharpCurveAhead          | A sharp curve starts at the player's segment
+M Cls_i m_e_546 nextSegment            | (segment) segment + 1 wrapped around the lap
+M Cls_i m_f_563 previousSegment        | (segment) segment - 1 wrapped around the lap
+M Cls_i m_g_577 maybeFindBranchAStart | (segment) offset of the record of table A whose [0] or [1] is the segment, -1
+M Cls_i m_G_21 maybeFindBranchAEnd | (segment) offset of the record of table A whose [2] or [3] is the segment, -1
+M Cls_i m_h_589 maybeFindBranchBStart | (segment) same for table B, fields [0],[1]
+M Cls_i m_H_24 maybeFindBranchBEnd | (segment) same for table B, fields [2],[3]
+M Cls_i m_n_650 maybeGetBranchExitSegment | (segment, direction) last segment before the branch target, via tables A/B
+
+# ---------------------------------------------------------------- race start and per-race state
+M Cls_i m_F_17 startRace               | Initialises a race: resets effects, lap total (laps from the event table), records, HUD layout and elements for the event type
+M Cls_i m_ak_364 resetRaceState        | Racers back to the grid order, timers/positions to zero, camera reset, effects reset
+M Cls_i m_al_366 initEventType         | Initialises the mode specific state of the current event type
+M Cls_i m_bg_468 maybeResetEventObjectProgress | Clears the per-object progress table of the event (aaas_b); TODO(verify)
+M Cls_i m_c_489 resetSegmentMarks      | Clears per-segment marks used by the effects
+M Cls_i m_G_20 finishRace              | The race ended: goes to the results (43), post-race menu (36), main menu or cup result depending on the event type
+M Cls_i m_aH_314 setRaceStartPhase     | (phase) enters a phase of the start sequence (camera intro, 3, 2, 1, GO)
+M Cls_i m_aY_338 updateRaceStart       | Update of state 41: start phase machine and start boost charge
+M Cls_i m_aZ_339 drawRaceStart         | Draw of state 41: road scene, countdown number, HUD
+F Cls_i i_en raceStartPhase            | 0..7: 0/1 camera pan, 2..5 countdown, 6 GO (hold fire = start boost), 7 race begins
+F Cls_i i_cn countdownTimerMs          | Time left of the current start phase
+F Cls_i i_cp countdownSoundTimerMs     | Time budget for the countdown sound
+F Cls_i z_H isStartBoostCharging       | Fire held during GO: start boost builds up
+F Cls_i i_cq startBoostCharge          | Charge of the start boost
+F Cls_i i_dA lapCount                  | Laps of the current race
+F Cls_i z_R isRaceFinished             | The player's race is over (finished lap count reached or event ended)
+F Cls_i z_S isEventSuccess             | The event (mission/time attack) was passed
+F Cls_i z_O isRaceLoaded               | The race resources are in memory (false forces startRace)
+F Cls_i z_T isTimerRunning             | Race timers run
+F Cls_i i_eq frameDeltaFixed           | Frame time in fixed seconds
+F Cls_i i_er raceFrameCount            | Frames since the race start
+F Cls_i i_eO maybeLapTimeDisplayTimer | Set to Ifc_f.i_j when a lap is completed; TODO(verify)
+F Cls_i i_eQ bestLapTime               | Best lap time of the race (fixed seconds)
+F Cls_i ai_bc racerTotalTimes          | Per racer id: accumulated race time
+F Cls_i ai_be lapTimes                 | Per lap: time of the lap
+M Cls_i m_aq_377 updateRace            | (dt) one race frame: curve detection, racers, effects, camera, screen shake, ranking, background
+M Cls_i m_ao_373 updateRacers          | (dt) updates the player, AI karts, effects and item projectiles, collisions between projectiles and karts
+M Cls_i m_E_14 updateRaceFrame         | State 42 update: dt, event type logic (laps, time, score), lap time table, then updateRace
+M Cls_i m_D_11 drawRaceFrame           | State 42 draw: road scene, weather, HUD, speed lines, finish overlay
+M Cls_i m_aw_388 sortRacePositions     | Bubble pass that swaps neighbouring racers when the one behind is ahead on the road, updating racePosition
+M Cls_i m_aG_312 updateScreenShake     | (dt) applies the decaying shake offset (or the finished camera)
+M Cls_i m_j_617 setScreenOffset        | (dx, dy) screen shake offset applied to the whole race view
+F Cls_i i_ez screenShakeTimer          | Remaining shake time
+F Cls_i i_ey screenShakeDuration       | Total shake time
+F Cls_i i_eD screenShakeStrength       | Peak shake strength
+F Cls_i i_eC screenShakeDirection      | +1/-1 alternating
+F Cls_i i_eA screenShakeX              | Shake amplitude x
+F Cls_i i_eB screenShakeY              | Shake amplitude y
+M Cls_i m_aL_322 maybeUpdateHudBanner | (dt) HUD banner timers; TODO(verify)
+M Cls_i m_aK_320 maybeSetHudBannerState | (state) HUD banner state; TODO(verify)
+F Cls_i i_cz maybeHudBannerState | 0 none, 1 timed banner (counts down i_cx), 2 persistent; TODO(verify)
+M Cls_i m_v_687 setHudLayout           | (layout, elementMask) HUD element bit mask for the event type
+F Cls_i i_cu hudLayout                 | Index of the HUD layout
+F Cls_i i_cv hudElementMask | Bit mask of HUD elements: 1 ranking portraits + position badge, 8 lap counter, 512 collected counter, 1048576 item box, the others are event counters
+M Cls_i m_be_466 drawHud               | Draws every HUD element enabled in hudElementMask
+M Cls_i m_bd_465 drawRankingPortraits  | Draws a portrait per racer in race order
+M Cls_i m_w_691 drawLapCounter         | "LAP n/m"
+M Cls_i m_x_695 drawPositionBadge | Race position (rank sprite and "POS" text); drawn together with the ranking portraits
+M Cls_i m_bf_467 drawItemBox           | Item icon held by the player
+M Cls_i m_a_160 formatTime             | (fixedSeconds, forceMinutes, showHundredths, showSign) writes mm:ss.cc into the string buffer
+M Cls_i m_a_96 formatThousands         | (value, separator, shortMode) writes the number with a thousands separator into the string buffer
+F Cls_i stringBuffer_a numberBuffer    | Shared buffer for formatted times and numbers
+M Cls_i m_V_65 drawSpeedLines          | While boosting: lines radiating from the screen centre
+M Cls_i m_W_68 randomizeSpeedLines     | New random angle/length for the 10 speed lines
+F Cls_i aai_f speedLines               | 10 {angle, length} pairs
+M Cls_i m_av_386 updateBackgroundScroll | Scrolls the sky layers with the camera yaw and the horizon with the pitch
+F Cls_i i_du backgroundYawAccum        | Accumulated camera yaw for the background scroll
+F Cls_i i_dU backgroundScrollX         | Background x offset from yaw
+F Cls_i i_ed horizonScrollX            | Horizon layer x
+F Cls_i i_ef horizonScrollXAnimated    | Horizon layer x with the animation shift
+F Cls_i i_eg horizonAnimationOffset    | Frame counter shift of the animated horizon
+F Cls_i i_dW skyLayerWidth             | Width of the sky sprite
+F Cls_i i_eh horizonWidth              | Width of the horizon sprite
+
+# ---------------------------------------------------------------- event types (m_t_677): the mission logic
+M Cls_i m_at_383 updateTimeAttack | Event 1 (TIME ATTACK): lap time handling
+M Cls_i m_au_385 updateDriftContest | Event 3 (DRIFT CONTEST): accumulates drift points until the zone end
+M Cls_i m_av_387 updateStopAndGo | Event 4 (STOP AND GO)
+M Cls_i m_aD_305 updateLastButNotLeast | Event 5 (LAST BUT NOT LEAST)
+M Cls_i m_aw_389 updateTutorial | Event 6 (TUTORIAL): tutorial step logic
+M Cls_i m_as_381 maybeUpdateEvent7 | Event 7: timed zone; TODO(verify)
+M Cls_i m_ar_379 maybeUpdateEvent8 | Event 8: timed zone with 3 medal times, ends at the zone end; TODO(verify)
+M Cls_i m_ax_391 maybeUpdateEvent9 | Event 9; TODO(verify)
+M Cls_i m_ay_393 maybeUpdateEvent10 | Event 10; TODO(verify)
+M Cls_i m_aJ_317 maybeUpdateEvent11 | Event 11; TODO(verify)
+M Cls_i m_az_394 initTimeAttack        | Event 1/12 init: zone and best times of the track
+M Cls_i m_aA_299 initDriftContest      | Event 3 init: zone and score thresholds
+M Cls_i m_aB_301 initStopAndGo         | Event 4 init: random red light time and best score
+M Cls_i m_aC_303 initLastButNotLeast   | Event 5 init
+M Cls_i m_ay_392 maybeInitEvent7 | Event 7 init (zone, medal times)
+M Cls_i m_ax_390 maybeInitEvent8 | Event 8 init (zone, medal times)
+M Cls_i m_aG_311 maybeInitEvent9 | Event 9 init
+M Cls_i m_aH_313 maybeInitEvent10 | Event 10 init
+M Cls_i m_aI_315 maybeInitEvent11 | Event 11 init
+M Cls_i m_o_652 randomStopTime         | Random 8..12 s in fixed seconds
+F Cls_i i_bn eventTimerEvent8          | Time counter of event 8
+F Cls_i i_bl eventZoneStartEvent8      | Start segment of the event 8 zone
+F Cls_i i_bm eventZoneEndEvent8        | End segment of the event 8 zone
+F Cls_i ai_W medalTimesEvent8          | Gold/silver/bronze times of event 8 (fixed seconds)
+F Cls_i i_bw driftScore                | Drift contest score counter
+F Cls_i i_bu driftZoneStart            | Drift contest zone start segment
+F Cls_i i_bv driftZoneEnd              | Drift contest zone end segment (start + length + 1)
+F Cls_i ai_Z driftMedalScores          | Gold/silver/bronze scores of the drift contest
+
+# ---------------------------------------------------------------- camera and road rendering
+M Cls_i m_bb_463 initCamera            | Places the camera behind the player (segment, progress, lateral) and resets yaw/pitch
+M Cls_i m_ba_462 resetCameraMode       | Camera mode 0
+M Cls_i m_aI_316 setCameraMode         | (mode) distance behind, height and field of view parameters of the camera mode
+M Cls_i m_a_80 getCameraMode           | 
+M Cls_i m_b_403 updateCameraFollow | (dt) smooths the camera segment/progress/yaw/pitch/height behind the player and the boost camera lag
+M Cls_i m_aJ_318 updateCameraYaw       | (dt) eases the camera yaw towards the player's heading (limited to +-25 degrees)
+F Cls_i i_cr cameraMode                | Camera preset index
+F Cls_i i_dq cameraSegment             | Segment of the camera
+F Cls_i i_dr cameraProgress            | 0..1023 position of the camera inside its segment
+F Cls_i i_ds cameraLateral             | Lateral position of the camera
+F Cls_i i_dm cameraYaw                 | Camera yaw relative to the road (angle units)
+F Cls_i i_dn cameraYawExtra            | Additional yaw (drift offset)
+F Cls_i i_dl previousCameraYaw         | Yaw of the previous frame (drives the background scroll)
+F Cls_i i_do cameraPitch               | Camera pitch from the road slope
+F Cls_i i_dk targetCameraYaw           | Yaw the camera eases towards
+F Cls_i i_dx cameraHeight              | Height of the camera above the road
+F Cls_i i_dj appliedCameraHeight | Camera height used for the projection this frame (equal to cameraHeight)
+F Cls_i i_dy cameraDistanceBehind      | Distance behind the player in progress units (750)
+F Cls_i i_di maybeCameraPresetParam | 150 or 200 per camera mode; TODO(verify)
+F Cls_i i_dt maybeSmoothedPlayerValue | Smoothed value of the player entity field i_E (halfway towards it each frame); TODO(verify)
+F Cls_i i_dw maybeCameraPreset | Copy of cameraPresetValue; TODO(verify)
+F Cls_i i_eN cameraPresetValue | Value of the camera mode preset (Ifc_n constants)
+F Cls_i i_dz maybeBoostCameraLag | Grows while boosting/accelerating; TODO(verify)
+M Cls_i m_d_542 drawRoadScene          | (isMenuPreview) camera -> projects both roads -> sky, road, roadside objects, racers, weather, effects, speed lines
+M Cls_i m_a_255 projectRoadSlots | (isFirstRoad, segment, yaw, lateral, progress, height) fills the 17 visible slots with camera space and screen coordinates; the second road of a fork uses the slots 18..34
+M Cls_i m_a_115 maybeProjectRoadPoint | (slot, ...) camera space to screen for one road slot; TODO(verify)
+M Cls_i m_b_445 drawRoadSegments       | (isFirstRoad) draws the road/ground/side quads of the visible slots back to front
+M Cls_i m_e_559 drawRoadsideObjects    | (isFirstRoad) draws roadside sprite objects and entities slot by slot from far to near
+M Cls_i m_a_246 projectRaceEntity | (entity, isFirstRoad) finds the visible slot of the entity (sets its visibleSlot) and projects it
+M Cls_i m_a_288 maybeDrawBackgroundImageSpan | (pixels, ...) draws a span of an image pixel array into the road view; TODO(verify)
+M Cls_i m_bB_451 allocateSlotTables | Allocates the per-segment tables of 8 shorts, 4 bytes and 3 bytes used by the lane/roadside code
+M Cls_i m_e_554 setClipInView | (x, y, w, h) clip rect relative to the 3D view origin
+F Cls_i ai_aA slotSegmentIndex         | Per visible slot (0..16 first road, 18..34 second road): segment index
+F Cls_i ai_aB slotCameraX              | Per slot: camera space x
+F Cls_i ai_aC slotCameraDepth          | Per slot: camera space depth/z
+F Cls_i ai_aD maybeSlotCameraY | Per slot: camera space y; TODO(verify)
+F Cls_i ai_aO slotScreenX              | Per slot: projected x
+F Cls_i ai_aP slotScreenY              | Per slot: projected y
+F Cls_i ai_aQ slotScreenWidth          | Per slot: projected road width in pixels (0 = not visible)
+F Cls_i ai_aX slotHeading              | Per slot: heading angle of the segment relative to the camera
+F Cls_i ai_aI maybeSlotStripBottomY | Per slot: screen y where the strip of the slot ends; TODO(verify)
+F Cls_i ai_aM slotLeftEdge             | Per slot: left road edge lateral (road minus blocked lanes)
+F Cls_i ai_aN slotRightEdge            | Per slot: right road edge lateral
+F Cls_i i_dL roadTopY                  | Smallest screen y drawn by the road in this frame
+F Cls_i z_s hasSecondRoad              | A fork is visible: second road drawn too
+F Cls_i i_as MAX_VISIBLE_HEADING       | 120 degrees: segments turned more than this away from the camera are not drawn
+
+
+# ---------------------------------------------------------------- intro camera (fly-by before the race)
+M Cls_i m_aF_310 startIntroCamera       | (path) starts the camera path: first keyframe segment/yaw/height
+M Cls_i m_aV_335 startIntroCameraPath0  | startIntroCamera(0)
+M Cls_i m_m_642 updateIntroCamera       | (dt) flies the camera along the keyframes; true when the last keyframe is reached
+M Cls_i m_Z_78 getIntroKeySegment       | (keyframe) field 0 of the keyframe
+M Cls_i m_aa_341 getIntroKeyHeight      | (keyframe) field 1
+M Cls_i m_ab_344 getIntroKeyYaw         | (keyframe) field 2 in angle units
+M Cls_i m_ac_347 getIntroKeySpeed       | (keyframe) field 3 * 2048 / 360 (the code treats it like an angle, but passes it on to kmhToFixedMetersPerSecond as the camera speed); TODO(verify)
+F Cls_i i_ck introPathIndex             | Index of the active intro camera path
+F Cls_i i_cl introKeyframe              | Current keyframe of the path
+M Cls_i m_g_582 readEventShortList      | (variantCount, trackSpriteId, variant) reads a s16 count and that many s16 into eventShortLists
+F Cls_i aaas_b eventShortLists          | [trackSpriteId][variant] -> list of signed shorts at the end of an event record (pack 14)

@@ -1,0 +1,11 @@
+{
+  "description": "Sony Ericsson K800i/W910i/K850i family (24 classes) merged into one //#if source (src/semc). Names aligned with the base.",
+  "base": "K800I_1MB",
+  "devices": [
+    "K800I_1MB",
+    "W910I_1MB",
+    "K800I_600KB",
+    "W910I_600KB",
+    "K850I_600KB"
+  ]
+}

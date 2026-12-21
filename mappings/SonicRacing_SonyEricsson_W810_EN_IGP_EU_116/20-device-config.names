@@ -1,0 +1,99 @@
+# DeviceConfig (Cls_e): Gameloft per-device build flags. Values shown are for the W810 build.
+# Fields marked [V] differ between the 19 device builds (candidates for //#if build switches).
+
+# ---- main loop / timing / lifecycle ----
+F Cls_e i_d targetFramesPerSecond          | [V] 15 on W810 (12..25, one build 200); frame period is 1000 / this (GameEngine, audio task)
+F Cls_e z_k sleepBetweenFrames             | [V] true: Thread.sleep the remainder of the frame; false: busy-wait with Thread.yield
+F Cls_e z_m useCallSerially                | [V] true: drive the game loop with Display.callSerially instead of an own Thread
+F Cls_e z_n callServiceRepaints            | [V] call serviceRepaints() after repaint() in the loop
+F Cls_e z_o detectPauseByPaintGap          | [V] treat a long gap between paint calls as an interrupted/paused game (calls pause then resume)
+F Cls_e i_f pauseGapThresholdMs            | [V] 3000 on W810 (one build 4000): paint gap in ms that triggers the pause detection
+F Cls_e i_e pausedSleepMs                  | ms slept per loop iteration while the game is paused (1)
+F Cls_e i_c lowMemoryGcThresholdBytes      | if > 0 and free memory is below this after a frame, System.gc() is called (0 = off)
+F Cls_e z_a useExplicitGc                  | [V] call System.gc() after releasing resources (sound players, sprite loads, resource streams)
+F Cls_e z_b trackElapsedFrameTime          | measure per-frame elapsed milliseconds and use it to count down timers
+F Cls_e z_c skipNotifyDestroyedOnExit      | false: notifyDestroyed() is called when the game loop ends
+F Cls_e z_d repaintOnResume                | repaint() when the canvas is shown again after a pause
+F Cls_e z_l allowFrameDelayOverride        | honour a per-game custom frame delay (yield or sleep) in the loop
+F Cls_e z_r skipFullScreenMode             | false: setFullScreenMode(true) is called when the canvas is shown
+
+# ---- off-screen buffer / drawing workarounds ----
+F Cls_e z_h hasOffscreenBuffer             | render to an off-screen Image and blit it in paint()
+F Cls_e z_i useCustomOffscreenBlit         | blit the off-screen buffer through the custom sprite routine instead of drawImage
+F Cls_e z_j squareOffscreenBuffer          | make the off-screen Image square (max of width/height)
+F Cls_e z_s clipRectAfterSetClip           | also call clipRect after setClip (some devices ignore setClip alone)
+F Cls_e z_g clipDrawRegionManually         | clip image-region draws against the screen by hand
+F Cls_e z_f maybeSortLineEndpointsByY      | swaps line endpoints when y1 > y2 before drawing (unverified purpose)
+F Cls_e z_e maybeFillAlphaRectViaImage     | draws filled rectangles through a temporary Image (unverified purpose)
+F Cls_e z_ak emulateDrawRegionViaCreateImage | use Image.createImage(sub-image) + drawImage instead of Graphics.drawRegion
+F Cls_e z_an drawRgbViaImage               | draw RGB arrays by createRGBImage + drawImage instead of Graphics.drawRGB
+F Cls_e z_am forceAlphaInRgbImages         | [V] always pass processAlpha=true to Image.createRGBImage
+F Cls_e z_p clipRgbDrawToScreenManually    | [V] drawRGB is clipped against the screen bounds by hand (custom drawRGB routine)
+F Cls_e z_az clipRgbDrawToScreenManuallyAlt | [V] second switch that enables the same manual drawRGB clipping path as z_p
+F Cls_e z_ay clipRgbDrawToGraphicsClip     | [V] manual drawRGB clipping also takes the Graphics clip rectangle into account
+F Cls_e z_q compensateRgbDrawTranslate     | [V] drawRGB ignores Graphics.translate on this device: translate back by hand
+F Cls_e z_t compactRgbArrayBeforeDraw      | [V] drawRGB offset bug workaround: move the pixels to the array start, offset 0
+F Cls_e i_g translucentFillTileSize        | [V] 64 on W810 (16 on others): side of the solid-colour tile used to fill translucent rectangles
+F Cls_e z_u useImageForTranslucentFillTile | [V] tile is an Image (true) rather than an int[] drawn with drawRGB (false)
+F Cls_e z_bE maybeSupportsScaledRendering  | coordinates are scaled (Cls_m.z_a) in the clip/fill helpers
+F Cls_e z_A flashBacklightForVibration     | the vibration helper calls flashBacklight instead of vibrate
+
+# ---- input ----
+F Cls_e z_v mapSoftKeysInStandardOrder     | [V] true: i_h -> softkey 18, i_i -> softkey 19; false: the two are swapped
+F Cls_e z_y releasePreviousKeyOnNewPress   | synthesise keyReleased for the previously held key when another is pressed
+F Cls_e z_x negateNegativeKeyCodes         | key code lookup uses the absolute value of negative codes
+F Cls_e z_z hasExtraKeys                   | map two extra device keys (i_o, i_p) to internal keys 22 and 23
+F Cls_e i_o keyExtra1                      | extra key code mapped to internal key 22 (0 on W810, unused)
+F Cls_e i_p keyExtra2                      | extra key code mapped to internal key 23 (0 on W810, unused)
+
+# ---- fixed point / math ----
+F Cls_e i_q fixedPointShift                | 12: fixed-point fraction bits (1.0 == 4096), used everywhere in the physics/projection code
+F Cls_e i_r angleShift                     | 11: full circle == 1 << 11 angle units (angle * 360 >> 11 converts to degrees)
+
+# ---- sound ----
+F Cls_e z_F hasSound                       | MMAPI sound enabled at all
+F Cls_e i_u maxSoundChannels               | [V] 2 on W810 (1 on most builds, 3 on one): number of simultaneous Player slots
+F Cls_e i_y soundThreadRate                | 25: poll rate (Hz) of the sound command thread (period 1000 / this)
+F Cls_e z_G useSoundCommandThread          | [V] sound commands are queued and executed on a separate thread
+F Cls_e z_H synchronizeSoundQueue          | the sound command queue is accessed through synchronized methods
+F Cls_e z_I preloadSoundPlayers            | [V] a Player is created per loaded effect at load time and reused
+F Cls_e z_J realizePlayersOnLoad           | [V] realize() the preloaded Player right after creating it
+F Cls_e z_K prefetchPlayersOnLoad          | [V] prefetch() the preloaded Player at load (otherwise at play time, with deallocate on stop)
+F Cls_e z_L rewindPlayerBeforeStart        | [V] setMediaTime(0) before start()
+F Cls_e z_N releasePlayerWhenStopped       | [V] close/release the Player slot as soon as it is stopped
+F Cls_e z_P setVolumeViaVolumeControl      | [V] apply volume through the Player's VolumeControl
+F Cls_e z_M trackPlayerStartTime           | remember System.currentTimeMillis() when a Player starts
+
+# ---- resources / strings / storage ----
+F Cls_e z_T hasLzmaCompressedResources     | [V] resource entries with flag >= 127 are LZMA compressed (13-byte header, lc/lp/pb props)
+F Cls_e z_E useChunkedStringTable          | string table split into chunks of 1 << i_t strings (up to i_s chunks)
+F Cls_e i_s maxStringTableChunks           | 32: number of string table chunks
+F Cls_e i_t stringChunkShift               | 10: log2 of strings per chunk (1024)
+F Cls_e z_C cacheDecodedStrings            | [V] keep decoded String objects in memory (otherwise decoded on every lookup)
+F Cls_e z_D useBuiltInUtf8Decoder          | [V] decode UTF-8 string data with an own decoder instead of new String(bytes, "UTF-8")
+F Cls_e i_v readSkipBufferSize             | 256: buffer used to skip bytes in the resource stream when skip() is not usable (0 = use skip)
+F Cls_e i_w recordChunkSize                | -1 on W810: if > 0 RMS records are read/written in chunks of this size
+F Cls_e z_V openRecordStoreWithVendor      | open RMS with (name, vendor, suite) authentication strings
+
+# ---- sprite engine (AnimatedSprite) ----
+F Cls_e i_B spriteScratchBufferSize        | [V] 40000 on W810 (67200/80000/80100 on others): pixels in the shared decode buffer (int[]/short[]/byte[])
+F Cls_e i_C spriteSecondaryScratchBufferSize | [V] 10000 on W810 (15000 on some): size of the second scratch buffer, 0 = same as i_B
+F Cls_e z_ab useArgbIntPixelBuffer         | sprite decoding targets an int[] ARGB buffer
+F Cls_e z_X useShortPixelBuffer            | sprite decoding targets a short[] ARGB4444 buffer (when z_ab is false)
+F Cls_e z_aa usePerSpriteFeatureFlags      | each sprite header carries a feature bit mask (field i_y) that selects which data sections exist
+F Cls_e z_av alwaysUseRgbSprites           | sprite frames kept as int[] RGB arrays instead of Images for every sprite
+F Cls_e z_aw hasPerSpriteRgbMode           | [V] sprite header bit 0 of i_C selects RGB-array storage for that sprite
+F Cls_e z_aq hasPaletteVariantImages       | [V] sprite files contain palette-swapped PNG variants (PNG palette bytes patched at offset 41)
+F Cls_e z_aB hasModuleRemapTables          | [V] per-palette module remap tables (aas_i), current table index i_ac
+F Cls_e i_F maxModuleRemapTables           | 16: number of module remap tables
+F Cls_e z_ag hasPrecomputedFrameBounds     | [V] frame bounding boxes (x, y, w, h) are precomputed into a table instead of being calculated
+F Cls_e z_af maybeUseParallelFrameModuleArrays | [V] frame-module entries stored in parallel arrays (module id, offsets, flags) rather than packed records
+F Cls_e z_aC maybeUsePackedFrameModuleRecords | frame-module entries stored as 5-byte packed records
+F Cls_e z_be useShortModuleHotspots        | [V] per-module hotspot offsets (as_c/as_d) stored as shorts instead of bytes
+F Cls_e z_bf useShortModuleDimensions      | [V] per-module size arrays stored as shorts instead of bytes
+F Cls_e z_bb supportsLiteralRunRleSpriteFormat | [V] sprite pixel codec with signature -23978 (RLE of literal runs and repeat runs, 256 colours)
+F Cls_e z_bL skipSpriteLoadGc              | [V] true: do not call System.gc() before/after loading and unloading sprites
+F Cls_e z_bZ useWholeFrameImageCache       | [V] draw whole frames from a cached Image/RGB array when available
+F Cls_e z_ax maybeUseRgbFrameDrawPath      | [V] takes the RGB-array frame draw path (with optional transform) even without the engine transform flag
+F Cls_e z_aF maybeUseLazyFrameImageCache   | [V] per-palette frame Images created lazily on first use (when i_l >= 0)
+F Cls_e z_bB supportsBackslashEscapeInText | text renderer treats '\' as an escape character

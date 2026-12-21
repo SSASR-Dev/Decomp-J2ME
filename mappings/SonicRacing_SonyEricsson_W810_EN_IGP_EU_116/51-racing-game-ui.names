@@ -1,0 +1,387 @@
+# RacingGame (Cls_i): menus, UI screens, HUD, results, unlock/save progress, layout constants.
+# Documentation: docs/architecture/ui-screens.md. Generic menu helpers (initMenu, setSoftKeys, drawPopup ...) are in 50-racing-game-flow.names.
+# Text ids: in the menu states ids index the menu text table (EN entry 2), in the race states (33-36, 38-43 and the HUD) the in-game table (EN entry 3).
+
+# ---------------------------------------------------------------- screen geometry shortcuts
+F Cls_i i_ba screenWidth                | Cls_e.i_a (176)
+F Cls_i i_bb screenHeight               | Cls_e.i_b (220)
+F Cls_i i_bc screenBottom               | screenHeight (+0), bottom edge used for the soft key bar
+F Cls_i i_bd screenCenterX              | screenWidth / 2
+F Cls_i i_be screenCenterY              | screenHeight / 2
+F Cls_i i_I descriptionTextY            | Y of the one line item description at the bottom (screenHeight - 21)
+F Cls_i i_fG patternRowLength           | = screenWidth, length of patternRow
+F Cls_i ai_bg patternRow                | One row of pixels repeated by fillPixelsWithPattern
+M Cls_i m_a_281 fillPixelsWithPattern   | (dst, from, to) fills dst[from..to) by repeating patternRow
+F Cls_i i_bk menuAnimationFrame         | Frame counter of the menus (not advanced in the pause/options states 33, 34): drives the blinking selector sprites
+M Cls_i m_M_38 loadEssentialUiResources | Legal screen helper: frame/arrow sprites 2, 3, 5, 6 from pack 9, the two fonts (pack 4), soft key labels, click sound
+
+# ---------------------------------------------------------------- item description under a menu (table variant) / popup parts
+M Cls_i m_h_593 drawTableItemDescription | (row, column) draws description text id descriptionTable[row][column] on a black strip at descriptionTextY
+M Cls_i m_i_605 scrollTableItemDescription | (row, column) moves descriptionTickerX left by 4 and restarts the text when it left the screen
+F Cls_i aai_a descriptionTable          | [row][column] text ids of the table descriptions (track select, cup select)
+F Cls_i aai_b descriptionTableWidths    | Pixel width of each text of descriptionTable
+M Cls_i m_a_141 handlePopupInput        | (flags, softKeyMask, remapDpad) core of popup/list navigation: flag 1 = up/down moves popupSelection (wraps over popupItemCount), flag 2 = fire confirms (plays the click sound, sleeps 200 ms) -> true, flag 4 = soft key BACK calls popState
+F Cls_i i_z popupItemCount              | Number of rows of the popup / list (set by initPopup)
+F Cls_i i_bh popupFrameIndex            | Frame of the popup frame sprite (menuSprites[3]) used by drawPopupFrame
+M Cls_i m_n_651 drawPopupFrame          | (centerX, centerY) draws the popup frame sprite and a translucent black fill behind it
+M Cls_i m_m_644 drawPopupHeadline       | (centerX, centerY) draws the popupTitleTextId text in the headline rectangle of the popup frame
+
+# ---------------------------------------------------------------- main menu / play menu / mission menu / class select tables
+F Cls_i ai_n mainMenuTextIds            | PLAY, PLAY MORE GAMES!, OPTIONS, HELP, ABOUT, QUIT (menu text ids 150, 35, 33, 34, 82, 41)
+F Cls_i ai_o mainMenuTargetStates       | State pushed for each item: 17 play menu, 46 more games, 30 options, 31 help, 32 about, 7 quit confirmation
+F Cls_i ai_p mainMenuDescriptionIds     | Text ids of the one line descriptions of the main menu items
+F Cls_i ai_w playMenuTextIds            | TROPHY, ARCADE, TIME ATTACK, MISSIONS, TUTORIAL
+F Cls_i ai_x playMenuTargetStates       | 18 class select (trophy, arcade), 14 vehicle select (time attack), 15 missions, 45 tutorial prompt
+F Cls_i ai_y playMenuDescriptionIds     | Descriptions of the play menu items
+F Cls_i ai_t missionMenuTextIds         | COLLECT CONTEST, DRIFT CONTEST, STOP AND GO, LAST BUT NOT LEAST
+F Cls_i ai_u missionMenuTargetStates    | All 14 (vehicle select); selectedEventCategory = item + 2
+F Cls_i ai_v missionMenuDescriptionIds  | Descriptions of the missions
+F Cls_i ai_z classSelectTargetStates    | 14 for each of the three classes
+F Cls_i ai_A classSelectDescriptionIds  | Text ids of the 50cc / 125cc / 250cc descriptions
+F Cls_i aai_c trackUnlockHintTextIds    | [1][6] description text ids of the track carousel (unlock hints of locked tracks)
+F Cls_i aai_d cupUnlockHintTextIds      | [1][4] description text ids of the four cups (unlock hints)
+F Cls_i ai_s vehicleUnlockHintTextIds   | Description text ids of the six vehicles in the vehicle select (hint how to unlock)
+F Cls_i ai_B cupNameTextIds             | DIAMOND, CLUB, HEART, SPADE TROPHY (menu text ids 200..203)
+F Cls_i ai_q yesNoTextIdsMenu           | {NO, YES} text ids of the menu text table
+F Cls_i ai_r yesNoTextIdsRace           | {NO, YES} text ids of the in-game text table (popups opened from a race)
+F Cls_i ai_F optionsLabelTextIds        | OPTIONS screen rows: SOUND:, RESET
+F Cls_i ai_K inGameOptionsTextIds       | in-game options rows: SOUND:, VIBRATION:
+F Cls_i ai_G pauseMenuTextIds           | pause menu rows (in-game text ids): RESUME, RESTART, OPTIONS, HELP, MAIN MENU, QUIT
+F Cls_i ai_H pauseMenuTargetStates      | -1 resume (pop), 9 retry confirmation, 34 options, 35 help, 8 back to menu confirmation, 7 quit
+F Cls_i ai_I pauseMenuTextIdsNoRestart  | pause menu of cups/tutorial (no RESTART row)
+F Cls_i ai_J pauseMenuTargetStatesNoRestart | targets of pauseMenuTextIdsNoRestart
+F Cls_i ai_L postRaceMenuTextIdsWithNext | NEXT RACE, RETRY, MENU (post race menu when the next track is unlocked)
+F Cls_i ai_M postRaceMenuTextIds        | RETRY, MENU
+F Cls_i i_N menuLabelTickerX            | Horizontal offset of a too long main menu label (shown shortened with "..."); counts down by 4 per frame
+F Cls_i i_Z pauseMenuCursor             | Remembered cursor of the pause menu
+F Cls_i i_aa stateBehindOverlay         | State below the pause/popup state (41, 42, 43): it is redrawn behind the pause menu
+F Cls_i i_ab nextTrackIndex             | Post race menu: raceTrackIndex + 1 of the track the NEXT RACE item loads; -1 on entry
+F Cls_i z_h isLegalScreenSkippable      | maybe: legal screen allows skipping after 11 s; TODO(verify)
+
+# ---------------------------------------------------------------- track select (carousel), vehicle select (grid), cup select
+F Cls_i i_O carouselOffset              | Track select: slide offset in px (+-16 per frame) while the track cards move; vehicle select: 300 ms countdown of the switch animation (stat bars)
+F Cls_i i_P carouselDirection           | -1 / +1 sliding direction, 0 idle
+M Cls_i m_O_44 updateTrackInfoLines     | Fills trackInfoLines: [0] label (BEST TIME / BEST SCORE / mode name), [1] best time or score of the highlighted track
+F Cls_i astr_b trackInfoLines           | 2 strings drawn under the track outline (label, value)
+M Cls_i m_i_607 drawTrackOutline      | (trackIndex, x, y, color) draws the rotating 3D wire outline (36 points) of the track in one colour; the menu draws it 3 times (shadow, black, colour: red if unlocked, grey if locked)
+M Cls_i m_b_420 drawTrackOutlineEx    | (trackIndex, x, y, scaleX, scaleY, scaleZ, color, shadeByDepth) the outline renderer: rotation from the engine time, perspective, lines 2 px thick
+F Cls_i aaai_c trackOutlinePoints     | [track][3][36]: angle, radius and height of the 36 points of each track outline
+F Cls_i i_cZ TRACK_OUTLINE_SCALE_X     | 332/240 of the width (fixed point): horizontal scale of the track outline
+F Cls_i i_da TRACK_OUTLINE_SCALE_Y     | 332/240 of the width (fixed point): vertical scale of the track outline
+M Cls_i m_P_47 drawVehicleSelectScreen  | Grid of driver portraits (two columns, locked ones darkened), the highlighted driver's big picture sliding in, name bar and stat bars
+M Cls_i m_z_703 drawVehicleStats        | (x, y) SPEED / ACCEL / WEIGHT bars of displayedVehicle, growing during the switch animation
+F Cls_i ai_am vehicleStats              | 3 values (speed, accel, weight, 1..9) per vehicle for the stat bars
+F Cls_i i_V displayedVehicle            | Vehicle (driver index) shown in the vehicle select
+F Cls_i i_U previousVehicle             | Vehicle shown before the last cursor move (slides out)
+F Cls_i i_W maybeVehicleColumnCursor    | maybe: menuColumnCursors[cursor] copy; TODO(verify)
+F Cls_i b_a vehicleSwitchFrame          | Frame counter of the vehicle picture switch animation (selects the portrait offset of the highlight)
+F Cls_i i_D selectedDriver              | Driver (character) index chosen for the player; set when fire is pressed in the vehicle select
+F Cls_i str_e selectedVehicleName       | Name of the vehicle shown in the name bar
+F Cls_i str_f loadingTip                | Random control hint (text ids 263..269) shown on the loading screen
+F Cls_i i_S cupSlideProgress            | Cup select: 0..100 slide of the three track thumbnails (cup slides out/in)
+F Cls_i i_T displayedCup                | Cup (0..3) shown in the cup select
+F Cls_i z_n isCupSlidingIn              | Cup thumbnails move in
+F Cls_i z_o isCupSlidingOut             | Cup thumbnails move out (then the race is loaded or the next cup shows)
+
+# ---------------------------------------------------------------- loading screen
+F Cls_i str_c loadingText               | "LOADING..." (text pack 1 entry 0)
+F Cls_i str_d pressToContinueText       | "PRESS 5 TO CONTINUE" (text pack 1 entry 1)
+
+# ---------------------------------------------------------------- help / about
+F Cls_i i_X textScrollY                 | Help / about: Y of the first text line (scrolls up one pixel per frame in about, by keys in help)
+F Cls_i i_Y aboutFirstTextId            | About: text id (215..261, credits) of the first line that is visible
+F Cls_i str_g gameVersion               | JAD MIDlet-Version ("0.0.0" if missing)
+
+# ---------------------------------------------------------------- unlock progress (stored in the save record)
+# Bits: drivers (i_bW) = driver index, tracks (i_bX) = track slot, classes (i_bY) = class 0..2 (50/125/250 cc) plus bit 3 = tutorial prompt answered,
+# cups (i_bZ, i_ca, i_cd) = cup + class * 4.
+F Cls_i i_bW unlockedDriverFlags        | Bit per driver of the driver table (default 7: first three)
+F Cls_i i_bX unlockedTrackFlags         | Bit per track slot (default 7)
+F Cls_i i_bY unlockedClassFlags         | Bits 0..2 classes (default 3 = 50 and 125 cc), bit 3 = player already saw the tutorial prompt
+F Cls_i i_bZ completedCupFlags          | Bit (cup + class * 4) when that cup was finished in that class
+F Cls_i i_ca unlockedCupFlags           | Bit (cup + class * 4) cup is playable (default 17: diamond cup in 50 and 125 cc)
+F Cls_i i_cd newCupFlags                | Bit (cup + class * 4): cup was just unlocked, shows the blinking NEW marker
+F Cls_i ai_ag cupMedalFlags             | [cup] bit (class * 3 + rank): player won the gold (0) / silver (1) / bronze (2) ring of that cup in that class
+F Cls_i z_af isMoreGamesNew             | PLAY MORE GAMES! was not opened yet: blinking NEW marker in the main menu (saved)
+F Cls_i z_G isVibrationEnabled          | Vibration option (saved)
+F Cls_i ai_ad unusedSavedInts           | 6 ints in the save record (offset 23), always 0
+F Cls_i i_A unusedSavedByte1            | Byte 1 of the save record, never used
+F Cls_i i_cs unusedSavedByte14          | Byte 14 of the save record, never used
+F Cls_i i_ct unusedSavedByte15          | Byte 15 of the save record (set to 100000 on the title screen), never used
+F Cls_i ai_ae newlyUnlockedTracks       | Track slots unlocked by the last cup result (messages of the cup result screen)
+F Cls_i ai_af newlyUnlockedDrivers      | Drivers unlocked by the last cup result
+F Cls_i i_cb unlockedTrackMessageIndex  | Index of the unlocked track message currently shown
+F Cls_i i_cc unlockedDriverMessageIndex | Index of the unlocked driver message currently shown
+F Cls_i z_q isFinalUnlockReached        | All 250 cc cups won with gold: the rate prompt (state 37) follows the cup result
+M Cls_i m_u_683 unlockCup               | (cup, class) sets unlockedCupFlags
+M Cls_i m_aA_300 unlockAllCupsOfClass   | (class)
+M Cls_i m_aL_321 unlockAllCups          | 
+M Cls_i m_e_551 isCupUnlocked           | (cup, class)
+M Cls_i m_s_675 markCupNew              | (cup, class) sets newCupFlags
+M Cls_i m_az_395 markAllCupsNewInClass  | (class)
+M Cls_i m_d_530 isCupNew                | (cup, class)
+M Cls_i m_t_679 clearCupNew             | (cup, class) the NEW marker is removed when the cup result is shown
+M Cls_i m_h_588 hasAnyNewCup            | newCupFlags != 0 (blinking marker next to TROPHY in the play menu)
+M Cls_i m_r_671 markCupCompleted        | (cup, class) sets completedCupFlags
+M Cls_i m_c_498 isCupCompleted          | (cup, class)
+M Cls_i m_f_570 setCupMedal             | (cup, class, rank) sets the ring bit of cupMedalFlags
+M Cls_i m_b_413 hasCupMedal             | (cup, class, rank)
+M Cls_i m_h_591 hasGoldInAllCups        | (class) all four cups have the gold ring in that class
+M Cls_i m_q_667 awardCupCompletion      | (cup, class) first completion of a cup: unlocks tracks, cups, drivers and classes (lists newlyUnlockedTracks/Drivers), saves
+M Cls_i m_aB_302 unlockDriver           | (driver)
+M Cls_i m_aM_323 unlockAllDrivers       | 
+M Cls_i m_i_603 isDriverUnlocked        | (driver)
+M Cls_i m_aC_304 unlockTrack            | (trackSlot)
+M Cls_i m_aN_325 unlockAllTracks        | 
+M Cls_i m_j_615 isTrackUnlocked         | (trackSlot)
+M Cls_i m_aD_306 unlockClass            | (class or 3 = tutorial prompt answered)
+M Cls_i m_aO_327 unlockAllClasses       | 
+M Cls_i m_k_627 isClassUnlocked         | (class or 3)
+M Cls_i m_h_586 getDriverCount          | Total number of drivers of the driver table
+M Cls_i m_j_610 maybeGetClassOrCupFlagCount       | Length of aas_b, number of classes unlocked by unlockAllClasses
+M Cls_i m_N_42 getDriverPortraitSpriteId | (driver) menu sprite index of the driver's big picture
+M Cls_i m_O_45 getDriverNameTextId      | (driver) text id of the name (SONIC, SHADOW ...)
+M Cls_i m_aP_329 initRaceList           | currentRaceIndex = 0, raceCount = 1, allocates the per-race arrays
+M Cls_i m_aE_307 setupTutorialRace      | selectedEventCategory = 6: fills the race list entry with the tutorial track (TUTORIAL RACE)
+M Cls_i m_F_18 mapKeyToPromotionKey     | (key) key code of the promotion (IGP) screen for a logical key
+
+# ---------------------------------------------------------------- cheat codes
+F Cls_i ai_ah cheatCodeKeys             | Key sequence (digits 2 2 6 8 9) typed in menus: toggles cheats (CHEAT ENABLED)
+F Cls_i ai_ai debugCodeKeys             | Key sequence (0 2 6 8 9) that toggles the debug flags
+F Cls_i ai_aj itemCheatPrefixKeys       | Key sequence (0 2): prefix of the item cheat
+F Cls_i i_cj cheatCodeProgress          | Number of keys of cheatCodeKeys typed correctly
+F Cls_i i_ci debugCodeProgress          | Number of keys of debugCodeKeys / itemCheatPrefixKeys typed correctly
+F Cls_i z_D areCheatsEnabled            | Cheats on: "CHEAT ENABLED" in the main menu, everything unlocked
+F Cls_i z_C areDebugKeysEnabled         | Debug keys (finish race, change item) are active
+F Cls_i z_B debugToggle                 | maybe: toggled together with areDebugKeysEnabled; TODO(verify)
+F Cls_i z_E isInstantFinishArmed        | maybe: debug key # arms the "finish now" keys 0..8 during a race
+F Cls_i z_F isInstantFinishLocked       | maybe: set by the debug code toggles, blocks the arming key
+M Cls_i m_j_612 updateCheatCodeInput    | Advances cheatCodeProgress with the released keys; true when the code is complete (toggles areCheatsEnabled and unlocks everything)
+M Cls_i m_aU_334 updateDebugCodeInput   | Same for debugCodeKeys (toggles areDebugKeysEnabled)
+M Cls_i m_l_635 handleDebugKey          | (key) debug keys during the race: jump to the cup result, finish the race with a rank
+M Cls_i m_a_242 maybeHandleItemCheat    | (racer) maybe: digit after the item cheat prefix selects the racer's item; TODO(verify)
+M Cls_i m_i_609 setVibrationEnabled     | (on)
+M Cls_i m_k_624 isVibrationEnabled      | 
+
+# ---------------------------------------------------------------- cup result (state 38) and race results (state 43)
+M Cls_i m_Q_50 drawCupResultScreen      | Headline (CONGRATULATIONS / YOU LOST), ring animation, "YOU WIN THE GOLD RING!" or the unlock messages (track / driver icon)
+F Cls_i str_h resultHeadline            | YOU LOST / CONGRATULATIONS!
+F Cls_i str_i resultMessage             | Ring text or unlock message
+F Cls_i z_p isCupResultFirstPage        | The headline page is shown; first fire press moves to the unlock messages
+F Cls_i i_ac cupRingAnimationFrames     | Number of frames of the ring animation (menuSprites[29])
+M Cls_i m_S_56 drawRaceResultsTable     | Normal race: 6 rows (rank, driver portrait, time bar, race time, later championship points) with the animated reveal
+M Cls_i m_T_59 drawScoreResult          | Last but not least result: score box and best score, or the lose picture when the player did not win
+M Cls_i m_ag_357 drawTimeResult         | (time) time attack result box: RACE RESULT, player portrait, time and BEST TIME
+M Cls_i m_af_355 drawStopAndGoResult    | (time) draws drawTimeResult
+F Cls_i i_ai resultRowCount             | Rows of the results table (<= 6)
+F Cls_i i_aj resultRevealRow            | Row whose time bar is currently revealed
+F Cls_i i_ak resultRevealProgress       | 0..140 px width of the revealed time bar / sliding title
+F Cls_i i_al resultsPhase               | 0 reveal times, 1 hide, 2 show points, 3 points count up (cup), 4 rows reorder
+F Cls_i z_r isResultsWaitingForInput    | Results animation finished, "PRESS 5 TO CONTINUE" blinks
+F Cls_i ai_O resultRowTargetY           | Y of each row in the final order
+F Cls_i ai_P resultRowCurrentY          | Current Y of each row, moves 10 px per frame to the target
+F Cls_i i_ah hudBestValue               | Best time shown in the BEST TIME box (HUD and result screens)
+F Cls_i i_bt timeAttackTime        | Run time of the time attack event (events 1/12), shown as CURRENT
+F Cls_i i_bF stopAndGoTime        | Time of the stop and go event, shown as CURRENT / result
+F Cls_i i_bG lastButNotLeastScore       | Score of the last but not least run
+F Cls_i i_bH lastButNotLeastBestScore   | Best score of the track (from lastButNotLeastBestScores)
+
+# ---------------------------------------------------------------- HUD
+M Cls_i m_bj_471 drawCollectedCounter   | COLLECTED label and "n/total" in a black box top right (hud bit 512)
+M Cls_i m_bk_472 drawRingMeter          | Ring boost meter: bar of 5 px per ring (max 10) and "X n" (bit 524288)
+M Cls_i m_bl_473 drawMedalTimes         | Gold, silver and bronze times of the event (bit 64)
+M Cls_i m_bm_474 drawMedalScores        | Gold, silver and bronze scores of the event (bit 128)
+M Cls_i m_bn_475 drawEventTimerBox8     | Timer box of event 8 (eventTimerEvent8), seconds and fraction (bit 256)
+M Cls_i m_bo_476 drawEventTimerBox7     | Timer box of event 7 (bit 1024)
+M Cls_i m_bs_480 drawEventTimerBox9     | Timer box of event 9 (bit 8192)
+M Cls_i m_y_699 drawBestAndCurrentTime  | (best, current) BEST TIME and CURRENT right aligned (bits 2048, 131072)
+M Cls_i m_bp_477 drawDriftScore         | "SCORE: n" in the screen centre (bit 4096)
+M Cls_i m_bq_478 drawStopAndGoLight     | Traffic light sprite (menuSprites[36] frame stopAndGoLightFrame), dimmed background (bit 131072)
+M Cls_i m_br_479 drawLastButNotLeastScore | "SCORE: n" centred (bit 262144)
+F Cls_i i_bB stopAndGoLightFrame        | Frame of the stop and go traffic light
+F Cls_i i_bq maybeEventTimerEvent7 | Timer of event 7 shown by drawEventTimerBox7 (fixed seconds); TODO(verify)
+F Cls_i i_bO maybeEventTimerEvent9 | Timer of event 9 shown by drawEventTimerBox9 (fixed seconds); TODO(verify)
+F Cls_i i_cA lapLabelWidth              | Pixel width of the "LAP" text in font 1
+F Cls_i i_cB positionBadgeYOutsideRace  | screenHeight - 20: Y of the position badge in menus
+F Cls_i i_cC displayedRingCount         | Ring count of the meter, follows the real count one per frame
+F Cls_i i_cx hudBannerTimerMs           | Remaining ms of the HUD slide animation (starts at 800)
+F Cls_i i_cy hudBannerPercent           | 0..100 progress of the HUD animation
+F Cls_i i_cw lastPlayerSegment          | Segment of the player at the last banner update
+M Cls_i m_o_656 isHudBannerState        | (state) i_cz == state
+M Cls_i m_aM_324 updateTimerBlink       | (dt) while the lap flash time runs, toggles isTimerRunning every Ifc_f.i_i ms (timer flashes)
+M Cls_i m_bh_469 drawCheckpointSplits   | Lap/checkpoint comparison popups: the time (shown 50 frames) and the difference to the other time (red when slower)
+M Cls_i m_a_97 findCheckpointIndex      | (segmentInLap, lap) binary search of the segment in the event's checkpoint list, -1 if none
+M Cls_i m_b_422 recordCheckpointTime    | (checkpointIndex, time, isPlayerTime) stores a time in checkpointTimes and starts a popup
+F Cls_i ai_bh checkpointTimes           | 3 ints per checkpoint: [0] first time, [1] second time, [2] 1 / -1 who set the first one
+F Cls_i i_fK checkpointTimePopup        | Index into checkpointTimes of the time popup, -1 none
+F Cls_i i_fL checkpointTimePopupFrames  | Frames the time popup was shown (hidden after 50)
+F Cls_i i_fM checkpointDiffPopup        | Index of the difference popup, -1 none
+F Cls_i i_fN checkpointDiffPopupFrames  | Frames the difference popup was shown
+M Cls_i m_bi_470 loadMiniMap            | Reads pack 7 entry raceTrackIndex: miniMapPointCount points of 3 values
+F Cls_i i_fO miniMapPointCount          | Number of mini map points
+F Cls_i as_s miniMapPoints              | 3 values per point (u16 segment, byte, byte)
+M Cls_i m_b_407 findMiniMapPoint        | (segment, startIndex) index of the mini map point at or before the segment
+
+# ---------------------------------------------------------------- grid intro (state 39), briefing
+M Cls_i m_bc_464 startGridIntro         | Camera starts behind the last grid slot; gridIntroPhase 0, gridIntroPair 1
+M Cls_i m_n_649 updateGridIntro         | (dt) camera flies forward, every second racer pair stops 1 s to show the name labels; true after the last pair
+F Cls_i i_ae gridIntroPhase             | 0 camera moves to the next pair, 1 labels shown
+F Cls_i i_af gridIntroTimerMs           | Time the labels were shown
+F Cls_i i_ag gridIntroPair              | Index of the racer whose label (and the one before) is shown
+F Cls_i i_ad GRID_LABEL_TIME            | 1 s (fixed seconds)
+F Cls_i i_bK isFireHeldAtStart          | maybe: -1 before the start, 0 once fire was pressed in the countdown; TODO(verify)
+
+# ---------------------------------------------------------------- layout constants (scaled from 240x320)
+C Ifc_ab MainMenuLayout                 | Title/main menu layout
+F Ifc_ab i_a UNUSED_70_OF_320           | not referenced
+F Ifc_ab i_b TITLE_PROMPT_Y             | screenHeight - 30: Y of "PRESS 5" on the title
+F Ifc_ab i_c LIST_WIDTH                 | 176/240 of the width: width of the item boxes
+F Ifc_ab i_d LIST_HEIGHT                | 220/320 of the height - 55
+F Ifc_ab i_e LIST_TOP                   | 55/320 of the height: top of the list area
+
+C Ifc_ad SaveRecordLayout               | Offsets of the "Sonic_Racing" record
+F Ifc_ad i_a NEW_CUP_FLAGS_OFFSET       | 47 + 4 * cups: offset of newCupFlags
+F Ifc_ad i_b VIBRATION_FLAG_OFFSET      | after newCupFlags: vibration byte
+F Ifc_ad i_c RECORD_SIZE                | record size, also stored in byte 0 as version marker
+
+C Ifc_d LoadingLayout                   | Loading screen
+F Ifc_d i_a LOADING_TEXT_Y              | screenHeight - 13
+F Ifc_d i_b PROGRESS_BAR_Y              | screenHeight - 10
+F Ifc_d i_c PROGRESS_BAR_WIDTH          | screenWidth
+F Ifc_d i_d PROGRESS_BAR_BACKGROUND_Y   | screenHeight - 12
+F Ifc_d i_e PROGRESS_BAR_BACKGROUND_HEIGHT | 18/320 of the height
+F Ifc_d i_f CUP_THUMBNAILS_Y            | 65/320 of the height: top of the three cup track thumbnails
+
+C Ifc_f RaceHudLayout                   | HUD positions during races
+F Ifc_f i_a ITEM_BOX_X                  | 28/240 of the width
+F Ifc_f i_b ITEM_BOX_Y                  | 63/320 of the height
+F Ifc_f i_c RING_METER_Y_RACING         | screenHeight - 28 (states 41, 42)
+F Ifc_f i_d RING_METER_Y_DEFAULT        | screenHeight - 38 (otherwise and in the pause menu)
+F Ifc_f i_e UNUSED_NEGATIVE_FS          | not referenced
+F Ifc_f i_f UNUSED_CENTER_X             | not referenced
+F Ifc_f i_g UNUSED_WIDTH                | not referenced
+F Ifc_f i_h UNUSED_LEFT                 | not referenced
+F Ifc_f i_i TIMER_BLINK_PERIOD          | 0.2 s (fixed seconds)
+F Ifc_f i_j LAP_TIME_FLASH_DURATION     | 4 s (fixed seconds): timer flashes after a lap
+F Ifc_f i_k COUNTDOWN_NUMBER_Y     | 140/320 of the height: Y of the 3-2-1-GO countdown sprite (menu sprite 61)
+F Ifc_f i_l OVERLAY_SPRITE_X              | screenWidth / 2: position of the sprite (menu sprite 14) handed to the SoundManager (VolumeController) constructor
+F Ifc_f i_m OVERLAY_SPRITE_Y              | screenHeight / 2
+F Ifc_f i_n LOSE_PICTURE_X              | screenWidth / 2: sprite 14 frame 13 on the score result
+F Ifc_f i_o LOSE_PICTURE_Y              | screenHeight / 2
+F Ifc_f i_p MEDAL_ICON_X                | 115/240 of the width: x of the medal rows
+F Ifc_f i_q MEDAL_ROW_TOP               | 10/320 of the height
+F Ifc_f i_r MEDAL_TEXT_OFFSET           | 18/240 of the width
+F Ifc_f i_s MEDAL_ROW_PITCH             | 20/320 of the height
+F Ifc_f i_t TIMER_BOX_X                 | 70/240 of the width
+F Ifc_f i_u TIMER_BOX_Y                 | 130/320 of the height
+F Ifc_f i_v TIMER_SECONDS_OFFSET        | 15/240 of the width: seconds digits x offset in the timer box
+F Ifc_f i_w TIMER_FRACTION_OFFSET       | 63/240 of the width: fraction digits x offset
+F Ifc_f i_x TRAFFIC_LIGHT_X             | screenWidth / 2 - 16
+
+C Ifc_g OptionsLayout                   | Options screen (state 30)
+F Ifc_g i_a PANEL_Y                     | 140/320 of the height
+F Ifc_g i_b LABEL_OFFSET_X              | 103/240 of the width: labels left of the centre
+F Ifc_g i_c VALUE_OFFSET_X              | 93/240 of the width: values right of the centre
+
+C Ifc_z InGameOptionsLayout             | In-game options popup
+F Ifc_z i_a LABEL_OFFSET_X              | 100/240 of the width
+F Ifc_z i_b VALUE_OFFSET_X              | 90/240 of the width
+
+C Ifc_h RaceResultsLayout               | Race results table
+F Ifc_h i_a TABLE_X                     | 8/240 of the width
+F Ifc_h i_b TABLE_Y                     | 20/320 of the height - 5
+F Ifc_h i_c TITLE_BASELINE_Y            | 28/320 of the height - 9: RACE RESULT heading
+F Ifc_h i_d POSITION_X                  | 5/240 of the width: rank number
+F Ifc_h i_e FIRST_ROW_Y                 | 36/320 of the height
+F Ifc_h i_f PORTRAIT_X                  | 35/240 of the width
+
+C Ifc_j AboutLayout                     | About text window
+F Ifc_j i_a TEXT_AREA_HEIGHT            | screenHeight - 80
+
+C Ifc_l HelpLayout                      | Help pages (state 31)
+F Ifc_l i_a TEXT_CENTER_X               | screenWidth / 2 - 2
+F Ifc_l i_b PAGE_COUNTER_X              | screenWidth / 2
+F Ifc_l i_c PAGE_COUNTER_Y              | screenHeight - 11
+F Ifc_l i_d ICON_Y                      | screenHeight - 48: Y of the help picture
+F Ifc_l i_e TEXT_AREA_HEIGHT            | ICON_Y - 48
+F Ifc_l i_f MAX_LINES_WITHOUT_SCROLL   | TEXT_AREA_HEIGHT / 12: pages with fewer lines do not scroll
+F Ifc_l i_g SCROLLBAR_X_BASE            | TEXT_CENTER_X + 7 (the bar is drawn at + 77)
+F Ifc_l i_h SCROLLBAR_HEIGHT            | TEXT_AREA_HEIGHT
+
+C Ifc_n CameraHorizonPresets            | Per camera mode horizon related value (cameraPresetValue), see setCameraMode
+F Ifc_n i_a MODE0_VALUE                 | maybe: screenHeight - 120/320 * screenHeight; also the base of the surface quads' Y
+F Ifc_n i_b MODE1_VALUE                 | maybe: screenHeight - 110/320 * screenHeight
+F Ifc_n i_c MODE2_VALUE                 | maybe: screenHeight - 90/320 * screenHeight
+F Ifc_n i_d MODE3_VALUE                 | maybe: same as MODE0_VALUE
+
+C Ifc_o SelectScreensLayout             | Track select / vehicle select / cup select / class select
+F Ifc_o i_a UNUSED_40_OF_320            | not referenced
+F Ifc_o i_b TRACK_OUTLINE_X                 | 120/240 of the width
+F Ifc_o i_c TRACK_OUTLINE_Y                 | 110/320 of the height
+F Ifc_o i_d SELECTOR_ARROW_LEFT_X       | 25/240 of the width
+F Ifc_o i_e SELECTOR_ARROW_RIGHT_X      | 215/240 of the width
+F Ifc_o i_f SELECTOR_ARROW_Y            | 100/320 of the height
+F Ifc_o i_g TRACK_NAME_BASE_Y           | 200/320 of the height
+F Ifc_o i_h VEHICLE_GRID_X              | 60/240 of the width
+F Ifc_o i_i VEHICLE_GRID_Y              | 55/320 of the height
+F Ifc_o i_j VEHICLE_GRID_PITCH          | 42/240 of the width
+F Ifc_o i_k VEHICLE_PORTRAIT_X          | 115/240 of the width
+F Ifc_o i_l VEHICLE_PORTRAIT_Y          | 282/320 of the height
+F Ifc_o i_m UNUSED_50_OF_240            | not referenced
+F Ifc_o i_n UNUSED_160_OF_240           | not referenced
+F Ifc_o i_o UNUSED_180_OF_320           | not referenced
+F Ifc_o i_p UNUSED_15_OF_240            | not referenced
+F Ifc_o i_q UNUSED_208_OF_320           | not referenced
+F Ifc_o i_r UNUSED_14_OF_240            | not referenced
+F Ifc_o i_s CUP_EMBLEM_Y                | 160/320 of the height
+F Ifc_o i_t CUP_TRACK1_X                | (screenWidth - 164) / 2
+F Ifc_o i_u CUP_TRACK1_Y                | 170/320 of the height
+F Ifc_o i_v CUP_TRACK2_X                | CUP_TRACK1_X + 92
+F Ifc_o i_w CUP_TRACK2_Y                | 170/320 of the height
+F Ifc_o i_x CUP_TRACK3_X                | (screenWidth - 72) / 2
+F Ifc_o i_y CUP_TRACK3_Y                | 206/320 of the height (slides up)
+F Ifc_o i_z MEDAL_ROW_Y                 | CUP_TRACK3_Y + 38: Y of the ring medals under the cup
+F Ifc_o i_A NAME_BAND_Y                 | 47/320 of the height: translucent band behind the track / cup name
+F Ifc_o i_B NAME_BAND_HEIGHT            | 22/320 of the height
+F Ifc_o i_C TRACK_NAME_OFFSET           | 103/320 of the height + 35: TRACK_NAME_BASE_Y - this = Y of the name
+F Ifc_o i_D CAROUSEL_SHADE_Y            | 188/320 of the height: translucent shade over the carousel cards
+F Ifc_o i_E CAROUSEL_SHADE_HEIGHT       | 52/320 of the height + 2
+F Ifc_o i_F CAROUSEL_CARD_Y             | = CAROUSEL_SHADE_Y: Y of the track cards
+F Ifc_o i_G CAROUSEL_CARD_X_OFFSET      | 96/240 of the width + 2
+F Ifc_o i_H LOCKED_ICON_Y               | 150/320 of the height
+F Ifc_o i_I CAROUSEL_SLOT_X0            | -268/240 of the width: off screen left slot
+F Ifc_o i_J CAROUSEL_SLOT_X1            | slot 0 + width / 2
+F Ifc_o i_K CAROUSEL_SLOT_X2            | slot 1 + width / 2 (centre card)
+F Ifc_o i_L CAROUSEL_SLOT_X3            | slot 2 + width / 2
+F Ifc_o i_M CAROUSEL_SLOT_X4            | slot 3 + width / 2: off screen right slot
+
+C Ifc_t ScreenLayout                    | Mixed positions of HUD badges, results and unlock messages
+F Ifc_t i_a UNUSED_150_OF_240           | not referenced
+F Ifc_t i_b UNUSED_8_OF_320             | not referenced
+F Ifc_t i_c UNUSED_COPY_OF_A            | not referenced
+F Ifc_t i_fa UNUSED_35_OF_320           | not referenced
+F Ifc_t i_fb UNUSED_47_OF_320           | not referenced
+F Ifc_t i_fc UNUSED_208_OF_320          | not referenced
+F Ifc_t i_fd POSITION_BADGE_X           | 190/240 of the width
+F Ifc_t i_fe POSITION_BADGE_Y_RACING    | 304/320 of the height
+F Ifc_t i_ff LAP_COUNTER_X              | (width + 5) * width / 240
+F Ifc_t i_fg LAP_COUNTER_Y              | 75/320 of the height
+F Ifc_t i_fh LAP_TEXT_OFFSET_Y          | 160/320 of the height: offset of the laps / mode text under the track outline
+F Ifc_t i_fi UNLOCK_TRACK_ICON_X        | screenWidth / 2 - 36: unlocked track picture in the cup result
+F Ifc_t i_fj UNLOCK_DRIVER_ICON_X       | 100/240 of the width: unlocked driver picture
+F Ifc_t i_fk UNLOCK_ICON_Y              | 130/320 of the height
+F Ifc_t i_fl RESULT_TEXT_OFFSET_Y       | 87/320 of the height (from the screen centre): ring message
+F Ifc_t i_fm UNLOCK_TEXT_OFFSET_Y       | 47/320 of the height (from the screen centre): unlock message
+F Ifc_t i_fn BOTTOM_ROW_Y               | screenHeight - 2 (also Cls_i.i_s)
+F Ifc_t i_fo PRESS_KEY_BOTTOM_OFFSET    | screenHeight / 8: distance of "PRESS 5" from the bottom in the grid intro
+F Ifc_t i_fp PORTRAIT_SPACING           | 38/240 of the width: spacing of the ranking portraits
+F Ifc_t i_fq HELP_SCROLL_RANGE          | Ifc_l.i_e - 18: travel of the help scroll marker
+
+C Ifc_w TutorialMessageLayout           | Tutorial message bar (top of the race view)
+F Ifc_w i_a BAR_WIDTH                   | screenWidth
+F Ifc_w i_b BAR_HEIGHT                  | 145/320 of the height
+F Ifc_w i_c DONE_TEXT_X                 | screenWidth / 2: WELL DONE!!
+F Ifc_w i_d DONE_TEXT_Y                 | BAR_HEIGHT - 3
+F Ifc_w i_e MESSAGE_X                   | 120/240 of the width: centre of the message text
+F Ifc_w i_f MESSAGE_Y                   | 3/240 of the width: top of the message text
+F Ifc_w i_g MESSAGE_WRAP_WIDTH          | screenWidth - 40

@@ -1,0 +1,184 @@
+# Sprite frame caches, animators, race effects and the bitmap font (W810 build).
+
+# ---------------------------------------------------------------- SpriteFrameCache (Cls_x)
+C Cls_x SpriteFrameCache | Static cache of pre-rendered sprite frames and animations: composes a frame from its modules into an indexed-colour pixel buffer, optionally pre-scales it into several Images (for distance scaling of roadside sprites), and draws frames/animations from the cache. Opaque variant; Cls_c is the alpha-capable twin.
+F Cls_x ab_a indexedPixels         | Composed frame as palette indices, one byte per pixel (null in scaled mode)
+F Cls_x aai_a palettes             | Per-sprite-palette copies of the colour table used to draw this frame
+F Cls_x aaimage_a scaledImages     | [paletteIndex][scaleStep] pre-scaled Images (scaled mode)
+F Cls_x as_a frameBounds           | Frame: [width, height, offsetX, offsetY]; scaled mode: 4 shorts per scale step
+F Cls_x as_b animationFrames       | Animation entries, 5 shorts each: duration, offsetX, offsetY, flipFlags, frameId
+F Cls_x i_a animationFrameCount    | Number of entries in animationFrames
+F Cls_x z_a isScaledMode           | This entry holds pre-scaled Images instead of an indexed pixel buffer
+F Cls_x z_b useScaledFrames        | Static: cache was initialised in scaled mode
+F Cls_x hashtable_a cache          | Static: key from makeKey -> SpriteFrameCache entry
+F Cls_x i_b currentPalette         | Static draw state: palette index used by the next draw
+F Cls_x i_c currentFade            | Static draw state: alpha/fade level 0..255, -1 = none
+M Cls_x m_a_251 initCache          | (boolean scaledMode) creates the hashtable once
+M Cls_x m_a_184 putEntry           | Stores an entry; reports duplicates
+M Cls_x m_a_181 getEntry           | Looks an entry up by key
+M Cls_x m_b_432 removeEntry        | Removes and returns an entry
+M Cls_x m_a_143 makeKey            | key = (spriteId << 10) + frameOrAnimId + (isAnimation << 30) + (secondBank << 31)
+M Cls_x m_a_182 reportCacheError   | Debug logging stub (body stripped by the obfuscator)
+M Cls_x m_a_249 preparePalette     | Copies the palette of one sprite palette index and returns the transparent colour index
+M Cls_x m_a_148 renderFramePixels  | Composes all modules of a frame into indexedPixels
+M Cls_x m_a_147 renderScaledFrames | Renders a frame and pre-scales it into scaleSteps Images (nearest neighbour, magenta = transparent)
+M Cls_x m_a_248 drawScaledFrame    | Draws the pre-scaled Image that matches the requested scale
+M Cls_x m_a_236 getModuleDataOffset| Offset of a module's pixel data (16- or 32-bit table depending on device config)
+M Cls_x m_a_237 decodeModulePixels | Decodes a module's pixel data (several RLE / bit-packed encodings, selected by the sprite's encoding id) into the shared temp buffer
+M Cls_x m_a_103 prepareFrame       | (spriteId, frameId, scaleSteps) public entry
+M Cls_x m_b_424 prepareFrameImpl   | Chooses scaled or unscaled preparation
+M Cls_x m_b_412 prepareAnimation   | (spriteId, animId, scaleSteps) prepares all frames of an animation
+M Cls_x m_c_505 prepareAnimationImpl | Builds the animationFrames table of an animation
+M Cls_x m_a_99 releaseFrame        | Drops a cached frame
+M Cls_x m_a_140 releaseFrameImpl   | Drops a cached frame (bank selectable)
+M Cls_x m_b_409 releaseAnimation   | Drops an animation and its frames
+M Cls_x m_b_422 releaseAnimationImpl | Drops an animation and its frames (bank selectable)
+M Cls_x m_a_124 drawFrame          | (spriteId, frameId, scale, x, y, flags, secondBank) draws a cached frame; logs when it was not prepared
+M Cls_x m_a_120 drawAnimation      | Picks the animation frame for elapsed/duration, positions it and draws it; returns true when the animation has finished
+M Cls_x m_a_82 resetDrawState      | palette 0, no fade
+M Cls_x m_a_156 setDrawState       | (paletteIndex, unusedFlag, fade) fade clamped to 0..255
+
+# ---------------------------------------------------------------- AlphaSpriteFrameCache (Cls_c)
+C Cls_c AlphaSpriteFrameCache | Same job as SpriteFrameCache but frames can be decoded to ARGB, drawn with alpha, cross-faded between two palettes and clipped to a rectangle. Used by AlphaSpriteAnimator.
+F Cls_c i_a decodedPaletteIndex    | Palette index that argbPixels was decoded for
+F Cls_c ai_a argbPixels            | Decoded ARGB frame (valid for decodedPaletteIndex)
+F Cls_c ab_a indexedPixels         | Composed frame as palette indices
+F Cls_c aai_a palettes             | Palette copies
+F Cls_c aaimage_a scaledImages     | [paletteIndex][scaleStep] pre-scaled Images
+F Cls_c as_a frameBounds           | [width, height, offsetX, offsetY]
+F Cls_c as_b animationFrames       | 5 shorts per animation frame: duration, offsetX, offsetY, flipFlags, frameId
+F Cls_c i_b animationFrameCount    | Number of animation frames
+F Cls_c z_a isScaledMode           | Entry holds pre-scaled Images
+F Cls_c z_b useScaledFrames        | Static: cache initialised in scaled mode
+F Cls_c hashtable_a cache          | Static entry table
+F Cls_c i_c currentPalette         | Static draw state: palette index
+F Cls_c z_c isPaletteCrossFadeEnabled | Static draw state: blend with the next palette
+F Cls_c i_d currentFade            | Static draw state: fade/blend factor 0..255, -1 = none
+M Cls_c m_a_251 initCache          | Creates the entry table
+M Cls_c m_a_183 putEntry           | Stores an entry
+M Cls_c m_a_180 getEntry           | Looks an entry up
+M Cls_c m_b_431 removeEntry        | Removes an entry
+M Cls_c m_a_143 makeKey            | Same key layout as SpriteFrameCache.makeKey
+M Cls_c m_a_182 reportCacheError   | Debug logging stub
+M Cls_c m_a_175 preparePalette     | Palette copy for a frame
+M Cls_c m_b_425 renderFramePixels  | Composes a frame
+M Cls_c m_a_147 renderScaledFrames | Pre-scales a frame
+M Cls_c m_a_86 scaleToPercent      | (value) -> value * 100 in fixed point
+M Cls_c m_a_174 decodeFrameToArgb  | Converts indexed pixels + palette (+ next palette for cross-fade, + fade) to ARGB
+M Cls_c m_a_236 getModuleDataOffset | Same as SpriteFrameCache.getModuleDataOffset
+M Cls_c m_a_237 decodeModulePixels | Same as SpriteFrameCache.decodeModulePixels
+M Cls_c m_a_99 prepareFrameDefault   | Wrapper: prepareFrame with default arguments (corrected: this is not a release method)
+M Cls_c m_a_103 prepareFrame       | Prepares a frame (scaleSteps)
+M Cls_c m_b_409 prepareAnimationDefault | Wrapper: prepareAnimation with default arguments (corrected: this is not a release method)
+M Cls_c m_b_412 prepareAnimation   | Prepares an animation
+M Cls_c m_a_82 resetDrawState      | Resets palette and fade
+M Cls_c m_a_91 setPaletteCrossFade | Enables/disables palette cross-fading
+M Cls_c m_a_156 setDrawState       | (paletteIndex, flag, fade)
+M Cls_c m_a_120 drawAnimation      | drawAnimation with full opacity
+M Cls_c m_a_122 drawAnimationAlpha | Draws the animation frame for elapsed/duration with an alpha (0..255); returns true when finished
+M Cls_c m_a_121 drawAnimationFrame | Draws a specific animation frame (or frame = counter modulo count) with alpha
+M Cls_c m_a_118 drawFrameClipped   | Draws a frame blended into a clip rectangle
+
+# ---------------------------------------------------------------- Animators
+C Cls_b SpriteAnimator      | Plays an animation of SpriteFrameCache: holds sprite/animation ids, elapsed time, duration and loop count
+F Cls_b i_a spriteId        | Sprite sheet id (-1 = none)
+F Cls_b i_b animationId     | Animation id inside the sprite (-1 = none)
+F Cls_b z_a useSecondBank   | Selects the second sprite bank (Cls_i.aom_c instead of aom_b)
+F Cls_b i_c paletteIndex    | Palette used when drawing
+F Cls_b z_b maybeDrawFlag   | Stored and passed to SpriteFrameCache.setDrawState, never set to true here; TODO(verify)
+F Cls_b i_d fade            | Fade/alpha passed to the cache, -1 = none
+F Cls_b i_e elapsedTime      | Time elapsed in the current loop (fixed-point seconds, 4096 = 1 s)
+F Cls_b i_f duration         | Duration of one loop (fixed-point seconds, 4096 = 1 s)
+F Cls_b i_g loopCount       | Requested loops (-1 = forever)
+F Cls_b i_h loopsLeft       | Remaining loops
+F Cls_b z_c isStopped       | True when not playing
+M Cls_b m_a_106 start       | (spriteId, animationId, duration, loops) begins playback
+M Cls_b m_a_91 update       | (deltaTime) advances time, loops or stops
+M Cls_b m_b_415 draw        | (x, y, scale, flags) draws the current animation frame
+M Cls_b m_a_129 drawImpl    | Calls drawWithFade without extra flag
+M Cls_b m_a_130 drawWithFade | Sets the cache draw state and draws the animation
+M Cls_b m_b_397 stop        | Stops and rewinds
+M Cls_b m_a_82 restart      | Rewinds and restores loopsLeft
+
+C Cls_r AlphaSpriteAnimator | Same as SpriteAnimator but on AlphaSpriteFrameCache and with per-draw alpha; also used as a pooled one-shot effect
+F Cls_r i_a spriteId        | Sprite sheet id (-1 = none)
+F Cls_r i_b animationId     | Animation id
+F Cls_r z_a useSecondBank   | Selects the second sprite bank
+F Cls_r i_c paletteIndex    | Palette used when drawing
+F Cls_r z_b maybeDrawFlag   | Never set to true here; TODO(verify)
+F Cls_r i_d fade            | Fade/alpha, -1 = none
+F Cls_r i_e elapsedTime      | Time elapsed in the current loop (fixed-point seconds, 4096 = 1 s)
+F Cls_r i_f duration         | Duration of one loop (fixed-point seconds, 4096 = 1 s)
+F Cls_r i_g loopCount       | Requested loops (-1 = forever)
+F Cls_r i_h loopsLeft       | Remaining loops
+F Cls_r z_c isStopped       | True when not playing
+F Cls_r z_d isAssigned      | Set by start(); cleared by release(); marks a pool slot as in use
+F Cls_r i_i maybeOwnerId    | Set from outside (RacingGame) after start; -1 when released; TODO(verify)
+M Cls_r m_a_106 start       | (spriteId, animationId, duration, loops) begins playback and marks the slot assigned
+M Cls_r m_a_91 update       | (deltaTime) advances time, loops or stops
+M Cls_r m_b_415 draw        | (x, y, scale, flags) draws with full alpha
+M Cls_r m_a_129 drawImpl    | Draws with alpha 255
+M Cls_r m_a_130 drawWithAlpha | Sets the cache draw state and draws with the given alpha
+M Cls_r m_a_82 stop         | Stops and rewinds
+M Cls_r m_b_397 restart     | Rewinds and restores loopsLeft
+M Cls_r m_c_489 release     | Clears the assignment flag and the owner id
+
+# ---------------------------------------------------------------- Race effects (Cls_s)
+C Cls_s RaceEffects | In-race visual effects: pool of 40 AlphaSpriteAnimators for one-shot effects, shared item animators and the item popup rows. Driven from RacingGame.
+F Cls_s ob_a sharedAnimatorA      | SpriteAnimator loaded for stage 29 (sprite 26); TODO(verify) what it shows
+F Cls_s or_a sharedAlphaAnimatorA | AlphaSpriteAnimator for sprite 24
+F Cls_s ob_b sharedAnimatorB      | SpriteAnimator for sprite 29
+F Cls_s or_b sharedAlphaAnimatorB | AlphaSpriteAnimator for sprite 29 anim 1
+F Cls_s or_c sharedAlphaAnimatorC | AlphaSpriteAnimator for sprite 29 anim 3
+F Cls_s ob_c sharedAnimatorC      | SpriteAnimator for sprite 30 anim 7
+F Cls_s aor_a effectPool          | 40 pooled AlphaSpriteAnimators for one-shot effects
+F Cls_s ai_a effectPoolData       | 160 ints (4 per pool slot); TODO(verify) contents
+F Cls_s aai_a popupRows           | 5 rows of 4 ints: active flag, kind, x offset, y
+F Cls_s i_a popupYLow             | screenHeight - 20
+F Cls_s i_b popupYHigh            | popupYLow - 5
+F Cls_s j_a lastEventTimeMs       | System.currentTimeMillis() of the last timed event
+M Cls_s m_a_91 preloadStageSprites | (stage 28..33) prepares the sprite animations needed by that loading stage
+M Cls_s m_a_82 resetEventTimer     | Stores the current time
+M Cls_s m_b_397 maybeSpawnTimedEvent | After 15 s without one, may spawn a racer-related effect; TODO(verify)
+M Cls_s m_a_80 findFreePopupRow    | First popup row not active
+M Cls_s m_a_103 showPopup          | (row, kind, x) activates a popup row scaled to screen width
+M Cls_s m_a_99 setPopupX           | Updates the x position of a row
+M Cls_s m_c_489 togglePopupHeight  | Alternates the y of active rows between popupYLow and popupYHigh
+M Cls_s m_b_403 hidePopup          | Deactivates a row
+M Cls_s m_d_521 drawPopups         | Draws active rows (sprite 25 animations 19/20) relative to the player
+M Cls_s m_e_544 releaseEffects     | Frees the effect animators and cached animations
+M Cls_s m_f_561 initEffectPool     | Allocates or resets the pool of 40 animators
+
+# ---------------------------------------------------------------- BitmapFont (Cls_q)
+F Cls_q i_a instanceId             | Unique id of this font instance (counter)
+F Cls_q i_b glyphHeight            | Height of every glyph in pixels
+F Cls_q i_c textColor              | ARGB main colour
+F Cls_q i_d secondColor            | ARGB second colour (outline / shadow) used when hasSecondColor
+F Cls_q i_e spaceWidth             | Advance of ' '
+F Cls_q z_a hasSecondColor         | Glyph pixel value > 1 is drawn in secondColor
+F Cls_q str_b characterSet         | Characters of the font in glyph order
+F Cls_q ai_b glyphBuffer           | Temporary ARGB buffer
+F Cls_q ab_a glyphWidths           | Width of each glyph
+F Cls_q ab_b glyphBitmaps          | Packed glyph bitmaps
+F Cls_q ai_c glyphOffsets          | Start of each glyph inside glyphBitmaps
+F Cls_q i_i pixelsPerByteShift     | log2 of pixels stored per byte
+F Cls_q i_j pixelInByteMask        | Mask for the pixel index inside a byte
+F Cls_q i_k pixelValueMask         | Mask for one packed pixel value
+F Cls_q i_l bitsPerPixelShift      | log2 of bits per pixel
+F Cls_q z_b isLoaded               | Glyph data has been loaded
+F Cls_q i_f styleId                | Combined with instanceId to key the glyph image cache
+F Cls_q i_g glyphCacheSize         | Static: entries in the glyph image cache (0 = cache off)
+F Cls_q i_h glyphCacheNext         | Static: ring index of the next entry to replace
+F Cls_q aimage_a glyphCacheImages  | Static: cached glyph Images
+F Cls_q str_a glyphCacheChars      | Static: character of every cache entry
+F Cls_q ai_a glyphCacheKeys        | Static: (instanceId << 8 | styleId) of every cache entry
+F Cls_q i_m instanceCounter        | Static: number of fonts created
+M Cls_q m_a_91 setTextColor        | Sets textColor (alpha forced to 255)
+M Cls_q m_b_403 setSecondColor     | Enables and sets the second colour
+M Cls_q m_a_208 drawChar           | (Graphics, char, x, y) draws one character and returns its width; ' ' returns spaceWidth, '|' returns 0
+M Cls_q m_b_440 drawCharCached     | Draws via the glyph image cache
+M Cls_q m_c_515 drawCharAsRgb      | Decodes the glyph and draws it as an RGB image
+M Cls_q m_d_540 drawCharPixelByPixel | Draws the glyph with one drawLine per pixel
+M Cls_q m_a_84 getCharWidth        | Width of a character (0 if not in the font)
+M Cls_q m_b_399 indexOfChar        | Glyph index of a character, -1 if missing
+M Cls_q m_a_166 decodeGlyph        | Unpacks a glyph into the glyphBuffer as ARGB

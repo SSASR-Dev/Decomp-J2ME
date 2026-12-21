@@ -1,0 +1,3 @@
+# The MIDlet class (GloftSORA keeps its name: it is referenced by the JAD/manifest).
+F GloftSORA oi_a game                | The RacingGame instance, created on the first startApp
+F GloftSORA gloftSORA_a instance     | The MIDlet instance

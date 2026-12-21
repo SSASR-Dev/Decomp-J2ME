@@ -1,0 +1,100 @@
+# Audio: SoundManager (Cls_y) and SimpleAudioPlayer (Cls_ae).
+# NOTE Cls_y is TWO unrelated classes merged by ProGuard: a static multi-channel sound manager, and (instance part) a sprite
+# animation instance (x, y, sprite, animation, frame, timer). When the source tree is frozen it should be split in two classes.
+
+# ---------------------------------------------------------------- SimpleAudioPlayer (Cls_ae)
+F Cls_ae i_b pollIntervalMs        | 1000 / target frame rate; worker thread sleep
+F Cls_ae aab_a soundData           | Raw sound file bytes per sound id
+F Cls_ae ab_a soundFormat          | 0 = MIDI ("audio/midi"), 1 = WAV ("audio/x-wav") per sound id
+F Cls_ae player_a player           | The one javax.microedition.media Player
+F Cls_ae thread_a workerThread     | Thread that processes queued commands (optional)
+F Cls_ae aai_a commandQueue        | 8 queued commands of 4 ints: [command, arg1, arg2, unused]; 1 = play, 2 = stop
+F Cls_ae i_c queuedCommandCount    | Number of commands in commandQueue
+F Cls_ae i_a currentSoundId        | Id of the sound loaded in the player, -1 = none
+M Cls_ae m_a_163 setSoundData      | (id, bytes, format) stores a sound; format must be 0 or 1
+M Cls_ae m_a_91 createAndStartPlayer | Creates the Player for a sound id (realize, prefetch, start)
+M Cls_ae m_b_403 playSound         | Starts a sound; restarts if it is the same, replaces otherwise; does nothing if already playing it
+M Cls_ae m_a_99 handlePlayCommand  | (id, unused) calls playSound
+M Cls_ae m_a_83 isPlaying          | True while the player state is STARTED (400)
+M Cls_ae m_a_85 formatForId        | Ids >= 8 are WAV (1), lower ids are MIDI (0)
+M Cls_ae m_c_489 closePlayer       | Stops and closes the player
+M Cls_ae m_d_521 handleStopCommand | Closes the player
+M Cls_ae m_a_82 updateWithoutThread | Processes the queue when no worker thread exists
+M Cls_ae m_e_544 processCommands   | Runs and clears the queued commands
+M Cls_ae m_b_397 queueStop         | Queues a stop command
+
+# ---------------------------------------------------------------- SoundManager (Cls_y), static part
+F Cls_y i_l threadSleepMs          | Sleep of the sound thread (1000 / sound thread rate)
+F Cls_y i_m CHANNEL_COUNT          | DeviceConfig maxSoundChannels
+F Cls_y i_i masterVolume           | 0..100
+F Cls_y i_j soundCount             | Number of sound ids
+F Cls_y z_b isInitialised          | init() has been called and sound is available
+F Cls_y aab_a soundData            | Raw bytes per sound id (null once a Player was created from it)
+F Cls_y ai_a soundFormats          | Format id per sound id (the pack entry type id; mapped to a MIME type by GameEngine)
+F Cls_y ai_b soundDurationsMs      | Per sound id duration used to detect the end of playback when the Player state cannot be trusted
+F Cls_y astr_a soundUrls           | Optional URL per sound id for Manager.createPlayer(String)
+F Cls_y z_c isCreatingFromUrl      | Set while a Player is created from a URL
+F Cls_y aplayer_a channelPlayers   | Player of each channel
+F Cls_y aplayer_b preloadedPlayers | Players created at load time when preloading is on
+F Cls_y aj_a channelStartTimeMs    | Start time of each channel (for the duration check)
+F Cls_y ai_c channelSoundId        | Sound id loaded in each channel, -1 = none
+F Cls_y ai_d channelPriority       | Priority of the sound in each channel
+F Cls_y ai_e channelState          | 0 empty, 1 prepared, 2 playing, 3 paused
+F Cls_y ai_f channelVolume         | Requested volume of each channel (0..100)
+F Cls_y ai_g channelLoopCount      | Loop count of each channel (0 = forever)
+F Cls_y thread_a soundThread       | Thread that executes queued commands
+F Cls_y oy_a threadRunnable        | The Runnable instance given to soundThread
+F Cls_y ai_h commandRing           | CHANNEL_COUNT * 7 slots of 5 ints: [command, a, b, c, d]
+F Cls_y ai_i commandRingHead       | Per channel: index of the oldest command
+F Cls_y ai_j commandRingCount      | Per channel: number of queued commands
+F Cls_y z_d isProcessingCommands   | Guards processCommands against re-entry from the thread
+F Cls_y ai_k currentCommand        | 6 ints: command and 4 arguments, plus how many commands remain
+M Cls_y m_c_491 wrapRingIndex      | Wraps an index into 0..6
+M Cls_y m_a_97 ringOffset          | (channel, slot) offset in commandRing
+M Cls_y m_a_112 enqueueCommand     | Adds a command to a channel's ring; drops older identical commands
+M Cls_y m_b_417 enqueueCommandSync | synchronized enqueueCommand
+M Cls_y m_c_502 postCommand        | (channel, command, a, b, c, d) enqueues, synchronised when configured
+M Cls_y m_b_409 postSimpleCommand  | (channel, command) with no arguments
+M Cls_y m_a_166 dequeueCommand     | Pops the oldest command of a channel into an array (index 5 = commands left)
+M Cls_y m_b_429 dequeueCommandSync | synchronized dequeueCommand
+M Cls_y m_c_508 fetchCommand       | dequeueCommand, synchronised when configured
+M Cls_y m_b_403 init               | (soundCount) allocates channel state, rings and the optional sound thread
+M Cls_y m_a_197 loadSoundFromPack  | (pack, entry, preloadPlayer) reads a sound from a pack
+M Cls_y m_a_274 storeSound         | Stores the bytes (and optionally creates the Player right away)
+M Cls_y m_c_494 postRelease        | (channel) command 2: release the channel
+M Cls_y m_a_103 postPrepare        | (channel, sound, priority) command 1: prepare the Player
+M Cls_y m_a_110 postPlay           | (channel, sound, loops, volume, priority) command 3: play; ignored when sound < 0 or volume is 0
+M Cls_y m_d_526 postStop           | (channel) command 4: stop
+M Cls_y m_b_412 prepareChannel     | Creates the Player for a sound on a channel unless a higher priority sound plays there
+M Cls_y m_b_416 startChannel       | (channel, sound, priority, loops, volume) prepares and starts playback
+M Cls_y m_e_547 setMasterVolume    | (0..100) sets the volume of all players
+M Cls_y m_f_564 stopPlayer         | Command 4: stops the channel's Player
+M Cls_y m_g_578 pausePlayer        | Command 5: stops it but remembers it as paused
+M Cls_y m_h_590 resumePlayer       | Command 6: starts a paused Player again
+M Cls_y m_b_397 update             | Starts the sound thread or processes the queue directly
+M Cls_y m_e_544 processCommands    | Executes all queued commands of every channel and fixes the state of finished Players
+M Cls_y m_a_92 isChannelPlaying    | True while the channel's Player is really playing
+M Cls_y m_i_602 releaseChannel     | Stops, deallocates and closes the Player
+M Cls_y m_f_561 stopAllChannels    | Posts a stop for every channel
+M Cls_y m_a_86 getChannelSoundId   | Sound id currently loaded in a channel, -1 if none
+M Cls_y m_c_489 onGamePaused       | Called when the game pauses: stops all sounds
+
+# ---------------------------------------------------------------- merged instance part: sprite animation instance
+F Cls_y i_a x                      | Screen x of the animation
+F Cls_y i_b y                      | Screen y of the animation
+F Cls_y i_c drawFlags              | Flags passed to the sprite draw call (flip etc.)
+F Cls_y om_a sprite                | AnimatedSprite the animation belongs to
+F Cls_y i_d animationId            | Current animation, -1 = none
+F Cls_y i_e frameIndex             | Current frame of the animation
+F Cls_y i_f frameTimeMs            | Time accumulated in the current frame
+F Cls_y i_k remainingLoops         | Loops left after the current one; -1 = forever (stored as loops - 1)
+F Cls_y z_a isFinished             | True when the animation has played out
+M Cls_y m_d_521 reset              | Initialises all instance fields
+M Cls_y m_a_235 setSprite          | Assigns the sprite and clears the animation
+M Cls_y m_a_99 setAnimation        | (animationId, loops) starts an animation unless it is already running
+M Cls_y m_b_400 setFrame           | Sets the frame (wrapped into the animation's frame count)
+M Cls_y m_a_80 getFrameCount       | Number of frames of the current animation
+M Cls_y m_b_396 getFrameDurationMs | Duration of the current frame in ms
+M Cls_y m_a_83 isAnimationFinished | True if there is no animation or it has finished
+M Cls_y m_a_82 draw                | Draws the current frame of the animation
+M Cls_y m_a_91 update              | (elapsedMs) advances frames and loops

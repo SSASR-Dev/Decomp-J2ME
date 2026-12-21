@@ -1,0 +1,14 @@
+[
+ {
+  "file": "GameEngine.java",
+  "old": "            var1 = um_a_71(var0);\n            var1 = (byte[])readTypedArray(new ByteArrayInputStream(var1));",
+  "new": "            byte[] var2 = um_a_71(var0);\n            var1 = readTypedArray(new ByteArrayInputStream(var2));",
+  "why": "Object register reused for the byte[] and the decoded array; the cast on the result is a decompiler artefact"
+ },
+ {
+  "file": "GameEngine.java",
+  "old": "var1 = (byte[])readTypedArray(u_inputStream_a);",
+  "new": "var1 = readTypedArray(u_inputStream_a);",
+  "why": "bogus cast"
+ }
+]

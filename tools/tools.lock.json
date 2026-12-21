@@ -1,0 +1,81 @@
+{
+  "_comment": "Pinned external tools. sha256 is filled in on first download (trust on first use) and verified afterwards.",
+  "tools": {
+    "vineflower": {
+      "version": "1.12.0",
+      "url": "https://repo1.maven.org/maven2/org/vineflower/vineflower/1.12.0/vineflower-1.12.0.jar",
+      "file": "vineflower-1.12.0.jar",
+      "sha256": "1dfcfe974395734fa467ce620661c7623d05ba83670de0529b1fbd63ff548b9d"
+    },
+    "cfr": {
+      "version": "0.152",
+      "url": "https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar",
+      "file": "cfr-0.152.jar",
+      "sha256": "f686e8f3ded377d7bc87d216a90e9e9512df4156e75b06c655a16648ae8765b2"
+    },
+    "procyon": {
+      "version": "0.6.0",
+      "url": "https://github.com/mstrobel/procyon/releases/download/v0.6.0/procyon-decompiler-0.6.0.jar",
+      "file": "procyon-decompiler-0.6.0.jar",
+      "sha256": "821da96012fc69244fa1ea298c90455ee4e021434bc796d3b9546ab24601b779"
+    },
+    "tiny-remapper": {
+      "version": "0.15.0",
+      "url": "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.15.0/tiny-remapper-0.15.0-fat.jar",
+      "file": "tiny-remapper-0.15.0-fat.jar",
+      "sha256": "ca93f562ab05daea928c7b89a355188c068d6154c9f7f485e8704dbaf35bfd44"
+    },
+    "enigma-cli": {
+      "version": "4.0.2",
+      "url": "https://maven.fabricmc.net/cuchaz/enigma-cli/4.0.2/enigma-cli-4.0.2-all.jar",
+      "file": "enigma-cli-4.0.2-all.jar",
+      "sha256": "72cdfeb74ee8d8fd04f55e0f6f32c6eedad02274164764a7e3043245d4646ecc"
+    },
+    "cldcapi10": {
+      "version": "2.0.4",
+      "url": "https://repo1.maven.org/maven2/org/microemu/cldcapi10/2.0.4/cldcapi10-2.0.4.jar",
+      "file": "cldcapi10-2.0.4.jar",
+      "sha256": "6b5753c830a966d91cbfcd5cde223a6899c6c69f021a8e38a429cec967bc290d"
+    },
+    "cldcapi11": {
+      "version": "2.0.4",
+      "url": "https://repo1.maven.org/maven2/org/microemu/cldcapi11/2.0.4/cldcapi11-2.0.4.jar",
+      "file": "cldcapi11-2.0.4.jar",
+      "sha256": "f86f41bfb4097e4bd9cdfeca528960f6977cbda0f5785342adef9909a6a3baef"
+    },
+    "midpapi20": {
+      "version": "2.0.4",
+      "url": "https://repo1.maven.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar",
+      "file": "midpapi20-2.0.4.jar",
+      "sha256": "b7f6ed5e0344c7000643ecc114e6edff3587e8e77face546af0e12ffd6dbe826"
+    },
+    "mmapi": {
+      "version": "2.0.4",
+      "url": "https://repo1.maven.org/maven2/org/microemu/microemu-jsr-135/2.0.4/microemu-jsr-135-2.0.4.jar",
+      "file": "microemu-jsr-135-2.0.4.jar",
+      "sha256": "9de8726d16d559da98bd36b30e83c992ced946200e80d93a9f4c61f71ceda6af"
+    },
+    "nokiaui": {
+      "version": "2.0.4",
+      "url": "https://repo1.maven.org/maven2/org/microemu/microemu-nokiaui/2.0.4/microemu-nokiaui-2.0.4.jar",
+      "file": "microemu-nokiaui-2.0.4.jar",
+      "sha256": "f2ed0f8526a5788091d1fd97d4e474c2ff777a1d94fade8f8396c9e5931ea9a8"
+    },
+    "freej2me": {
+      "version": "nightly-2026-12-10",
+      "url": "https://github.com/TASEmulators/freej2me-plus/releases/download/nightlies/freej2me_plus-nightly.zip",
+      "file": "freej2me_plus-nightly.zip",
+      "sha256": "5c67b521c7a052705de3cf99d75d6a20176d34ce70925d692194da4c750281e5",
+      "unzip": true,
+      "_comment": "Nightly build, the only unpinned-by-upstream tool: if the hash no longer matches, setup skips it (optional) and says so. Needed only to run the emulator (smoke).",
+      "optional": true
+    },
+    "proguard": {
+      "version": "7.10.0",
+      "url": "https://github.com/Guardsquare/proguard/releases/download/v7.10.0/proguard-7.10.0.zip",
+      "file": "proguard-7.10.0.zip",
+      "sha256": "5aa88c434766a057a2ead3412acc01022bb444f9f1bfbae690a1d48b2006b242",
+      "unzip": true
+    }
+  }
+}

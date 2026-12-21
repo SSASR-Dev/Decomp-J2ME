@@ -1,0 +1,10514 @@
+import java.util.Vector;
+import javax.microedition.lcdui.Display;
+import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
+import javax.microedition.lcdui.game.GameCanvas;
+import javax.microedition.media.Player;
+import javax.microedition.media.PlayerListener;
+import javax.microedition.rms.RecordStore;
+
+public final class UCls_g extends GameCanvas implements Runnable, PlayerListener {
+    private static int[] u_ai_p = new int[]{1, 5, 4, 3, 6, 8};
+    private static int[] u_ai_q = new int[]{3, 341, 342};
+    private static int[] u_ai_r = new int[]{341, 342};
+    private static int[][] u_aai_a_g;
+    private static int u_i_B_g;
+    private static int u_i_C_g = (
+            u_i_B_g = (
+                u_aai_a_g = new int[][]{{0, 45, 0, 45, 0}, {1, 47, 0, 47, 0}, {2, 48, 0, 48, 0}, {3, 46, 0, 46, 0}, {4, 44, 0, 44, 0}, {5, 49, 0, 49, 0}}
+            ).length
+        )
+        - 1;
+    private static int[][] u_aai_b_g;
+    private static int u_i_D_g = (
+        u_aai_b_g = new int[][]{
+            {0, 0, 8, 0, 2, 0, 0, 350000},
+            {1, 0, 9, 0, 2, 0, 2, 0},
+            {2, 0, 10, 0, 2, 0, 1, 65000},
+            {3, 0, 11, 0, 2, 0, 1, 105000},
+            {4, 0, 12, 0, 2, 0, 0, 135000},
+            {5, 0, 13, 0, 2, 0, 0, 240000}
+        }
+    ).length;
+    private static int[] u_ai_s = new int[19];
+    private static int u_i_E_g;
+    private static int[] u_ai_t = new int[]{24, 24, 24, 24, 24, 24};
+    private static int u_i_F_g = 0;
+    private static int[] u_ai_u = new int[]{94, -1, 13, 17, 143, 20};
+    private static int[] u_ai_v = new int[]{94, 13, 17, 143, 20};
+    private static int[] u_ai_w = new int[]{229, 26, 96, 126};
+    private static boolean u_z_i_g = false;
+    static Graphics u_graphics_a = null;
+    private static Image u_image_a_g = null;
+    private static Graphics u_graphics_b = null;
+    private static long u_j_a;
+    static byte[] u_ab_a_g;
+    private static byte[] u_ab_e_g;
+    private static byte[] u_ab_f_g;
+    static boolean u_z_a_g = false;
+    private static long u_j_b;
+    private static long u_j_c;
+    private static boolean u_z_j_g = false;
+    private static int u_i_G_g = 0;
+    private static int u_i_H_g = 0;
+    private static long u_j_d = 0L;
+    private static long u_j_e = 0L;
+    private static long uu_j_f = 0L;
+    static int u_i_a_g;
+    private static int u_i_I_g;
+    private static int u_i_J_g;
+    private static int u_i_K_g;
+    private static byte u_b_a_g;
+    static boolean u_z_b_g;
+    private static boolean u_z_l_g;
+    private static boolean u_z_m_g;
+    private static boolean u_z_n_g;
+    private static boolean u_z_o;
+    private static boolean u_z_p;
+    private static int u_i_L_g;
+    private static Graphics u_graphics_c = null;
+    private static int u_i_M_g;
+    private static long u_j_f;
+    private static boolean u_z_q = false;
+    private static Image u_image_b_g;
+    private static UCls_a u_oa_b;
+    private static String u_str_a_g;
+    private static boolean u_z_r;
+    private static int[] u_ai_x;
+    private static boolean u_z_s;
+    private static boolean u_z_t;
+    private static boolean[] u_az_a_g;
+    private static byte[] u_ab_g_g;
+    static int u_i_b_g;
+    private static int[] u_ai_y = new int[3];
+    static boolean u_z_c_g;
+    static int[] u_ai_a_g;
+    private static String u_str_b_g;
+    private static String u_str_c_g;
+    private static int u_i_N_g;
+    private static int u_i_O_g;
+    private static int u_i_P_g;
+    private static int u_i_Q_g;
+    private static boolean u_z_u;
+    private static byte[][][] u_aaab_a;
+    private static int[][][] u_aaai_a;
+    private static int[] u_ai_z;
+    private static boolean u_z_v;
+    private static boolean u_z_w;
+    private static int u_i_R_g;
+    static int u_i_c_g;
+    private static int u_i_S_g;
+    private static long u_j_g;
+    private static int u_i_T_g;
+    private static int u_i_U_g;
+    private static int u_i_V_g;
+    private static int u_i_W_g;
+    private static int u_i_X_g;
+    private static int u_i_Y_g;
+    private static boolean u_z_x;
+    static UCls_a[] u_aoa_a;
+    private static int[] u_ai_A;
+    private static byte[][] u_aab_a_g;
+    static Image[][] u_aaimage_a_g;
+    private static int[] u_ai_B;
+    private static int u_i_Z_g;
+    private static int u_i_aa_g;
+    static int u_i_d_g;
+    private static UCls_a[] u_aoa_b;
+    static UCls_a u_oa_a_g;
+    private static int u_i_ab_g;
+    private static boolean u_z_y;
+    private static short[] u_as_d_g;
+    private static short[][] u_aas_c;
+    private static String u_str_d_g;
+    private static int u_i_ac_g;
+    private static int u_i_ad_g;
+    static int u_i_e_g;
+    private static int u_i_ae_g;
+    private static int u_i_af_g;
+    private static int u_i_ag_g;
+    private static int u_i_ah_g;
+    private static int u_i_ai_g;
+    private static int u_i_aj_g;
+    private static int u_i_ak_g;
+    private static int u_i_al_g;
+    private static int u_i_am_g;
+    static int u_i_f_g;
+    static int u_i_g_g;
+    static int u_i_h_g;
+    static int u_i_i_g;
+    private static int[] u_ai_C;
+    private static int[] u_ai_D;
+    private static Image[] u_aimage_a_g;
+    private static UCls_a u_oa_c;
+    private static int u_i_an_g;
+    private static int u_i_ao_g;
+    private static int u_i_ap_g;
+    private static int u_i_aq_g;
+    private static int u_i_ar_g;
+    private static int u_i_as_g;
+    private static int u_i_at_g;
+    private static int u_i_au_g;
+    private static int u_i_av_g;
+    private static int u_i_aw_g;
+    private static int u_i_ax_g;
+    private static Image[][] u_aaimage_b;
+    private static int u_i_ay_g;
+    private static int u_i_az_g;
+    static int u_i_j_g;
+    static int u_i_k_g;
+    private static int u_i_aA_g;
+    private static int u_i_aB_g;
+    private static int u_i_aC_g;
+    private static byte u_b_b_g;
+    private static short[] u_as_e_g;
+    static int u_i_l_g;
+    private static int u_i_aD;
+    private static int u_i_aE;
+    static int u_i_m_g;
+    static int[] u_ai_b_g;
+    static int[] u_ai_c_g;
+    static byte[] u_ab_b_g;
+    private static int u_i_aF;
+    static int u_i_n_g;
+    private static int u_i_aG;
+    private static int u_i_aH;
+    private static byte[] u_ab_h_g;
+    private static short[][][] u_aaas_a;
+    static short[][] u_aas_a;
+    private static int u_i_aI;
+    private static int[] u_ai_E;
+    private static int[][] u_aai_c;
+    private static byte[] u_ab_i_g;
+    static short[][] u_aas_b;
+    private static short[][] u_aas_d;
+    static int[] u_ai_d_g;
+    static int[] u_ai_e_g;
+    private static int u_i_aJ;
+    static int[] u_ai_f_g;
+    private static int[] u_ai_F;
+    private static int[] u_ai_G;
+    private static int u_i_aK;
+    static int[] u_ai_g_g;
+    private static int[] u_ai_H;
+    private static int[] u_ai_I;
+    private static int u_i_aL;
+    static byte[] u_ab_c_g;
+    static short[] u_as_a_g;
+    static short[] u_as_b_g;
+    static short[] u_as_c_g;
+    static byte[] u_ab_d_g;
+    private static int[] u_ai_J;
+    static int[] u_ai_h_g;
+    static int[] u_ai_i_g;
+    static int[] u_ai_j;
+    static int[] u_ai_k;
+    static int[] u_ai_l;
+    static int[] u_ai_m;
+    private static int[] u_ai_K;
+    private static int[] u_ai_L;
+    private static int[] u_ai_M;
+    private static int[] u_ai_N;
+    private static short[] u_as_f;
+    private static UCls_d[][] u_aaod_a;
+    private static short[] u_as_g;
+    private static UCls_d[][] u_aaod_b;
+    private static int u_i_aM;
+    static UCls_d[] u_aod_a;
+    private static int[] u_ai_O;
+    private static int[] u_ai_P;
+    private static int[] u_ai_Q;
+    private static int u_i_aN;
+    private static int u_i_aO;
+    private static int u_i_aP;
+    private static int u_i_aQ;
+    private static int u_i_aR;
+    private static int[] u_ai_R;
+    private static short[] u_as_h;
+    private static short[] u_as_i;
+    private static int u_i_aS;
+    private static int u_i_aT;
+    private static int u_i_aU;
+    private static int u_i_aV;
+    private static int u_i_aW;
+    private static int u_i_aX;
+    private static int u_i_aY;
+    private static int u_i_aZ;
+    private static int u_i_ba;
+    private static int u_i_bb;
+    private static int[] u_ai_S;
+    private static int[] u_ai_T;
+    private static int[] u_ai_U;
+    private static int u_i_bc;
+    static UCls_d u_od_a_g;
+    static UCls_d u_od_b_g;
+    static int u_i_o_g = 0;
+    static int[] u_ai_n;
+    static UCls_d u_od_c;
+    static UCls_d[] u_aod_b;
+    static int u_i_p_g;
+    private static int u_i_bd;
+    private static long u_j_h;
+    private static int u_i_be;
+    private static int u_i_bf;
+    private static int u_i_bg;
+    private static int u_i_bh;
+    static boolean u_z_d_g;
+    private static int u_i_bi;
+    private static int u_i_bj;
+    private static int u_i_bk;
+    private static int[][] u_aai_d = new int[55][2];
+    private static int u_i_bl = 0;
+    private static int u_i_bm;
+    private static boolean u_z_z;
+    static int u_i_q_g;
+    static boolean u_z_e_g;
+    private static boolean u_z_A = true;
+    private static Image u_image_c_g;
+    private static Graphics u_graphics_d;
+    private static int[] u_ai_V;
+    private static String u_str_e_g = "sonic";
+    private static byte[] u_ab_j_g = new byte[141];
+    private static int u_i_bn = 20;
+    private static boolean u_z_B = true;
+    private static short[] u_as_j = new short[]{
+        0,
+        32,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        33,
+        35,
+        37,
+        38,
+        39,
+        34,
+        40,
+        41,
+        60,
+        62,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        124,
+        58,
+        59,
+        61,
+        63,
+        0,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        192,
+        194,
+        0,
+        200,
+        201,
+        202,
+        203,
+        206,
+        207,
+        212,
+        0,
+        217,
+        219,
+        220,
+        0,
+        199,
+        196,
+        214,
+        204,
+        205,
+        210,
+        211,
+        250,
+        193,
+        209,
+        0,
+        105,
+        191,
+        195,
+        0,
+        0,
+        0,
+        321,
+        218,
+        0,
+        0,
+        0,
+        1040,
+        1041,
+        1042,
+        1043,
+        1044,
+        1045,
+        1025,
+        1046,
+        1047,
+        1048,
+        1049,
+        1050,
+        1051,
+        1052,
+        1053,
+        1054,
+        1055,
+        1056,
+        1057,
+        1058,
+        1059,
+        1061,
+        1060,
+        1062,
+        1063,
+        1064,
+        1065,
+        1066,
+        1067,
+        1068,
+        1069,
+        1070,
+        1071,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        169,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        201,
+        211,
+        0,
+        218,
+        209,
+        191,
+        0,
+        161,
+        33,
+        220,
+        192,
+        200,
+        217,
+        204,
+        196,
+        214,
+        193,
+        195,
+        194,
+        202,
+        213,
+        212,
+        199,
+        286,
+        304,
+        350,
+        260,
+        262,
+        280,
+        323,
+        346,
+        377,
+        379,
+        179,
+        176,
+        186
+    };
+    private static boolean[] u_az_b_g = null;
+    private static long u_j_i = 0L;
+    private static long u_j_j = 0L;
+    private static long u_j_k = 0L;
+    private static int u_i_bo = 0;
+    private static int u_i_bp;
+    private static int u_i_bq;
+    private static int u_i_br;
+    private static int u_i_bs = 0;
+    private static int u_i_bt = 0;
+    private static boolean u_z_C;
+    public static int u_i_r_g;
+    private static int u_i_bu;
+    private static int u_i_bv;
+    private static int u_i_bw;
+    private static int u_i_bx;
+    private static boolean u_z_D;
+    private static int u_i_by;
+    private static long u_j_l;
+    private static int u_i_bz;
+    private static int u_i_bA;
+    private static int u_i_bB;
+    private static int u_i_bC;
+    private static int u_i_bD;
+    private static int u_i_bE;
+    private static int u_i_bF;
+    private static int u_i_bG;
+    private static int u_i_bH;
+    private static int u_i_bI;
+    private static int u_i_bJ;
+    static boolean u_z_f_g;
+    private static int u_i_bK;
+    private static int u_i_bL;
+    private static int u_i_bM;
+    private static int u_i_bN;
+    private static int u_i_bO = UCls_b.um_a_37(23);
+    private static int u_i_bP = -1;
+    private static int u_i_bQ = -1;
+    private static String[] u_astr_a_g;
+    private static long[][] u_aaj_a = new long[(u_astr_a_g = new String[]{"object", "pc_c_u", "em_c_u", "pc_offroad", "em_offroad", "all_update"}).length][2];
+    private static int u_i_bR = 0;
+    private static int u_i_bS;
+    private static boolean[] u_az_c = new boolean[]{true, true, false};
+    private static int u_i_bT = -1;
+    private static int u_i_bU;
+    private static String u_str_f_g = "";
+    private static String u_str_g_g = "";
+    private static long uu_j_n;
+    private static int u_i_bV;
+    private static int u_i_bW;
+    static int u_i_s_g;
+    static int u_i_t_g;
+    private static boolean u_z_E;
+    static boolean u_z_g_g;
+    private static boolean u_z_F;
+    static boolean u_z_h_g;
+    private static int u_i_bY;
+    private static int u_i_bZ;
+    private static int[] u_ai_Y = new int[]{1, 2, 3, 4, 1, 3};
+    private static int u_i_ca;
+    private static int[] u_ai_Z;
+    private static int u_i_cb;
+    private static int u_i_cc = 2;
+    static final int[] u_ai_o = new int[]{5, 10, 25, 50, 100, 250, 500, 1000, 2000, 3000, 5000, 10000, 15000, 20000, 30000, 50000};
+    private static byte[] u_ab_k_g = new byte[]{8, 6, 4, 3, 2, 1, 1, 1, 1, 1, 1};
+    private static UCls_f u_of_a_g = null;
+    private static int u_i_cd = 0;
+    private static int u_i_ce = 0;
+    private static int[][] u_aai_e = new int[][]{
+        {40}, {15}, {45}, {5}, {2}, {600}, {10}, {45}, {10}, {4}, {200}, {5}, {45}, {6}, {15}, {6}, {200}, {30}, {5}, {45}, {20}, {8}, {200}, {45}
+    };
+    private static int[] u_ai_aa = new int[]{500, 500, 1000, 1000, 1000, 500, 500, 750, 500, 500, 500};
+    private static int u_i_cf;
+    private static int u_i_cg;
+    private static boolean u_z_G = true;
+    static int u_i_u_g;
+    private static int u_i_ch;
+    private static int u_i_ci;
+    private static int u_i_cj;
+    private static int u_i_ck;
+    private static int u_i_cl;
+    private static int[] u_ai_ab = new int[]{10000, 3000, 1000};
+    private static int[][] u_aai_f = new int[][]{{54, 58, 62}, {54, 58, 62}, {54, 58, 62}, {54, 58, 62}, {54, 58, 62}, {54, 58, 62}};
+    private static int[] u_ai_ac = new int[]{10000, 3000, 1000};
+    private static boolean[] u_az_d = new boolean[]{false, false, false, false};
+    private static boolean[] u_az_e = new boolean[]{false, false, false, false};
+    private static boolean[] u_az_f = new boolean[]{false, false, false, false};
+    private static boolean u_z_H = false;
+    private static int u_i_cm = 16;
+    private static int u_i_cn = 2;
+    private static boolean u_z_I = false;
+    private static boolean u_z_J = false;
+    private static boolean u_z_K = false;
+    private static int u_i_co = 0;
+    private static boolean u_z_L = true;
+    private static int u_i_cp = 0;
+    private static int u_i_cq = 0;
+    private static int u_i_cr;
+    private static String u_str_h_g;
+    private static String u_str_i_g;
+    private static int[] u_ai_ad = new int[]{2, 4, 8, 10, 16};
+    private static int[] u_ai_ae;
+    private static int u_i_cs;
+    private static int u_i_ct;
+    private static int u_i_cu;
+    private static String[] u_astr_b_g;
+    private static int u_i_cv;
+    private static int u_i_cw;
+    private static int u_i_cx;
+    private static int u_i_cy;
+    private static int u_i_cz;
+    private static int u_i_cA = -1;
+    private static int u_i_cB = -1;
+    private static boolean u_z_M = false;
+    private static Image[] u_aimage_b_g;
+    private static Image u_image_d_g;
+    private static Image u_image_e_g;
+    private static boolean u_z_N;
+    private static int u_i_cC;
+    static int u_i_v_g;
+    private static String u_str_j_g;
+    private static int u_i_cD;
+    private static String[] u_astr_c_g;
+    private static int u_i_cE;
+    private static int u_i_cF;
+    private static boolean u_z_O;
+    private static boolean u_z_P;
+    private static int[] u_ai_af;
+    private static int u_i_cG;
+    private static int u_i_cH;
+    private static int u_i_cI;
+    private static int u_i_cJ;
+    static int u_i_w_g;
+    private static int u_i_cK;
+    private static int u_i_cL;
+    private static int u_i_cM;
+    private static int u_i_cN;
+    private static int u_i_cO;
+    private static int u_i_cP;
+    private static int u_i_cQ;
+    private static int[] u_ai_ag = new int[]{
+        83,
+        83,
+        0,
+        8,
+        0,
+        3,
+        4,
+        3,
+        200000,
+        150000,
+        85,
+        85,
+        1,
+        9,
+        2,
+        4,
+        4,
+        4,
+        100000,
+        100000,
+        84,
+        84,
+        2,
+        10,
+        0,
+        3,
+        4,
+        3,
+        900000,
+        700000,
+        87,
+        87,
+        3,
+        11,
+        0,
+        3,
+        5,
+        3,
+        250000,
+        150000,
+        86,
+        86,
+        4,
+        12,
+        1,
+        4,
+        4,
+        4,
+        80000,
+        60000,
+        88,
+        88,
+        5,
+        13,
+        0,
+        3,
+        5,
+        3,
+        300000,
+        200000
+    };
+    private static int u_i_cR = 800;
+    private static boolean u_z_Q = false;
+    private static int[] u_ai_ah;
+    private static int u_i_cS = 16;
+    private static int[] u_ai_ai = new int[]{97, 98, 99, 101};
+    private static int u_i_cT = 0;
+    private static int u_i_cU = 140;
+    private static int u_i_cV = 0;
+    private static int u_i_cW = 7829367;
+    private static int u_i_cX = 2236962;
+    private static int[] u_ai_aj;
+    private static int u_i_cY;
+    private static final int[] u_ai_ak = new int[]{12, 16};
+    static int u_i_x_g = 0;
+    private static int[] u_ai_al = new int[]{
+        192,
+        191,
+        194,
+        193,
+        196,
+        195,
+        198,
+        197,
+        200,
+        199,
+        202,
+        201,
+        204,
+        203,
+        206,
+        205,
+        208,
+        207,
+        210,
+        209,
+        212,
+        211,
+        214,
+        213,
+        216,
+        215,
+        218,
+        217,
+        220,
+        219,
+        222,
+        221,
+        224,
+        223,
+        226,
+        225,
+        228,
+        227
+    };
+    private static int u_i_cZ = 0;
+    private static int u_i_da = 10;
+    private static int u_i_db = 0;
+    private static String[] u_astr_d_g;
+    private static int u_i_dc;
+    private static int u_i_dd;
+    private static int[] u_ai_am = new int[]{45, 15, 2, 1, 0, 47, 17, 3, 1, 1, 48, 18, 1, 1, 2, 44, 16, 4, 1, 3, 46, 14, 0, 1, 4, 49, 19, 6, 1, 5};
+    private static int[] u_ai_an;
+    private static long u_j_n = 0L;
+    private static int u_i_de = -1;
+    private static int u_i_df;
+    private static int u_i_dg;
+    private static int u_i_dh;
+    private static int u_i_di;
+    private static int u_i_dj;
+    private static boolean u_z_R;
+    private static UCls_a u_oa_d;
+    private static int u_i_dk = 0;
+    private static String u_str_k;
+    private static int u_i_dl = 0;
+    private static int u_i_dm = 0;
+    private static int u_i_dn = 3;
+    private static String u_str_l;
+    private static int u_i_do;
+    private static int u_i_dp = 0;
+    private static int[] u_ai_ao = new int[]{123, 121, 122};
+    private static int u_i_dq = 5;
+    private static final int u_i_dr = um_a_37(500);
+    private static int u_i_ds;
+    private static int u_i_dt;
+    private static boolean u_z_S;
+    private static final int u_i_du = um_a_37(500);
+    private static int[] u_ai_ap = new int[]{4, 36, 136, 1, 4, 63, 2, 48, 80, 5, 55, 6, 3, 3, 150, 6, 142, 54};
+    private static String u_str_m;
+    private static int[] u_ai_aq = new int[]{
+        0,
+        46,
+        1,
+        25,
+        1,
+        46,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        46,
+        12,
+        22,
+        4,
+        47,
+        46,
+        3,
+        20,
+        0,
+        1,
+        46,
+        13,
+        25,
+        0,
+        45,
+        46,
+        3,
+        30,
+        0,
+        1,
+        46,
+        14,
+        27,
+        3,
+        48,
+        46,
+        0,
+        40,
+        0,
+        1,
+        46,
+        15,
+        27,
+        1,
+        46,
+        46,
+        1,
+        60,
+        0,
+        2,
+        46,
+        1,
+        25,
+        0,
+        45,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        0,
+        27,
+        4,
+        47,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        2,
+        22,
+        3,
+        48,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        3,
+        25,
+        1,
+        46,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        6,
+        22,
+        0,
+        45,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        7,
+        35,
+        4,
+        47,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        4,
+        30,
+        3,
+        48,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        8,
+        25,
+        1,
+        46,
+        46,
+        1,
+        70,
+        0,
+        2,
+        46,
+        9,
+        55,
+        0,
+        45,
+        46,
+        1,
+        70,
+        0
+    };
+    private static int u_i_dv;
+    private static int[] u_ai_ar;
+    private static int[] u_ai_as;
+    private static int[] u_ai_at;
+    private static int[] u_ai_au;
+    private static int[] u_ai_av = null;
+    private static StringBuffer u_stringBuffer_a = new StringBuffer();
+    private static final int[] u_ai_aw = new int[]{7, 6};
+    private static int u_i_dw = 0;
+    private static int[] u_ai_ax = new int[]{-1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, -1, -1};
+    private static int u_i_dx;
+    private static int u_i_dy;
+    private static int u_i_dz;
+    private static int u_i_dA;
+    private static int u_i_dB;
+    private static int u_i_dC;
+    private static int u_i_dD;
+    private static int u_i_dE;
+    private static String u_str_n;
+    private static Image u_image_f_g;
+    private static int u_i_dF = 0;
+    private static int u_i_dG = 0;
+    private static int[] u_ai_ay = new int[]{150000, 150000, 150000, 150000, 150000, 150000};
+    private static int[] u_ai_az = new int[]{0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4, 5};
+    private static int[] u_ai_aA;
+    private static int[] u_ai_aB;
+    private static int[] u_ai_aC;
+    private static byte u_b_c_g = 0;
+    private static byte u_b_d_g = 0;
+    private static int u_i_dH = 0;
+    private static int[] u_ai_aD = new int[]{5, 5, 5, 5, 5, 5};
+    static int u_i_y_g = 0;
+    static int u_i_z_g = 0;
+    private static int[] u_ai_aE = new int[]{200, 200, 200, 200, 200, 200};
+    private static int u_i_dI = 0;
+    private static int u_i_dJ = 0;
+    private static int[] u_ai_aF = new int[]{240000, 240000, 240000, 240000, 240000, 240000};
+    static int u_i_A_g = 0;
+    private static int u_i_dK = 0;
+    private static int[] u_ai_aG = new int[]{100, 200, 300, 400, 500, 600};
+    private static boolean u_z_T = false;
+    private static int[] u_ai_aH = new int[]{53, 54, 55};
+    private static int[] u_ai_aI = new int[]{89, 90, 91};
+    private static int[] u_ai_aJ = new int[]{50, 51, 52};
+    private static int[] u_ai_aK = new int[]{128, 129, 130, 131};
+    private static int u_i_dL = -1;
+    private static boolean u_z_U = false;
+    private static int u_i_dM = 203;
+
+    private static void um_c_147(int var0) {
+        if (u_z_i_g) {
+            try {
+                Display.getDisplay(GloftSORA.u_gloftSORA_a).vibrate(var0);
+                return;
+            } catch (Exception e) {
+            }
+        }
+    }
+
+    UCls_g() {
+        super(false);
+        u_ab_a_g = new byte[20];
+        u_ab_e_g = new byte[20];
+        um_d_160(1);
+        u_i_I_g = -1;
+        u_i_J_g = -1;
+        u_i_K_g = -1;
+        u_b_a_g = 0;
+        u_z_b_g = true;
+        this.setFullScreenMode(true);
+    }
+
+    public final void hideNotify() {
+        GloftSORA.u_gloftSORA_a.pauseApp();
+    }
+
+    public final void showNotify() {
+        GloftSORA.u_gloftSORA_a.startApp();
+        if (u_i_a_g == 99 || u_i_a_g == 52 || u_i_a_g == 98) {
+            u_i_cY = 0;
+            u_z_o = true;
+        }
+
+        u_z_b_g = true;
+        u_z_m_g = true;
+        um_d_157();
+        u_j_a = u_j_d = System.currentTimeMillis();
+
+        try {
+            if (u_i_a_g < 44) {
+                UCls_b.um_h_185(0);
+            } else if (u_i_a_g >= 100 && UCls_b.um_a_41(0)) {
+                UCls_b.um_f_174(0);
+            }
+        } catch (Exception e) {
+        }
+
+        u_z_a_g = false;
+
+        try {
+            Thread.sleep(500L);
+        } catch (Exception e2) {
+        }
+    }
+
+    static void um_a_34() {
+        u_z_a_g = true;
+        um_d_157();
+
+        try {
+            if (UCls_b.um_a_41(0)) {
+                if (UCls_b.u_ai_a_b[0] < 6) {
+                    UCls_b.um_g_180(0);
+                    return;
+                }
+
+                UCls_b.um_f_174(0);
+            }
+        } catch (Exception e) {
+        }
+    }
+
+    static void um_b_126() {
+        u_i_a_g = -1;
+    }
+
+    public final void run() {
+        try {
+            this.setCommandListener(null);
+            u_z_j_g = true;
+
+            while (u_i_a_g >= 0) {
+                if (!u_z_a_g) {
+                    u_j_a = System.currentTimeMillis();
+                    u_j_e = System.currentTimeMillis();
+                    Graphics graphics = this.getGraphics();
+                    if (u_z_j_g && !u_z_a_g) {
+                        u_z_n_g = u_z_m_g;
+                        u_z_m_g = false;
+                        if ((u_i_H_g = (int)((u_j_b = System.currentTimeMillis()) - u_j_d)) < 0) {
+                            u_i_H_g = 0;
+                        }
+
+                        if (u_i_H_g > 1000) {
+                            u_i_H_g = 1000;
+                        }
+
+                        u_j_d = u_j_b;
+                        uu_j_f = uu_j_f + u_i_H_g;
+                        u_i_G_g++;
+
+                        try {
+                            u_graphics_a = graphics;
+                            um_x_220();
+                            Graphics g = graphics;
+                            if (u_aoa_b != null && u_aoa_a[36] != null) {
+                                if (u_z_M) {
+                                    u_graphics_a.setColor(0);
+                                    um_a_51(0, 178, 208, 16);
+                                    u_graphics_a.setColor(16711680);
+                                    um_a_51(0, 193, 208, 16);
+                                    if (u_i_a_g == 69 && u_i_dg != 0) {
+                                        byte var2 = -1;
+                                        if (u_ai_al[u_i_dg << 1] == 202) {
+                                            var2 = 3;
+                                        }
+
+                                        if (u_ai_al[u_i_dg << 1] == 204) {
+                                            var2 = 4;
+                                        }
+
+                                        if (u_ai_al[u_i_dg << 1] == 206) {
+                                            var2 = 7;
+                                        }
+
+                                        if (u_ai_al[u_i_dg << 1] == 208) {
+                                            var2 = 2;
+                                        }
+
+                                        if (u_ai_al[u_i_dg << 1] == 210) {
+                                            var2 = 5;
+                                        }
+
+                                        if (u_ai_al[u_i_dg << 1] == 212) {
+                                            var2 = 6;
+                                        }
+
+                                        if (u_ai_al[u_i_dg << 1] == 214) {
+                                            var2 = 9;
+                                        }
+
+                                        if (var2 != -1) {
+                                            int clipX = u_graphics_a.getClipX();
+                                            int clipY = u_graphics_a.getClipY();
+                                            int clipWidth = u_graphics_a.getClipWidth();
+                                            int clipHeight = u_graphics_a.getClipHeight();
+                                            um_f_177(0, 0, 208, 208);
+                                            u_aoa_a[19]
+                                                .um_a_94(
+                                                    u_graphics_a, var2, 208 - u_aoa_a[19].um_b_129(var2) - 2, 178 - u_aoa_a[19].um_c_146(var2) / 2 - 2, 0
+                                                );
+                                            um_f_177(clipX, clipY, clipWidth, clipHeight);
+                                        }
+                                    }
+
+                                    if (u_z_U) {
+                                        int var7 = u_i_dL;
+                                        if (u_i_dL >= 0) {
+                                            String text;
+                                            um_a_85(text = UCls_b.um_a_38(var7), 0, u_i_dM, 192, 36);
+                                            u_aoa_b[0].um_a_82(text, 0, -1);
+                                            var7 = UCls_a.um_b_124();
+                                            if ((u_i_dM -= 2) < -var7) {
+                                                u_i_dM = 203;
+                                            }
+                                        }
+
+                                        u_z_U = false;
+                                    }
+                                }
+
+                                if (u_aoa_b[0] != null) {
+                                    u_aoa_b[0].um_a_40(1);
+                                    if (u_i_cA != -1) {
+                                        if (u_i_cA == -2) {
+                                            int var9 = 16777215;
+                                            u_graphics_a.setColor(var9);
+                                            u_graphics_a.fillTriangle(0, 199, 10, 199, 5, 207);
+                                        } else {
+                                            UCls_a var10 = u_aoa_b[0];
+                                            int var11 = u_i_cA;
+                                            var10.um_a_99(g, UCls_b.um_a_38(u_i_cA), 1, 208 - u_aoa_b[0].um_a_33() - 3, 0);
+                                        }
+                                    }
+
+                                    if (u_i_cB != -1) {
+                                        if (u_i_cB == -2) {
+                                            int var12 = 16777215;
+                                            u_graphics_a.setColor(var12);
+                                            u_graphics_a.fillTriangle(199, 199, 207, 199, 204, 207);
+                                        } else {
+                                            UCls_a var13 = u_aoa_b[0];
+                                            int var14 = u_i_cB;
+                                            var13.um_a_99(g, UCls_b.um_a_38(u_i_cB), 207, 208 - u_aoa_b[0].um_a_33() - 3, 24);
+                                        }
+                                    }
+                                }
+                            }
+
+                            graphics.setClip(0, 0, 208, 213);
+                            graphics.setColor(0);
+                            graphics.fillRect(0, 208, 208, 5);
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            u_graphics_a.setColor(16711680);
+                            String text2 = e.toString().substring(0, 15);
+                            String text3 = e.toString().substring(16, e.toString().length() - 1);
+                            u_graphics_a.drawString(text2 + "__" + u_i_ac_g + "__" + 0, 0, 40, 0);
+                            u_graphics_a.drawString(text3, 0, 60, 0);
+                            u_graphics_a.drawString(e.getMessage(), 0, 80, 0);
+                        }
+
+                        System.currentTimeMillis();
+                        um_k_194(4);
+                        if (Runtime.getRuntime().freeMemory() < 20000L) {
+                            System.gc();
+                        }
+
+                        um_c_144();
+                        if (u_i_a_g > 56 && u_i_a_g <= 99 && u_i_a_g != 77 || u_i_a_g == 18 || u_i_a_g == 52) {
+                            um_e_165();
+                        }
+
+                        u_z_o = u_z_p;
+                        u_z_p = false;
+                    }
+
+                    u_j_c = System.currentTimeMillis();
+                    this.flushGraphics();
+                    long var18;
+                    Thread.sleep((var18 = 100L - (System.currentTimeMillis() - u_j_a)) < 1L ? 1L : var18);
+                }
+            }
+        } catch (Exception e2) {
+            e2.printStackTrace();
+            u_graphics_a.setColor(16711680);
+            String text4 = e2.toString().substring(0, 15);
+            String text5 = e2.toString().substring(16, e2.toString().length() - 1);
+            u_graphics_a.drawString(text4, 0, 40, 0);
+            u_graphics_a.drawString(text5, 0, 60, 0);
+            u_graphics_a.drawString(e2.getMessage(), 0, 80, 0);
+        }
+
+        GloftSORA.u_gloftSORA_a.destroyApp(true);
+    }
+
+    public final void paint(Graphics g) {
+        for (int var1 = 0; var1 < u_aaj_a.length; var1++) {
+            u_aaj_a[var1][0] = 0L;
+            u_aaj_a[var1][1] = 0L;
+        }
+
+        um_j_191(4);
+    }
+
+    protected final void keyPressed(int var0) {
+        if (var0 != -10) {
+            byte var1 = um_a_36(var0);
+            if (u_ab_e_g[var1] <= 0) {
+                for (int var2 = 0; var2 < 20; var2++) {
+                    if (u_ab_e_g[var2] > 0 && var1 != var2) {
+                        u_ab_e_g[var2] = (byte)(-u_ab_e_g[var2]);
+                    }
+                }
+
+                u_ab_e_g[var1] = 1;
+            }
+        }
+    }
+
+    protected final void keyRepeated(int var0) {
+    }
+
+    protected final void keyReleased(int var0) {
+        if ((u_i_a_g < 56 || u_i_a_g > 99 || u_i_a_g == 77) && u_i_a_g != 18 && u_i_a_g != 52 && u_i_a_g != 17) {
+            byte var1 = um_a_36(var0);
+            if (u_ab_e_g[var1] > 0) {
+                u_ab_e_g[var1] = (byte)(-u_ab_e_g[var1]);
+            }
+        }
+    }
+
+    private static byte um_a_36(int var0) {
+        switch (Math.abs(var0)) {
+            case 1:
+                return 11;
+            case 2:
+                return 12;
+            case 3:
+                return 13;
+            case 4:
+                return 14;
+            case 5:
+                return 15;
+            case 6:
+                return 18;
+            case 7:
+                return 19;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+            case 26:
+            case 27:
+            case 28:
+            case 29:
+            case 30:
+            case 31:
+            case 32:
+            case 33:
+            case 34:
+            case 36:
+            case 37:
+            case 38:
+            case 39:
+            case 40:
+            case 41:
+            case 43:
+            case 44:
+            case 45:
+            case 46:
+            case 47:
+            default:
+                return 0;
+            case 35:
+                return 17;
+            case 42:
+                return 16;
+            case 48:
+                return 1;
+            case 49:
+                return 2;
+            case 50:
+                return 3;
+            case 51:
+                return 4;
+            case 52:
+                return 5;
+            case 53:
+                return 6;
+            case 54:
+                return 7;
+            case 55:
+                return 8;
+            case 56:
+                return 9;
+            case 57:
+                return 10;
+        }
+    }
+
+    private static void um_c_144() {
+        for (int var0 = 0; var0 < 20; var0++) {
+            u_ab_a_g[var0] = u_ab_e_g[var0];
+            if (u_ab_e_g[var0] != 0) {
+                if (u_ab_e_g[var0] < 0) {
+                    u_ab_e_g[var0] = 0;
+                } else if (u_ab_e_g[var0] < 126) {
+                    u_ab_e_g[var0]++;
+                    if (var0 >= 18) {
+                        u_ab_e_g[var0] = (byte)(-u_ab_e_g[var0]);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void um_d_157() {
+        for (int var0 = 0; var0 < 20; var0++) {
+            u_ab_a_g[var0] = 0;
+            u_ab_e_g[var0] = 0;
+        }
+    }
+
+    private static void um_e_165() {
+        for (int var0 = 0; var0 < 20; var0++) {
+            u_ab_e_g[var0] = 0;
+        }
+    }
+
+    private static boolean um_a_35() {
+        for (int var0 = 1; var0 < 20; var0++) {
+            if (u_ab_a_g[var0] < 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void um_d_160(int var0) {
+        u_i_I_g = u_i_a_g;
+        u_i_a_g = var0;
+        u_b_a_g = 0;
+        u_z_b_g = true;
+        u_z_p = true;
+        if (u_i_a_g == 12 || u_i_a_g == 41) {
+            u_i_ad_g = 0;
+            u_i_ac_g = 0;
+        }
+    }
+
+    static void um_a_44(int var0, int var1) {
+        um_d_160(var0);
+        u_i_J_g = var1;
+    }
+
+    private static void um_f_171() {
+        um_d_160(u_i_J_g);
+    }
+
+    private static void um_g_177() {
+        um_d_160(u_i_I_g);
+    }
+
+    private static void um_h_183() {
+        UCls_d.u_aai_a_d = null;
+        u_i_ab_g = 0;
+        u_z_y = false;
+        u_z_O = false;
+        u_z_c_g = true;
+        u_aoa_a = new UCls_a[61];
+        u_aoa_b = new UCls_a[2];
+        UCls_a.u_ai_b = u_ai_A = new int[6000];
+        u_ab_g_g = new byte[6];
+        u_ai_a_g = new int[22];
+        u_ai_x = new int[10];
+        u_az_a_g = new boolean[10];
+        u_z_s = true;
+        u_i_M_g = -1;
+        UCls_b.um_a_44(15, 100);
+        u_z_t = false;
+        u_z_w = false;
+        u_i_R_g = 0;
+        u_ab_g_g[4] = -1;
+        u_ab_g_g[1] = 0;
+        u_ab_g_g[2] = 0;
+        u_ab_g_g[0] = 1;
+        u_ab_g_g[3] = 0;
+        u_ab_g_g[5] = 0;
+        u_z_v = true;
+        u_i_bm = 0;
+        u_z_z = false;
+        u_z_r = true;
+    }
+
+    private static void um_b_137(int var0, int var1, int var2, int var3, int var4, int var5) {
+        int[] ints = new int[4];
+        u_aoa_a[var1].um_a_123(ints, var2, 0, 0, 0);
+        int var7 = ints[0];
+        int var8 = ints[1];
+        var3 = ints[2] - var7;
+        var4 = ints[3] - var8;
+        if (u_image_c_g == null) {
+            u_graphics_d = (u_image_c_g = Image.createImage(92, 77)).getGraphics();
+        }
+
+        var5 = u_graphics_d.getDisplayColor(16711935) & 16777215;
+        u_graphics_d.setColor(16711935);
+        u_graphics_d.fillRect(0, 0, var3, var4);
+        u_aoa_a[var1].um_a_94(u_graphics_d, var2, -var7, -var8, 0);
+        um_a_103(u_image_c_g, u_ai_A, 0, var3, 0, 0, var3, var4);
+        var1 = var3 * var4;
+
+        for (int var9 = 0; var9 < var1; var9++) {
+            if ((u_ai_A[var9] & 16777215) == var5) {
+                u_ai_A[var9] = 16711935;
+            }
+        }
+
+        if (u_ai_V == null) {
+            u_ai_V = new int[5555];
+        }
+
+        byte[] bytes = new byte[8];
+        Image[] images = new Image[4];
+
+        for (int var12 = 0; var12 < 4; var12++) {
+            var2 = (var12 + 1 << 12) / 4;
+            var5 = var3 * var2 >> 12;
+            int var13 = var4 * var2 >> 12;
+            if (var5 < 1) {
+                var5 = 1;
+            }
+
+            if (var13 < 1) {
+                var13 = 1;
+            }
+
+            bytes[var12 << 1] = (byte)(ints[0] * var2 >> 12);
+            bytes[(var12 << 1) + 1] = (byte)(ints[1] * var2 >> 12);
+
+            try {
+                int var14 = var3 >> 1;
+                int var15 = var4 >> 1;
+                int var16 = var5 >> 1;
+                int var17 = var13 >> 1;
+
+                for (int var18 = 0; var18 < var13; var18++) {
+                    for (int var19 = 0; var19 < var5; var19++) {
+                        var7 = (var19 - var16 << 12) / var2 + var14;
+                        var8 = (var18 - var17 << 12) / var2 + var15;
+                        u_ai_V[var19 + var18 * var5] = u_ai_A[var7 + var8 * var3];
+                    }
+                }
+            } catch (Exception e) {
+            }
+
+            images[var12] = Image.createRGBImage(u_ai_V, var5, var13, true);
+        }
+
+        u_aab_a_g[var0] = bytes;
+        u_aaimage_a_g[var0] = images;
+        System.gc();
+    }
+
+    static int um_a_52(int var0, int var1, int var2, int var3, int var4) {
+        Image[] images;
+        int var6 = (images = u_aaimage_a_g[var0]).length;
+        if (var1 > 4096) {
+            var1 = 4096;
+        }
+
+        if ((var1 = (var6 + 1) * var1 - 1 >> 12) > var6 - 1) {
+            var1 = var6 - 1;
+        }
+
+        var6 = var1 << 1;
+        byte[] bytes = u_aab_a_g[var0];
+        var2 += bytes[var6];
+        var3 += bytes[var6 + 1];
+        Image image = images[var1];
+        var3 += 3;
+        u_graphics_a.drawRegion(image, 0, 0, image.getWidth(), image.getHeight(), UCls_a.u_ai_a[var4], var2, var3, 0);
+        return var1;
+    }
+
+    private static void um_a_51(int var0, int var1, int var2, int var3) {
+        int var4;
+        int var5 = (var4 = u_graphics_a.getClipX()) + u_graphics_a.getClipWidth();
+        int var6;
+        int var7 = (var6 = u_graphics_a.getClipY()) + u_graphics_a.getClipHeight();
+        if (var0 < var5 && var0 + var2 >= var4 && var1 < var7 && var1 + var3 >= var6) {
+            if (var0 < var4) {
+                var4 -= var0;
+                var0 += var4;
+                var2 -= var4;
+            }
+
+            if (var0 + var2 >= var5) {
+                var4 = var0 + var2 - var5;
+                var2 -= var4;
+            }
+
+            if (var1 < var6) {
+                var4 = var6 - var1;
+                var1 += var4;
+                var3 -= var4;
+            }
+
+            if (var1 + var3 >= var7) {
+                var4 = var1 + var3 - var7;
+                var3 -= var4;
+            }
+
+            u_graphics_a.fillRect(var0, var1, var2, var3);
+        }
+    }
+
+    static void um_a_55(int var0, int var1, int var2, int var3, int var4, int var5) {
+        u_graphics_a.fillTriangle(var0, var1, var2, var3, var4, var5);
+    }
+
+    private static int um_a_83(String text, int var1, int var2, int var3) {
+        int var4 = var2;
+        int var5 = text.length();
+        boolean var6 = true;
+        int var7 = -10;
+        int var8 = var2;
+        int var9 = var2;
+
+        while (var7 < var3) {
+            if (var4 == var5 || text.charAt(var4) == '\n') {
+                if (var6) {
+                    u_aoa_b[var1].um_a_82(text, var9, var4);
+                    var7 += UCls_a.u_i_c;
+                }
+
+                if (var7 < var3 || var8 == var2) {
+                    var8 = var4;
+                }
+
+                return var8;
+            }
+
+            if (var6) {
+                if (text.charAt(var4) == ' ') {
+                    u_aoa_b[var1].um_a_82(text, var9, var4);
+                    if ((var7 += UCls_a.u_i_c) >= var3) {
+                        if (var8 == var2) {
+                            var8 = var4;
+                        }
+
+                        return var8;
+                    }
+
+                    var8 = var4;
+                    var6 = false;
+                } else {
+                    var4++;
+                }
+            } else if (text.charAt(var4) == ' ') {
+                var7 += u_aoa_b[var1].u_as_b[3];
+                var4++;
+            } else {
+                var9 = var4;
+                var6 = true;
+            }
+        }
+
+        return var8;
+    }
+
+    private static byte[] um_a_116(byte[] bytes, int var1, int var2) {
+        try {
+            return um_a_81(new String(bytes, "UTF-8"), 0, var2).getBytes("UTF-8");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String um_a_81(String text, int var1, int var2) {
+        int var3 = 0;
+        int var4 = text.length();
+        String text2 = new String(text);
+
+        while (var3 < var4) {
+            int var6;
+            if ((var6 = um_a_83(text, var1, var3, var2)) == var3 && text.charAt(var6) != '\n') {
+                var6 = var4;
+            }
+
+            if (var6 < var4) {
+                text2 = text2.substring(0, var6) + '\n' + text2.substring(var6 + 1);
+            }
+
+            var3 = var6 + 1;
+        }
+
+        return text2;
+    }
+
+    private static void um_a_53(int var0, int var1, int var2, int var3, int var4) {
+        u_aoa_b[0].um_a_100(u_graphics_a, UCls_b.um_a_38(var0), var2, var3, var4, false);
+    }
+
+    private static void um_a_56(int var0, int var1, int var2, int var3, int var4, boolean var5) {
+        u_aoa_b[0].um_a_100(u_graphics_a, UCls_b.um_a_38(var0), 104, var3, var4, var5);
+    }
+
+    private static void um_a_85(String text, int var1, int var2, int var3, int var4) {
+        u_aoa_b[0].um_a_100(u_graphics_a, text, var2, var3, var4, false);
+    }
+
+    private static void um_a_86(String text, int var1, int var2, int var3, int var4, boolean var5) {
+        u_aoa_b[0].um_a_100(u_graphics_a, text, 104, var3, 65, true);
+    }
+
+    private static void um_a_120(byte[] bytes, int var1, int var2, int var3, int var4) {
+        try {
+            u_aoa_b[0].um_a_100(u_graphics_a, new String(bytes, "UTF-8"), 104, var3, 3, false);
+        } catch (Exception e) {
+        }
+    }
+
+    private static int um_a_118(byte[] bytes, int var1, int var2, int var3, int var4) {
+        try {
+            return u_aoa_b[0].um_a_98(u_graphics_a, new String(bytes, "UTF-8"), var2, var3, var4);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static int um_a_84(String text, int var1, int var2, int var3, int var4) {
+        return u_aoa_b[0].um_a_98(u_graphics_a, text, 104, var3, var4);
+    }
+
+    private static int um_a_113(byte[] bytes, int var1) {
+        return bytes[var1] << 24 & 0xFF000000 | bytes[var1 + 1] << 16 & 0xFF0000 | bytes[var1 + 2] << 8 & 0xFF00 | bytes[var1 + 3] & 0xFF;
+    }
+
+    private static void um_a_115(byte[] bytes, int var1, int var2) {
+        bytes[var1] = (byte)(var2 >> 24);
+        bytes[var1 + 1] = (byte)(var2 >> 16 & 0xFF);
+        bytes[var1 + 2] = (byte)(var2 >> 8 & 0xFF);
+        bytes[var1 + 3] = (byte)var2;
+    }
+
+    private static void um_i_187() {
+        try {
+            RecordStore store = null;
+            store = RecordStore.openRecordStore(u_str_e_g, true);
+            u_ab_j_g[0] = (byte)u_i_cn;
+            u_ab_j_g[1] = (byte)(u_z_I ? 1 : 0);
+            u_ab_j_g[2] = (byte)(u_z_J ? 1 : 0);
+            u_ab_j_g[3] = (byte)(u_z_K ? 1 : 0);
+            u_ab_j_g[4] = (byte)(u_az_c[0] ? 1 : 0);
+            u_ab_j_g[5] = (byte)(u_az_c[1] ? 1 : 0);
+            u_ab_j_g[6] = (byte)(u_az_c[2] ? 1 : 0);
+            u_ab_j_g[7] = (byte)(u_z_i_g ? 1 : 0);
+            u_ab_j_g[8] = (byte)(u_az_d[0] ? 1 : 0);
+            u_ab_j_g[9] = (byte)(u_az_d[1] ? 1 : 0);
+            u_ab_j_g[10] = (byte)(u_az_d[2] ? 1 : 0);
+            u_ab_j_g[11] = (byte)(u_az_d[3] ? 1 : 0);
+            u_ab_j_g[12] = (byte)(u_az_e[0] ? 1 : 0);
+            u_ab_j_g[13] = (byte)(u_az_e[1] ? 1 : 0);
+            u_ab_j_g[14] = (byte)(u_az_e[2] ? 1 : 0);
+            u_ab_j_g[15] = (byte)(u_az_e[3] ? 1 : 0);
+            u_ab_j_g[16] = (byte)(u_az_f[0] ? 1 : 0);
+            u_ab_j_g[17] = (byte)(u_az_f[1] ? 1 : 0);
+            u_ab_j_g[18] = (byte)(u_az_f[2] ? 1 : 0);
+            u_ab_j_g[19] = (byte)(u_az_f[3] ? 1 : 0);
+
+            for (int var1 = 0; var1 < 6; var1++) {
+                um_a_115(u_ab_j_g, u_i_bn, u_ai_ay[var1]);
+                u_i_bn += 4;
+            }
+
+            for (int var2 = 0; var2 < 6; var2++) {
+                um_a_115(u_ab_j_g, u_i_bn, u_ai_aD[var2]);
+                u_i_bn += 4;
+            }
+
+            for (int var3 = 0; var3 < 6; var3++) {
+                um_a_115(u_ab_j_g, u_i_bn, u_ai_aE[var3]);
+                u_i_bn += 4;
+            }
+
+            for (int var4 = 0; var4 < 6; var4++) {
+                um_a_115(u_ab_j_g, u_i_bn, u_ai_aF[var4]);
+                u_i_bn += 4;
+            }
+
+            for (int var5 = 0; var5 < 6; var5++) {
+                um_a_115(u_ab_j_g, u_i_bn, u_ai_aG[var5]);
+                u_i_bn += 4;
+            }
+
+            u_ab_j_g[140] = (byte)(u_z_r ? 1 : 0);
+            u_i_bn = 20;
+            if (store.getNumRecords() > 0) {
+                store.setRecord(1, u_ab_j_g, 0, u_ab_j_g.length);
+            } else {
+                store.addRecord(u_ab_j_g, 0, u_ab_j_g.length);
+            }
+
+            store.closeRecordStore();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static int um_a_62(int var0, UCls_d var1) {
+        int var2 = -1;
+
+        try {
+            UCls_b.um_a_78("/6");
+            UCls_b.um_a_40(var0);
+            var1.um_a_51(0, 0, 0, 0);
+            var2 = UCls_b.um_a_33();
+            UCls_b.um_a_33();
+            var1.u_i_e_d = UCls_b.um_b_125() << 12;
+            var1.u_i_d_d = UCls_b.um_a_43(UCls_b.um_b_125() * (u_i_bS + 8) / 10, 8);
+
+            for (int var3 = 0; var3 < 4; var3++) {
+                int var4 = UCls_b.um_b_125();
+                var1.u_ai_a_d[var3] = (var4 << 12) * 10 / 36;
+            }
+
+            var1.u_i_h_d = var1.u_ai_a_d[1] * (u_i_bS + 8) / 10;
+            var0 = UCls_b.um_a_33();
+            var1.u_ai_b_d = new int[var0 + 1];
+            var1.u_ai_b_d[0] = 0;
+
+            for (int var5 = 0; var5 < var0; var5++) {
+                int var6 = UCls_b.um_b_125();
+                var1.u_ai_b_d[var5 + 1] = (var6 << 12) * 10 / 36;
+            }
+
+            var1.u_as_a_d = new short[12];
+            var0 = (UCls_b.um_a_33() * 10 << 12) / 1000;
+            var1.u_as_a_d[0] = (short)var0;
+            var0 = (UCls_b.um_a_33() * 10 << 12) / 1000;
+            var1.u_as_a_d[1] = (short)var0;
+            var1.u_as_a_d[2] = (short)(UCls_b.um_a_33() * 100);
+            var1.u_i_i_d = var1.u_as_a_d[2];
+            var1.u_as_a_d[4] = (short)UCls_b.um_a_33();
+            var1.u_as_a_d[5] = (short)UCls_b.um_a_33();
+            var1.u_as_a_d[6] = (short)UCls_b.um_a_33();
+            var1.u_as_a_d[7] = (short)UCls_b.um_a_33();
+            var1.u_as_a_d[8] = (short)UCls_b.um_a_33();
+            var0 = UCls_b.um_a_33();
+            var1.u_as_a_d[9] = (short)(var0 * 10);
+            var1.u_as_a_d[10] = (short)UCls_b.um_a_33();
+            var1.u_as_a_d[11] = (short)UCls_b.um_a_33();
+            if (var1.u_i_a_d == 0) {
+                UCls_d.u_aab_a_d = new byte[6][];
+
+                for (int var7 = 0; var7 < 6; var7++) {
+                    var0 = UCls_b.um_a_33();
+                    UCls_d.u_aab_a_d[var7] = new byte[var0 * 3];
+                    if (var0 > 0) {
+                        UCls_b.um_a_114(UCls_d.u_aab_a_d[var7], 0, var0 * 3);
+                    }
+                }
+            } else {
+                for (int var8 = 0; var8 < 6; var8++) {
+                    UCls_b.um_b_130(UCls_b.um_a_33() * 3);
+                }
+            }
+
+            var1.u_i_c_d = (byte)UCls_b.um_a_33();
+        } catch (Exception e) {
+        }
+
+        return var2;
+    }
+
+    private static void um_j_190() {
+        u_as_d_g = new short[1072];
+        u_aas_c = new short[2][4];
+
+        try {
+            int length = u_as_j.length;
+
+            for (int var1 = 0; var1 < u_as_d_g.length; var1++) {
+                u_as_d_g[var1] = 0;
+            }
+
+            for (int var2 = 0; var2 < length; var2++) {
+                u_as_d_g[u_as_j[var2]] = (byte)var2;
+            }
+
+            for (int var3 = 0; var3 < 2; var3++) {
+                UCls_b.um_a_40(var3 + 1);
+
+                for (int var4 = 0; var4 < 4; var4++) {
+                    u_aas_c[var3][var4] = (short)UCls_b.um_b_125();
+                }
+            }
+        } catch (Exception e) {
+        }
+    }
+
+    private static void um_b_134(int var0, int var1) throws Exception {
+        u_aoa_b[0] = new UCls_a();
+        u_aoa_b[0].um_a_117(UCls_b.um_a_42(0), 0, 0, -1);
+        u_aoa_b[0].u_as_a = u_as_d_g;
+        u_aoa_b[0].u_as_b = u_aas_c[0];
+    }
+
+    private static void um_a_105(boolean var0) {
+        for (int var1 = 0; var1 < u_aas_b.length; var1++) {
+            if (u_aas_b[var1] != null) {
+                short var2 = u_aas_b[var1][0];
+                short var3 = u_aas_b[var1][1];
+                if (var0) {
+                    um_b_137(var1 + 16, var2, var3, -1, -1, 4);
+                } else {
+                    var2 = var2;
+                    u_az_b_g[var2] = true;
+                }
+
+                if (u_aas_d[var1] != null && (var2 = u_aas_d[var1][0]) >= 0 && !var0) {
+                    var2 = var2;
+                    u_az_b_g[var2] = true;
+                }
+            }
+        }
+
+        if (var0) {
+            for (int var4 = 0; var4 < u_aas_b.length; var4++) {
+                short var5;
+                if (u_aas_b[var4] != null && (var5 = u_aas_b[var4][0]) != 19 && var5 != 24) {
+                    var5 = var5;
+                    u_aoa_a[var5] = null;
+                }
+
+                UCls_a var6;
+                if (u_aas_d[var4] != null && (var6 = u_aoa_a[u_aas_d[var4][0]]).u_ab_a != null) {
+                    var6.um_a_51(0, 0, -1, -1);
+                    var6.um_a_34();
+                }
+            }
+        }
+
+        System.gc();
+    }
+
+    private static int um_a_47(int var0, int var1, int var2) {
+        int var3 = 16711680;
+        int var4 = -16777216;
+        if (var2 <= 0) {
+            return var1;
+        }
+
+        if (var2 >= 256) {
+            return var0;
+        }
+
+        while (var3 > 0) {
+            var4 |= (var0 & var3) * var2 + (var1 & var3) * (256 - var2) >> 8 & var3;
+            var3 >>= 8;
+        }
+
+        return var4;
+    }
+
+    private static UCls_a um_a_69(int var0, boolean var1, int var2, int var3) throws Exception {
+        UCls_a var4;
+        (var4 = new UCls_a()).um_a_117(UCls_b.um_a_42(var0), 0, 0, -1);
+        if (var1) {
+            for (int var5 = 0; var5 < var4.u_i_a; var5++) {
+                var4.um_a_51(var5, 0, -1, -1);
+            }
+
+            var4.um_a_34();
+        }
+
+        return var4;
+    }
+
+    private static void um_a_67(int var0, boolean var1) throws Exception {
+        if (u_aoa_a[var0] == null) {
+            u_aoa_a[var0] = um_a_69(var0, var1, 0, -1);
+        }
+    }
+
+    private static boolean um_a_106(boolean var0) throws Exception {
+        if (!u_z_u) {
+            switch (var0 ? u_i_ac_g : u_i_ac_g + 21) {
+                case 21:
+                    for (int var1 = 14; var1 < 20; var1++) {
+                        u_aimage_b_g[var1] = null;
+                    }
+                    break;
+                case 22:
+                    UCls_b.um_a_78("/5");
+                    break;
+                case 23:
+                    um_a_67(51, true);
+                    break;
+                case 24:
+                    um_a_67(50, true);
+                    break;
+                case 25:
+                    um_a_67(41, true);
+                    break;
+                case 26:
+                    um_a_67(43, true);
+                    break;
+                case 27:
+                    um_a_67(45, true);
+                    break;
+                case 28:
+                    um_a_67(44, true);
+                    break;
+                case 29:
+                    um_a_67(48, true);
+                    break;
+                case 30:
+                    um_a_67(42, true);
+                    break;
+                case 31:
+                    um_a_67(46, true);
+                case 32:
+                case 33:
+                default:
+                    break;
+                case 34:
+                    um_z_224(0);
+                    um_a_67(57, false);
+                    UCls_b.um_a_34();
+                    System.gc();
+                    return true;
+            }
+        }
+
+        u_i_ac_g++;
+        System.gc();
+        return false;
+    }
+
+    private static boolean um_b_142(boolean param0) throws Exception { int var0 = param0 ? 1 : 0;
+        if (u_z_u) {
+            switch (((var0) != 0) ? u_i_ac_g : u_i_ac_g + 21) {
+                case 21:
+                    if (u_aoa_a[51] != null) {
+                        u_aoa_a[51].um_b_126();
+                        var0 = 51;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[50] != null) {
+                        u_aoa_a[50].um_b_126();
+                        var0 = 50;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[41] != null) {
+                        u_aoa_a[41].um_b_126();
+                        var0 = 41;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[43] != null) {
+                        u_aoa_a[43].um_b_126();
+                        var0 = 43;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[45] != null) {
+                        u_aoa_a[45].um_b_126();
+                        var0 = 45;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[44] != null) {
+                        u_aoa_a[44].um_b_126();
+                        var0 = 44;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[42] != null) {
+                        u_aoa_a[42].um_b_126();
+                        var0 = 42;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[48] != null) {
+                        u_aoa_a[48].um_b_126();
+                        var0 = 48;
+                        u_aoa_a[var0] = null;
+                    }
+
+                    if (u_aoa_a[46] != null) {
+                        u_aoa_a[46].um_b_126();
+                        var0 = 46;
+                        u_aoa_a[var0] = null;
+                    }
+                    break;
+                case 22:
+                    UCls_b.um_a_78("/5");
+                    break;
+                case 23:
+                    UCls_b.um_a_34();
+                    break;
+                case 24:
+                    UCls_b.um_a_78("/4");
+                    break;
+                case 25:
+                    u_aimage_b_g[14] = UCls_b.um_a_39(14);
+                    break;
+                case 26:
+                    u_aimage_b_g[15] = UCls_b.um_a_39(15);
+                    break;
+                case 27:
+                    u_aimage_b_g[16] = UCls_b.um_a_39(16);
+                    break;
+                case 28:
+                    u_aimage_b_g[17] = UCls_b.um_a_39(17);
+                    break;
+                case 29:
+                    u_aimage_b_g[18] = UCls_b.um_a_39(18);
+                    break;
+                case 30:
+                    u_aimage_b_g[19] = UCls_b.um_a_39(19);
+                    break;
+                case 31:
+                    UCls_b.um_a_34();
+                    UCls_b.um_a_78("/5");
+                    um_a_67(59, false);
+                    System.gc();
+                    return true;
+            }
+        }
+
+        u_i_ac_g++;
+        System.gc();
+        return false;
+    }
+
+    private static boolean um_b_127() throws Exception {
+        switch (u_i_ac_g) {
+            case 1:
+                if (u_z_B) {
+                    try {
+                        RecordStore store = null;
+                        if ((store = RecordStore.openRecordStore(u_str_e_g, true)).getNumRecords() > 0) {
+                            u_i_cn = (u_ab_j_g = store.getRecord(1))[0];
+                            u_z_I = u_ab_j_g[1] == 1;
+                            u_z_J = u_ab_j_g[2] == 1;
+                            u_z_K = u_ab_j_g[3] == 1;
+                            u_az_c[0] = u_ab_j_g[4] == 1;
+                            u_az_c[1] = u_ab_j_g[5] == 1;
+                            u_az_c[2] = u_ab_j_g[6] == 1;
+                            u_z_i_g = u_ab_j_g[7] == 1;
+                            u_az_d[0] = u_ab_j_g[8] == 1;
+                            u_az_d[1] = u_ab_j_g[9] == 1;
+                            u_az_d[2] = u_ab_j_g[10] == 1;
+                            u_az_d[3] = u_ab_j_g[11] == 1;
+                            u_az_e[0] = u_ab_j_g[12] == 1;
+                            u_az_e[1] = u_ab_j_g[13] == 1;
+                            u_az_e[2] = u_ab_j_g[14] == 1;
+                            u_az_e[3] = u_ab_j_g[15] == 1;
+                            u_az_f[0] = u_ab_j_g[16] == 1;
+                            u_az_f[1] = u_ab_j_g[17] == 1;
+                            u_az_f[2] = u_ab_j_g[18] == 1;
+                            u_az_f[3] = u_ab_j_g[19] == 1;
+
+                            for (int var1 = 0; var1 < 6; var1++) {
+                                u_ai_ay[var1] = um_a_113(u_ab_j_g, u_i_bn);
+                                u_i_bn += 4;
+                            }
+
+                            for (int var2 = 0; var2 < 6; var2++) {
+                                u_ai_aD[var2] = um_a_113(u_ab_j_g, u_i_bn);
+                                u_i_bn += 4;
+                            }
+
+                            for (int var3 = 0; var3 < 6; var3++) {
+                                u_ai_aE[var3] = um_a_113(u_ab_j_g, u_i_bn);
+                                u_i_bn += 4;
+                            }
+
+                            for (int var4 = 0; var4 < 6; var4++) {
+                                u_ai_aF[var4] = um_a_113(u_ab_j_g, u_i_bn);
+                                u_i_bn += 4;
+                            }
+
+                            for (int var5 = 0; var5 < 6; var5++) {
+                                u_ai_aG[var5] = um_a_113(u_ab_j_g, u_i_bn);
+                                u_i_bn += 4;
+                            }
+
+                            u_z_r = u_ab_j_g[140] == 1;
+                            u_i_bn = 20;
+                        }
+
+                        store.closeRecordStore();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
+                    u_z_B = false;
+                }
+
+                UCls_b.um_a_78("/3");
+                UCls_b.um_c_147(0);
+                UCls_b.um_a_34();
+                break;
+            case 2:
+                u_ai_an = new int[6];
+                break;
+            case 3:
+                u_ai_z = new int[u_i_D_g];
+                UCls_b.um_a_78("/6");
+                u_i_ad_g = 0;
+                break;
+            case 4:
+                if (u_i_ad_g < u_i_D_g) {
+                    int var7 = u_i_ad_g;
+                    UCls_b.um_a_40(u_aai_b_g[var7][0]);
+                    u_ai_z[var7] = UCls_b.um_a_33();
+                    UCls_b.um_b_130(13);
+                    var7 = UCls_b.um_a_33();
+                    UCls_b.um_b_130(var7 * 2 + 11);
+
+                    for (int var8 = 0; var8 < 6; var8++) {
+                        UCls_b.um_b_130(UCls_b.um_a_33() * 3);
+                    }
+
+                    UCls_b.um_a_33();
+                    int var9 = UCls_b.um_a_33();
+
+                    for (int var10 = 0; var10 < var9; var10++) {
+                        UCls_b.um_a_33();
+                    }
+
+                    u_i_ac_g--;
+                    u_i_ad_g++;
+                } else {
+                    UCls_b.um_a_34();
+                }
+                break;
+            case 5:
+                UCls_b.um_a_78("/4");
+                break;
+            case 6:
+                if (u_i_J_g == 17) {
+                    u_oa_b = new UCls_a();
+                    (u_oa_b = um_a_69(1, true, 0, -1)).um_a_40(0);
+                }
+            case 7:
+            case 18:
+            case 19:
+            case 20:
+                break;
+            case 8:
+            default:
+                if (u_i_J_g == 59) {
+                    return true;
+                }
+                break;
+            case 9:
+                UCls_b.um_a_78("/5");
+                break;
+            case 10:
+                if (u_i_ad_g < u_i_D_g) {
+                    u_i_ac_g--;
+                    u_i_ad_g++;
+                } else {
+                    u_i_ad_g = 0;
+                }
+                break;
+            case 11:
+                if (u_i_ad_g < u_i_D_g) {
+                    um_a_67(u_aai_b_g[u_i_ad_g][2], false);
+                    u_i_ad_g++;
+                    u_i_ac_g--;
+                } else if (u_i_ad_g == u_i_D_g) {
+                    um_a_67(59, false);
+                    u_i_ad_g++;
+                    u_i_ac_g--;
+                } else {
+                    u_i_ad_g = 0;
+                }
+                break;
+            case 12:
+                um_a_67(36, true);
+                um_a_67(60, true);
+                um_a_67(58, false);
+                break;
+            case 13:
+                um_a_67(34, true);
+                um_a_67(38, true);
+                if (InGamePromotion.isAvailable() && u_z_r) {
+                    um_a_67(52, true);
+                }
+
+                um_a_67(33, true);
+                um_a_67(35, true);
+                um_a_67(40, true);
+                um_a_67(19, false);
+                u_aoa_a[19].um_a_51(0, 5, 10, -1);
+                um_a_67(37, true);
+                break;
+            case 14:
+                boolean var11 = false;
+                Math.max(Math.max(0, u_i_D_g), u_i_C_g);
+                break;
+            case 15:
+                u_aaab_a = new byte[u_i_B_g][][];
+                u_aaai_a = new int[u_i_B_g][][];
+                UCls_b.um_a_78("/2");
+
+                for (int var12 = 0; var12 < u_i_B_g; var12++) {
+                    UCls_b.um_a_40(u_aai_a_g[var12][0]);
+                    int var13 = UCls_b.um_a_33();
+                    u_aaab_a[var12] = new byte[var13][32];
+                    u_aaai_a[var12] = new int[var13][10];
+
+                    for (int var14 = 0; var14 < var13; var14++) {
+                        u_aaai_a[var12][var14][0] = UCls_b.um_a_33();
+                        u_aaai_a[var12][var14][6] = UCls_b.um_b_125();
+                        u_aaai_a[var12][var14][7] = UCls_b.um_b_125();
+                        u_aaai_a[var12][var14][8] = UCls_b.um_b_125();
+                        u_aaai_a[var12][var14][1] = UCls_b.um_a_33();
+                        u_aaai_a[var12][var14][9] = UCls_b.um_a_33();
+                        u_aaai_a[var12][var14][2] = UCls_b.um_a_33();
+                        u_aaai_a[var12][var14][3] = UCls_b.um_b_125();
+                        u_aaai_a[var12][var14][4] = UCls_b.um_a_33();
+                        u_aaai_a[var12][var14][5] = UCls_b.um_a_33();
+                        UCls_b.um_a_114(u_aaab_a[var12][var14], 0, 32);
+                        int var15 = UCls_b.um_a_33();
+                        UCls_b.um_b_130(var15 * 5);
+                        UCls_b.um_b_130(UCls_b.um_b_125() << 1);
+                        if (u_aaai_a[var12][var14][0] == 3) {
+                            u_aaai_a[var12][var14][6] = u_aaai_a[var12][var14][6] * 1000;
+                            u_aaai_a[var12][var14][7] = u_aaai_a[var12][var14][7] * 1000;
+                            u_aaai_a[var12][var14][8] = u_aaai_a[var12][var14][8] * 1000;
+                        }
+                    }
+                }
+
+                UCls_b.um_a_34();
+                break;
+            case 16:
+                UCls_b.um_a_78("/7");
+                UCls_b.um_d_160(0);
+                UCls_b.um_d_160(6);
+                UCls_b.um_a_34();
+                break;
+            case 17:
+                UCls_b.um_b_134(0, 0);
+                um_A_1();
+                break;
+            case 21:
+                um_z_224(0);
+                u_i_ac_g++;
+                System.gc();
+                return true;
+        }
+
+        u_i_ac_g++;
+        System.gc();
+        return false;
+    }
+
+    private static void um_k_193() {
+        u_graphics_b = null;
+        u_image_a_g = null;
+
+        for (int var0 = 0; var0 < 61; var0++) {
+            if (u_aoa_a[var0] != null) {
+                u_aoa_a[var0].um_b_126();
+            }
+
+            int var1 = var0;
+            u_aoa_a[var1] = null;
+        }
+
+        for (int var2 = 14; var2 < 20; var2++) {
+            u_aimage_b_g[var2] = null;
+        }
+
+        u_image_e_g = null;
+        u_image_d_g = null;
+        UCls_b.um_f_174(0);
+        UCls_b.um_i_188(0);
+        UCls_b.um_e_167(0);
+        UCls_b.um_e_167(6);
+        u_aaab_a = null;
+        u_ai_z = null;
+        UCls_b.um_b_126();
+        u_str_c_g = null;
+    }
+
+    private static boolean um_c_145() throws Exception {
+        switch (u_i_ac_g) {
+            case 1:
+                UCls_b.um_a_78("/5");
+                u_az_b_g = new boolean[61];
+                UCls_b.um_a_78("/3");
+                UCls_b.um_c_147(1);
+                break;
+            case 2:
+                UCls_b.um_a_78("/7");
+                UCls_b.um_d_160(u_i_bZ = u_ai_Y[u_i_bY % u_ai_Y.length]);
+                UCls_b.um_d_160(6);
+                UCls_b.um_d_160(7);
+                UCls_b.um_d_160(9);
+                UCls_b.um_d_160(8);
+                UCls_b.um_d_160(5);
+                UCls_b.um_d_160(10);
+                UCls_b.um_d_160(11);
+                UCls_b.um_d_160(12);
+                UCls_b.um_d_160(14);
+                UCls_b.um_d_160(13);
+                UCls_b.um_b_134(u_i_bZ, 0);
+                u_ai_J = new int[8];
+                u_ai_h_g = new int[9];
+                u_ai_i_g = new int[9];
+                u_ai_j = new int[9];
+                u_ai_k = new int[8];
+                u_ai_l = new int[8];
+                u_ai_m = new int[8];
+                u_ai_K = new int[9];
+                u_ai_L = new int[8];
+                u_ai_M = new int[9];
+                u_ai_N = new int[9];
+                u_as_f = new short[8];
+                u_aaod_a = new UCls_d[8][10];
+                u_as_g = new short[8];
+                u_aaod_b = new UCls_d[8][10];
+                u_ai_O = new int[9];
+                u_ai_P = new int[9];
+                u_ai_Q = new int[9];
+                break;
+            case 3:
+                int var0 = 0;
+                var0 = u_i_bY;
+
+                try {
+                    UCls_b.um_a_78("/2");
+                    UCls_b.um_a_40(var0);
+                    int var1 = UCls_b.um_a_33();
+                    int var2 = 0;
+
+                    for (int var3 = 0; var3 < var1; var3++) {
+                        UCls_b.um_b_130(7);
+                        if (var3 == 0) {
+                            var2 = UCls_b.um_a_33();
+                        } else {
+                            UCls_b.um_a_33();
+                        }
+
+                        UCls_b.um_b_130(38);
+                        int var4 = UCls_b.um_a_33();
+                        UCls_b.um_b_130(var4 * 5);
+                        var0 = UCls_b.um_b_125();
+                        if (var3 == 0) {
+                            u_as_b_g = new short[var0];
+                            u_as_c_g = new short[var0];
+
+                            for (int var5 = 0; var5 < var0; var5++) {
+                                short var6 = (short)UCls_b.um_b_125();
+                                u_as_b_g[var5] = var6;
+                                u_as_c_g[var5] = 0;
+                            }
+                        } else {
+                            UCls_b.um_b_130(var0 << 1);
+                        }
+                    }
+
+                    (u_ai_C = new int[7])[0] = UCls_b.um_a_33();
+                    u_ai_C[1] = UCls_b.um_a_33();
+                    u_i_an_g = 0 + UCls_b.um_a_33();
+                    u_i_ao_g = 0 + UCls_b.um_a_33();
+                    u_i_aq_g = UCls_b.um_a_33();
+                    u_i_ar_g = UCls_b.um_a_33();
+                    u_i_at_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    UCls_b.um_a_33();
+                    UCls_b.um_a_33();
+                    UCls_b.um_a_33();
+                    u_i_au_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_av_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aw_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_ax_g = UCls_b.um_b_125();
+                    u_ai_C[2] = UCls_b.um_a_33();
+                    u_ai_C[3] = UCls_b.um_a_33();
+                    u_ai_C[4] = UCls_b.um_b_125();
+                    u_ai_C[5] = UCls_b.um_b_125();
+                    u_ai_C[6] = UCls_b.um_b_125();
+                    u_i_ay_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_az_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    UCls_b.um_a_33();
+                    UCls_b.um_a_33();
+                    UCls_b.um_a_33();
+                    u_i_j_g = UCls_b.um_b_125();
+                    u_i_k_g = UCls_b.um_b_125();
+                    u_i_aA_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aB_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    byte var7;
+                    u_b_b_g = (byte)(((var7 = (byte)UCls_b.um_a_33()) & 112) >> 4);
+                    u_i_aE = (byte)(var7 & 15);
+                    u_i_l_g = (u_i_j_g << 1) / u_b_b_g;
+                    u_i_aD = 0;
+
+                    for (int var8 = 0; var8 < u_b_b_g; var8++) {
+                        if ((u_i_aE >> var8 & 1) == 1) {
+                            u_i_aD++;
+                        }
+                    }
+
+                    u_i_aC_g = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    UCls_b.um_a_33();
+                    UCls_b.um_a_33();
+                    UCls_b.um_a_33();
+                    if ((u_i_aF = UCls_b.um_a_33()) == 255) {
+                        u_i_aF = -1;
+                    }
+
+                    u_i_aS = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aT = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aU = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aV = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aW = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aZ = UCls_b.um_b_125();
+                    u_i_aY = UCls_b.um_b_125();
+                    u_i_aX = UCls_b.um_b_125();
+                    u_i_ba = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_bb = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                    u_i_aN = UCls_b.um_b_125();
+                    u_i_aO = UCls_b.um_a_33();
+                    u_i_aP = UCls_b.um_a_33();
+                    u_i_aQ = UCls_b.um_a_33();
+                    if ((u_i_aR = UCls_b.um_a_33()) != 0) {
+                        u_ai_R = new int[u_i_aR];
+                        u_as_h = new short[u_i_aR];
+                        u_as_i = new short[u_i_aR];
+
+                        for (int var9 = 0; var9 < u_i_aR; var9++) {
+                            u_ai_R[var9] = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                            u_as_h[var9] = (short)UCls_b.um_b_125();
+                            u_as_i[var9] = (short)UCls_b.um_b_125();
+                        }
+                    } else {
+                        u_ai_R = null;
+                        u_as_h = null;
+                        u_as_i = null;
+                    }
+
+                    int var10;
+                    if ((var10 = UCls_b.um_b_125()) > 0) {
+                        u_ai_d_g = new int[var10];
+                        u_ai_e_g = new int[var10];
+                        u_aas_b = new short[var10][];
+                        u_aas_d = new short[var10][];
+
+                        for (int var11 = 0; var11 < var10; var11++) {
+                            var0 = (var0 = UCls_b.um_a_33()) == 255 ? -1 : var0;
+                            int var12;
+                            var12 = (var12 = UCls_b.um_a_33()) == 255 ? -1 : var12;
+                            int var13;
+                            var13 = (var13 = UCls_b.um_a_33()) == 255 ? -1 : var13;
+                            int var14;
+                            var14 = (var14 = UCls_b.um_a_33()) == 255 ? -1 : var14;
+                            if (var0 >= 0 && var12 >= 0) {
+                                u_aas_b[var11] = new short[2];
+                                u_aas_b[var11][0] = (short)var0;
+                                u_aas_b[var11][1] = (short)var12;
+                            }
+
+                            if (var13 >= 0 && var14 >= 0) {
+                                u_aas_d[var11] = new short[3];
+                                u_aas_d[var11][0] = (short)var13;
+                                u_aas_d[var11][1] = (short)var14;
+                                u_aas_d[var11][2] = 0;
+                            }
+
+                            u_ai_d_g[var11] = UCls_b.um_b_125();
+                            u_ai_e_g[var11] = UCls_b.um_b_125();
+                        }
+                    }
+
+                    if ((u_i_aH = UCls_b.um_b_125()) > 0) {
+                        u_ab_h_g = new byte[u_i_aH];
+                        u_aaas_a = new short[u_i_aH][][];
+                        u_aas_a = new short[u_i_aH][];
+
+                        for (int var15 = 0; var15 < u_i_aH; var15++) {
+                            int var16;
+                            if ((var16 = UCls_b.um_a_33()) > 0) {
+                                u_aas_a[var15] = new short[var16 << 1];
+
+                                for (int var17 = 0; var17 < u_aas_a[var15].length; var17++) {
+                                    u_aas_a[var15][var17] = (short)UCls_b.um_b_125();
+                                }
+                            }
+
+                            u_ab_h_g[var15] = (byte)UCls_b.um_a_33();
+                            u_aaas_a[var15] = new short[u_ab_h_g[var15]][];
+
+                            for (int var18 = 0; var18 < u_ab_h_g[var15]; var18++) {
+                                byte var19;
+                                if ((var19 = (byte)UCls_b.um_a_33()) == 0) {
+                                    u_aaas_a[var15][var18] = new short[4];
+                                    u_aaas_a[var15][var18][0] = var19;
+                                    u_aaas_a[var15][var18][1] = (short)UCls_b.um_a_33();
+                                    u_aaas_a[var15][var18][2] = (short)UCls_b.um_a_33();
+                                    u_aaas_a[var15][var18][3] = (short)UCls_b.um_a_33();
+                                } else if (var19 == 1) {
+                                    u_aaas_a[var15][var18] = new short[5];
+                                    u_aaas_a[var15][var18][0] = var19;
+                                    u_aaas_a[var15][var18][1] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][2] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][3] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][4] = (short)UCls_b.um_b_125();
+                                } else if (var19 == 2) {
+                                    u_aaas_a[var15][var18] = new short[7];
+                                    u_aaas_a[var15][var18][0] = var19;
+                                    u_aaas_a[var15][var18][1] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][2] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][3] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][4] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][5] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][6] = (short)UCls_b.um_b_125();
+                                } else if (var19 == 3) {
+                                    u_aaas_a[var15][var18] = new short[5];
+                                    u_aaas_a[var15][var18][0] = var19;
+                                    u_aaas_a[var15][var18][1] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][2] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][3] = (short)UCls_b.um_b_125();
+                                    u_aaas_a[var15][var18][4] = (short)UCls_b.um_b_125();
+                                }
+                            }
+                        }
+                    }
+
+                    if ((u_i_aI = UCls_b.um_b_125()) > 0) {
+                        u_ai_E = new int[u_i_aI];
+                        u_ab_i_g = new byte[u_i_aI];
+                        u_aai_c = new int[u_i_aI][2];
+
+                        for (int var20 = 0; var20 < u_i_aI; var20++) {
+                            u_ai_E[var20] = UCls_b.um_b_125();
+                            u_ab_i_g[var20] = (byte)UCls_b.um_a_33();
+
+                            for (int var21 = 0; var21 < 2; var21++) {
+                                u_aai_c[var20][var21] = 0xFF000000 | UCls_b.um_a_33() << 16 | (UCls_b.um_a_33() & 0xFF) << 8 | UCls_b.um_a_33() & 0xFF;
+                            }
+                        }
+                    }
+
+                    if ((u_i_aL = UCls_b.um_b_125()) > 0) {
+                        u_ab_c_g = new byte[u_i_aL];
+                        u_as_a_g = new short[u_i_aL];
+
+                        for (int var22 = 0; var22 < u_i_aL; var22++) {
+                            u_ab_c_g[var22] = (byte)UCls_b.um_a_33();
+                            u_as_a_g[var22] = (short)UCls_b.um_b_125();
+                        }
+                    }
+
+                    UCls_d.u_aai_a_d = new int[6][];
+
+                    for (int var23 = 0; var23 < 6; var23++) {
+                        UCls_d.u_aai_a_d[var23] = new int[2];
+                    }
+
+                    UCls_b.um_a_33();
+
+                    for (int var24 = 0; var24 < var2; var24++) {
+                        UCls_b.um_b_130((u_i_m_g = UCls_b.um_b_125()) * 5);
+                    }
+
+                    u_ai_b_g = new int[u_i_m_g = UCls_b.um_b_125()];
+                    u_ai_c_g = new int[u_i_m_g];
+                    u_ab_b_g = new byte[u_i_m_g];
+
+                    for (int var25 = 0; var25 < u_i_m_g; var25++) {
+                        int var26;
+                        if ((var26 = (var0 = UCls_b.um_b_125()) >> 11 & 31) > 15) {
+                            var26 -= 32;
+                        }
+
+                        u_ai_b_g[var25] = (var26 << 11) / 360 * 3 / 2;
+                        if ((var26 = var0 >> 6 & 31) > 15) {
+                            var26 -= 32;
+                        }
+
+                        u_ai_c_g[var25] = (var26 << 11) / 360;
+                        var26 = var0 & 63;
+                        u_ab_b_g[var25] = (byte)var26;
+                    }
+
+                    u_i_aJ = 0;
+                    u_i_aK = 0;
+                    int[] ints = new int[u_i_m_g];
+                    int[] ints2 = new int[u_i_m_g];
+                    int[] ints3 = new int[u_i_m_g];
+                    int[] ints4 = new int[u_i_m_g];
+                    int[] ints5 = new int[u_i_m_g];
+                    int[] ints6 = new int[u_i_m_g];
+
+                    for (int var33 = 0; var33 < u_i_m_g; var33++) {
+                        short var34 = (short)UCls_b.um_b_125();
+                        if (u_as_c_g[var33] == 0) {
+                            u_as_c_g[var33] = var34;
+                        }
+
+                        if ((u_as_b_g[var33] & '\uf000') == 4096) {
+                            ints[u_i_aJ] = 0;
+                            ints2[u_i_aJ] = var33;
+                            ints3[u_i_aJ] = u_as_b_g[var33] & 2047;
+                            u_i_aJ++;
+                        }
+
+                        if ((u_as_b_g[var33] & '\uf000') == 16384) {
+                            int var35 = u_ab_c_g[u_as_b_g[var33] & 2047] & 255;
+                            if (u_aas_b[var35][1] == 3) {
+                                ints4[u_i_aK] = 0;
+                                ints5[u_i_aK] = var33;
+                                ints6[u_i_aK] = u_as_b_g[var33] & 2047;
+                                u_i_aK++;
+                            }
+                        }
+                    }
+
+                    u_ai_f_g = new int[u_i_aJ];
+                    u_ai_F = new int[u_i_aJ];
+                    u_ai_G = new int[u_i_aJ];
+
+                    for (int var36 = 0; var36 < u_i_aJ; var36++) {
+                        u_ai_f_g[var36] = ints[var36];
+                        u_ai_F[var36] = ints2[var36];
+                        u_ai_G[var36] = ints3[var36];
+                    }
+
+                    u_ai_g_g = new int[u_i_aK];
+                    u_ai_H = new int[u_i_aK];
+                    u_ai_I = new int[u_i_aK];
+
+                    for (int var37 = 0; var37 < u_i_aK; var37++) {
+                        u_ai_g_g[var37] = ints4[var37];
+                        u_ai_H[var37] = ints5[var37];
+                        u_ai_I[var37] = ints6[var37];
+                    }
+
+                    u_ab_d_g = new byte[u_i_m_g];
+
+                    for (int var38 = 0; var38 < u_i_m_g; var38++) {
+                        u_ab_d_g[var38] = (byte)UCls_b.um_a_33();
+                    }
+
+                    int var39;
+                    u_i_o_g = var39 = var10 + 16;
+                    var39 += 13;
+                    u_aaimage_a_g = new Image[var39][];
+                    u_aab_a_g = new byte[var39][];
+                    (u_ai_S = new int[4])[0] = 280;
+                    u_ai_S[1] = 280;
+                    u_ai_S[2] = 260;
+                    u_ai_S[3] = 250;
+                    (u_ai_T = new int[4])[0] = 128;
+                    u_ai_T[1] = 128;
+                    u_ai_T[2] = 120;
+                    u_ai_T[3] = 115;
+                    (u_ai_U = new int[4])[0] = 0;
+                    u_ai_U[1] = 0;
+                    u_ai_U[2] = 10;
+                    u_ai_U[3] = 20;
+                    UCls_b.um_a_34();
+                } catch (Exception e) {
+                }
+                break;
+            case 4:
+                UCls_b.um_a_78("/4");
+                u_oa_c = um_a_69(u_ai_C[1], true, 0, -1);
+                u_ai_D = new int[1024];
+                u_aimage_a_g = new Image[2];
+                u_aaimage_b = new Image[2][63];
+                u_i_ad_g = 0;
+                break;
+            case 5:
+                u_aimage_a_g[u_i_ad_g] = UCls_b.um_a_39(u_ai_C[2 + u_i_ad_g]);
+                u_i_ad_g++;
+                u_i_ad_g = 0;
+                break;
+            case 6:
+                u_j_i = System.currentTimeMillis();
+                int var41 = u_i_ad_g;
+                um_a_103(u_aimage_a_g[var41], u_ai_D, 0, 64, 0, 0, 64, 16);
+                u_aimage_a_g[var41] = null;
+                System.gc();
+                Image[] images = u_aaimage_b[var41];
+                int var43 = u_ai_C[5];
+                int var44 = u_ai_C[6];
+                int var45 = u_ai_C[4];
+                int var46 = var44;
+                int var47 = var43;
+                int var48 = u_i_av_g;
+                int var49 = u_i_au_g;
+                short var50 = 518;
+                byte var51 = 22;
+                Image[] images2 = images;
+                int[] ints7 = u_ai_D;
+                boolean var54 = false;
+                int var55 = 0;
+
+                for (byte var56 = 22; var56 <= 518; var56 += 8) {
+                    int var57 = 0;
+                    int var58 = 0;
+                    if (var56 >= var46) {
+                        var57 = (var56 - var46 << 8) / (518 - var46);
+                        var58 = var49;
+                    } else if (var56 <= var47) {
+                        var57 = (var56 - var47 << 8) / (22 - var47);
+                        var58 = var48;
+                    }
+
+                    int var59;
+                    int var60 = (var59 = 256000 / var56) * 15 / var45 % 16;
+                    int var61 = var57;
+                    var59 = var58;
+                    int var62 = 2;
+                    int var63 = var60;
+                    byte var64 = var56;
+                    int[] ints8 = u_ai_A;
+                    int[] ints9 = ints7;
+
+                    for (int var67 = 0; var67 < 2; var67++) {
+                        var62 = (var62 = var63 + var67) % 16;
+                        var62 = var62 * 64 << 8;
+                        var57 = var67 * var64;
+                        int var68 = 0;
+                        int var69 = var64 >> 1;
+                        int var70 = var62 >> 8;
+
+                        while (var68 < var69) {
+                            var62 = ints9[(var68 << 6) / var69 + var70];
+                            var62 = (var59 & 0xFF0000) * var61 + (var62 & 0xFF0000) * (256 - var61) >> 8 & 0xFF0000
+                                | (var59 & 0xFF00) * var61 + (var62 & 0xFF00) * (256 - var61) >> 8 & 0xFF00
+                                | (var59 & 0xFF) * var61 + (var62 & 0xFF) * (256 - var61) >> 8 & 0xFF
+                                | 0xFF000000;
+                            ints8[var57 + var68] = var62;
+                            ints8[var57 + (var64 - var68 - 1)] = var62;
+                            var68++;
+                        }
+                    }
+
+                    images2[var55++] = Image.createRGBImage(u_ai_A, var56, 2, false);
+                }
+
+                u_j_i = System.currentTimeMillis() - u_j_i;
+                break;
+            case 7:
+                u_as_e_g = new short[63];
+
+                for (int var71 = 0; var71 < 63; var71++) {
+                    if (u_aaimage_b[0][var71] != null) {
+                        u_as_e_g[var71] = (short)(u_aaimage_b[0][var71].getWidth() / u_b_b_g);
+                    }
+                }
+
+                u_ai_C = null;
+                u_ai_D = null;
+                System.gc();
+                break;
+            case 8:
+                UCls_b.um_a_34();
+                break;
+            case 9:
+                um_a_105(false);
+                break;
+            case 10:
+                byte var72 = 53;
+                u_az_b_g[var72] = true;
+                var72 = 54;
+                u_az_b_g[var72] = true;
+                var72 = 56;
+                u_az_b_g[var72] = true;
+                break;
+            case 11:
+                byte var73 = 55;
+                u_az_b_g[var73] = true;
+                var73 = 36;
+                u_az_b_g[var73] = true;
+                var73 = 58;
+                u_az_b_g[var73] = true;
+                var73 = 19;
+                u_az_b_g[var73] = true;
+                var73 = 21;
+                u_az_b_g[var73] = true;
+                var73 = 24;
+                u_az_b_g[var73] = true;
+                var73 = 20;
+                u_az_b_g[var73] = true;
+                var73 = 32;
+                u_az_b_g[var73] = true;
+                break;
+            case 12:
+                u_od_a_g = new UCls_d(0);
+                if (u_i_b_g != 1 && u_i_b_g != 0) {
+                    u_i_bS = 1;
+                }
+
+                if (u_i_bS < 0 || u_i_bS > 2) {
+                    u_i_bS = 1;
+                }
+
+                int var74 = u_i_bc = um_a_62(u_aai_b_g[u_ab_g_g[0]][0], u_od_a_g);
+                u_az_b_g[var74] = true;
+                byte var75 = 2;
+                u_az_b_g[var75] = true;
+                var75 = 3;
+                u_az_b_g[var75] = true;
+                var75 = 4;
+                u_az_b_g[var75] = true;
+                var75 = 5;
+                u_az_b_g[var75] = true;
+                var75 = 6;
+                u_az_b_g[var75] = true;
+                var75 = 7;
+                u_az_b_g[var75] = true;
+                u_aod_b = new UCls_d[2];
+
+                for (int var76 = 0; var76 < 2; var76++) {
+                    u_aod_b[var76] = new UCls_d(4);
+                }
+
+                if (u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6)) {
+                    (u_od_c = new UCls_d(1)).um_a_74(u_od_a_g);
+                    u_od_c.u_as_a_d[9] = (short)(u_od_c.u_as_a_d[9] / 2);
+                    (u_od_b_g = new UCls_d(1)).um_a_74(u_od_a_g);
+                    u_od_b_g.u_as_a_d[9] = (short)(u_od_b_g.u_as_a_d[9] / 2);
+                }
+
+                System.gc();
+                var75 = 0;
+                u_az_b_g[var75] = true;
+                u_i_ad_g = 0;
+                u_j_j = System.currentTimeMillis();
+                UCls_b.um_a_78("/5");
+                break;
+            case 13:
+                while (u_i_ad_g < 61 && !u_az_b_g[u_i_ad_g]) {
+                    u_i_ad_g++;
+                }
+
+                if (u_i_ad_g < 61) {
+                    if (u_i_ad_g != 53 && u_i_ad_g != 54 && u_i_ad_g != 36) {
+                        um_a_67(u_i_ad_g, false);
+                    } else {
+                        um_a_67(u_i_ad_g, true);
+                        u_aoa_a[u_i_ad_g].um_a_34();
+                    }
+
+                    u_i_ad_g++;
+                    u_i_ac_g--;
+                } else {
+                    u_i_ad_g = 0;
+                    UCls_b.um_a_34();
+                }
+                break;
+            case 14:
+                u_j_j = System.currentTimeMillis() - u_j_j;
+                break;
+            case 15:
+                u_aoa_a[24].um_a_51(0, 1, 1, -1);
+                u_aoa_a[55].um_a_51(0, 0, 5, -1);
+                if (u_i_b_g == 5) {
+                    u_aoa_a[55].um_a_51(0, 6, 9, -1);
+                }
+
+                u_aoa_a[55].um_a_51(0, 19, 19, -1);
+                u_aoa_a[56].um_a_51(0, 0, -1, -1);
+                u_aoa_a[56].um_a_34();
+                break;
+            case 16:
+                u_oa_a_g = u_aoa_a[55];
+                UCls_d.u_oa_a = u_aoa_a[u_i_bc];
+                break;
+            case 17:
+                u_aoa_a[19].um_a_51(0, 2, 2, -1);
+                u_aoa_a[19].um_a_51(0, 5, 10, -1);
+                u_aoa_a[19].um_a_51(0, 15, 15, -1);
+                u_j_k = System.currentTimeMillis();
+                um_b_137(u_i_o_g, 20, 7, -1, -1, 4);
+                um_b_137(u_i_o_g + 2, 20, 8, -1, -1, 4);
+                um_b_137(u_i_o_g + 4, 20, 19, -1, -1, 4);
+                um_b_137(u_i_o_g + 3, 20, 10, -1, -1, 4);
+                um_b_137(u_i_o_g + 6, 32, 0, -1, -1, 4);
+                u_aoa_a[32].um_a_34();
+                um_a_105(true);
+                u_aoa_a[19].um_a_34();
+                if (u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6)) {
+                    int var77 = u_aoa_a[u_i_bc].um_b_133(2, 0);
+                    u_ai_n = new int[u_i_n_g];
+                    int var78 = 0;
+                    int var79 = 0;
+
+                    while (var78 < u_i_n_g) {
+                        if (var79 + 2 == u_i_bc) {
+                            var79++;
+                        }
+
+                        um_b_137(var79 + 10, var79 + 2, var77, -1, -1, 4);
+                        u_ai_n[var78] = var79 + 10;
+                        u_aoa_a[var79 + 2].um_a_34();
+                        var79++;
+                        var78++;
+                    }
+
+                    if (u_i_b_g != 1 || u_b_d_g == 0 && u_i_b_g == 1) {
+                        for (int var80 = 0; var80 < 10; var80++) {
+                            var79 = UCls_b.um_b_133(0, 1000) % u_ai_n.length;
+                            var77 = UCls_b.um_b_133(0, 1000) % u_ai_n.length;
+                            if (var79 != var77) {
+                                int var81 = u_ai_n[var79];
+                                u_ai_n[var79] = u_ai_n[var77];
+                                u_ai_n[var77] = var81;
+                            }
+                        }
+                    } else {
+                        for (int var82 = 0; var82 < u_ai_n.length; var82++) {
+                            u_ai_n[var82] = u_ai_aC[var82];
+                        }
+                    }
+                }
+
+                u_i_ad_g = 0;
+                break;
+            case 18:
+                u_image_c_g = null;
+                u_graphics_d = null;
+                u_ai_V = null;
+                System.gc();
+                u_j_k = System.currentTimeMillis() - u_j_k;
+                break;
+            case 19:
+                u_aoa_a[u_i_bc].um_a_51(0, 0, -1, -1);
+                u_aoa_a[u_i_bc].um_a_34();
+                break;
+            case 20:
+                System.gc();
+                break;
+            case 21:
+                u_aod_a = new UCls_d[13];
+
+                for (int var83 = 0; var83 < 13; var83++) {
+                    u_aod_a[var83] = new UCls_d(6);
+                }
+
+                for (int var84 = 0; var84 < u_aod_a.length; var84++) {
+                    u_aod_a[var84].u_z_a_d = false;
+                }
+
+                u_aoa_a[20].um_a_51(0, 1, 3, -1);
+                u_aoa_a[20].um_a_51(0, 11, 12, -1);
+                u_aoa_a[20].um_a_51(0, 6, 6, -1);
+                u_aoa_a[20].um_a_34();
+                break;
+            case 22:
+                u_ai_B = new int[1];
+                um_v_216();
+                break;
+            case 23:
+                u_az_b_g = null;
+                System.gc();
+                return true;
+        }
+
+        u_i_ac_g++;
+        System.gc();
+        return false;
+    }
+
+    private static void um_l_196() {
+        u_ai_C = null;
+        u_i_bx = 0;
+        UCls_b.um_f_174(0);
+        UCls_b.um_i_188(0);
+        UCls_b.um_e_167(u_i_bZ);
+        UCls_b.um_e_167(5);
+        UCls_b.um_e_167(6);
+        UCls_b.um_e_167(7);
+        UCls_b.um_e_167(9);
+        UCls_b.um_e_167(8);
+        UCls_b.um_e_167(10);
+        UCls_b.um_e_167(11);
+        UCls_b.um_e_167(12);
+        UCls_b.um_e_167(14);
+        UCls_b.um_e_167(13);
+        u_ai_J = null;
+        u_ai_h_g = null;
+        u_ai_i_g = null;
+        u_ai_j = null;
+        u_ai_k = null;
+        u_ai_l = null;
+        u_ai_m = null;
+        u_ai_K = null;
+        u_ai_L = null;
+        u_ai_M = null;
+        u_ai_N = null;
+        u_as_f = null;
+        u_as_g = null;
+        if (u_aaod_a != null) {
+            for (int var0 = 0; var0 < u_aaod_a.length; var0++) {
+                u_aaod_a[var0] = null;
+            }
+
+            u_aaod_a = null;
+        }
+
+        if (u_aaod_b != null) {
+            for (int var1 = 0; var1 < u_aaod_b.length; var1++) {
+                u_aaod_b[var1] = null;
+            }
+
+            u_aaod_b = null;
+        }
+
+        u_ai_O = null;
+        u_ai_P = null;
+        u_ai_Q = null;
+        u_oa_c = null;
+        u_ai_b_g = null;
+        u_ai_c_g = null;
+        u_ab_b_g = null;
+        u_ai_R = null;
+        u_as_h = null;
+        u_as_i = null;
+        u_ai_d_g = null;
+        u_ai_e_g = null;
+        u_as_e_g = null;
+        if (u_aas_b != null) {
+            for (int var2 = 0; var2 < u_aas_b.length; var2++) {
+                u_aas_b[var2] = null;
+            }
+
+            u_aas_b = null;
+        }
+
+        if (u_aas_d != null) {
+            for (int var3 = 0; var3 < u_aas_d.length; var3++) {
+                u_aas_d[var3] = null;
+            }
+
+            u_aas_d = null;
+        }
+
+        if (u_aod_a != null) {
+            for (int var4 = 0; var4 < u_aod_a.length; var4++) {
+                if (u_aod_a[var4] != null) {
+                    u_aod_a[var4].um_f_172();
+                    u_aod_a[var4] = null;
+                }
+            }
+
+            u_aod_a = null;
+        }
+
+        u_ab_c_g = null;
+        u_as_a_g = null;
+        u_as_b_g = null;
+        u_as_c_g = null;
+        u_ab_d_g = null;
+        if (u_aaimage_b != null) {
+            for (int var5 = 0; var5 < u_aaimage_b.length; var5++) {
+                if (u_aaimage_b[var5] != null) {
+                    for (int var6 = 0; var6 < u_aaimage_b[var5].length; var6++) {
+                        u_aaimage_b[var5][var6] = null;
+                    }
+                }
+
+                u_aaimage_b[var5] = null;
+            }
+
+            u_aaimage_b = null;
+        }
+
+        u_ab_h_g = null;
+        u_aas_a = null;
+        if (u_aaas_a != null) {
+            for (int var7 = 0; var7 < u_aaas_a.length; var7++) {
+                if (u_aaas_a[var7] != null) {
+                    for (int var8 = 0; var8 < u_aaas_a[var7].length; var8++) {
+                        u_aaas_a[var7][var8] = null;
+                    }
+
+                    u_aaas_a[var7] = null;
+                }
+            }
+
+            u_aaas_a = null;
+        }
+
+        u_ai_S = null;
+        u_ai_T = null;
+        u_ai_U = null;
+        UCls_d.u_oa_a = null;
+        u_oa_a_g = null;
+        if (u_od_a_g != null) {
+            u_od_a_g.um_f_172();
+            u_od_a_g = null;
+        }
+
+        if (u_z_E) {
+            if (u_od_c != null) {
+                u_od_c.um_f_172();
+                u_od_c = null;
+            }
+
+            if (u_od_b_g != null) {
+                u_od_b_g.um_f_172();
+                u_od_b_g = null;
+            }
+        }
+
+        if (u_aod_b != null) {
+            for (int var9 = 0; var9 < u_aod_b.length; var9++) {
+                if (u_aod_b[var9] != null) {
+                    u_aod_b[var9].um_f_172();
+                    u_aod_b[var9] = null;
+                }
+            }
+
+            u_aod_b = null;
+        }
+
+        if (UCls_d.u_aai_a_d != null) {
+            for (int var10 = 0; var10 < UCls_d.u_aai_a_d.length; var10++) {
+                UCls_d.u_aai_a_d[var10] = null;
+            }
+
+            UCls_d.u_aai_a_d = null;
+        }
+
+        u_ai_B = null;
+        if (u_aab_a_g != null) {
+            for (int var11 = 0; var11 < u_aab_a_g.length; var11++) {
+                u_aab_a_g[var11] = null;
+            }
+
+            u_aab_a_g = null;
+        }
+
+        if (u_aaimage_a_g != null) {
+            for (int var12 = 0; var12 < u_aaimage_a_g.length; var12++) {
+                u_aaimage_a_g[var12] = null;
+            }
+
+            u_aaimage_a_g = null;
+        }
+
+        UCls_b.um_b_126();
+
+        for (int var13 = 0; var13 < 61; var13++) {
+            if (u_aoa_a[var13] != null) {
+                u_aoa_a[var13].um_b_126();
+            }
+
+            int var14 = var13;
+            u_aoa_a[var14] = null;
+        }
+
+        u_ai_E = null;
+        u_ab_i_g = null;
+        u_aai_c = null;
+        UCls_d.u_aab_a_d = null;
+        System.gc();
+    }
+
+    private static boolean um_d_158() throws Exception {
+        System.gc();
+        switch (u_i_ac_g) {
+            case 1:
+                UCls_b.um_a_78("/3");
+                UCls_b.um_c_147(0);
+                UCls_b.um_a_34();
+            case 2:
+            case 3:
+            case 4:
+            case 6:
+            case 7:
+            case 8:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            default:
+                break;
+            case 5:
+                UCls_b.um_a_78("/4");
+                break;
+            case 9:
+                UCls_b.um_a_78("/5");
+                break;
+            case 15:
+                um_a_67(36, true);
+                um_a_67(58, true);
+                break;
+            case 16:
+                UCls_b.um_a_34();
+                break;
+            case 17:
+                return true;
+        }
+
+        u_i_ac_g++;
+        return false;
+    }
+
+    static void um_a_40(int var0) {
+        u_i_bp = var0;
+        um_c_147(var0);
+    }
+
+    private static void um_m_198() {
+        u_i_bq = 0;
+        um_c_150(0, 0);
+    }
+
+    private static void um_c_150(int var0, int var1) {
+        u_graphics_a.translate(var0 - u_i_bs, var1 - u_i_bt);
+        u_i_bs = var0;
+        u_i_bt = var1;
+    }
+
+    private static void um_n_199() {
+        um_b_136(0, 30, 208, 178);
+    }
+
+    private static void um_b_136(int var0, int var1, int var2, int var3) {
+        u_graphics_a.setClip(var0 - u_i_bs, var1 - u_i_bt, var2, var3);
+    }
+
+    private static void um_d_162(int var0, int var1) {
+        u_i_r_g = var1;
+        um_f_174(0);
+        u_i_r_g |= 2048;
+        boolean var2 = false;
+        u_i_bN = u_i_bM = UCls_b.um_a_37(0);
+    }
+
+    private static void um_o_202() {
+        if (u_i_bx == 1) {
+            u_z_C = false;
+        }
+
+        um_c_150(0, 0);
+        um_b_136(0, 0, 208, 208);
+        if (u_i_bh > 0) {
+            int var0 = u_aoa_a[55].um_a_37(3);
+            u_aoa_a[55].um_a_95(u_graphics_a, 3, u_i_R_g, 104, 84, 0);
+            if (u_i_R_g < var0 - 1) {
+                u_i_R_g++;
+            }
+        }
+
+        if (u_z_b_g || !u_z_C || u_z_l_g) {
+            u_graphics_a.setColor(u_i_at_g);
+            um_a_51(0, 0, 208, 30);
+            u_graphics_a.setColor(u_i_aC_g);
+            um_a_51(0, 208, 208, 0);
+            if (u_i_a_g != 103 || u_i_bf != 4) {
+                um_s_210();
+            }
+
+            um_C_5();
+            u_i_r_g = (u_i_r_g = u_i_v_g) | 2048;
+            u_z_l_g = false;
+            u_z_C = false;
+            u_z_b_g = true;
+        }
+
+        if (u_i_bx != 0) {
+            if ((u_i_r_g & 512) != 0) {
+                u_graphics_a.setColor(u_i_at_g);
+                um_a_51(0, 0, 208, 30);
+            }
+
+            if (u_i_bx == 2) {
+                u_z_C = true;
+            }
+
+            switch (u_i_b_g) {
+                case 0:
+                    um_q_206();
+                    return;
+                case 1:
+                    um_q_206();
+                    return;
+                case 2:
+                    if ((u_i_r_g & 512) != 0) {
+                        um_r_208();
+                        um_e_167(512);
+                        String text = "" + u_ai_aE[u_i_bY];
+                        u_aoa_b[0].um_a_40(1);
+                        u_aoa_b[0].um_a_100(u_graphics_a, text, 208, 1, 24, true);
+                    }
+
+                    if (!u_z_c_g) {
+                        um_a_85("" + (u_i_y_g + u_i_z_g), 0, 104, 104, 3);
+                    }
+
+                    return;
+                case 3:
+                    um_p_204();
+                    return;
+                case 4:
+                    if ((u_i_r_g & 512) != 0) {
+                        um_e_167(512);
+                    }
+
+                    u_aoa_b[0].um_a_40(2);
+                    u_aoa_b[0].um_a_100(u_graphics_a, UCls_b.um_a_38(42), 198, 10, 24, true);
+                    u_aoa_b[0].um_a_82(UCls_b.um_a_38(42), 0, -1);
+                    int var2 = UCls_a.um_b_124();
+                    u_graphics_a.setColor(16777215);
+                    u_graphics_a.drawRect(208 - var2 - 10, 23, 50, 25);
+                    u_graphics_a.drawRect(208 - var2 - 10 + 1, 24, 50, 25);
+                    u_graphics_a.setColor(0);
+                    u_graphics_a.fillRect(208 - var2 - 10 + 2, 25, 48, 23);
+                    u_aoa_b[0].um_a_100(u_graphics_a, u_od_a_g.u_i_z + "/" + u_ai_aD[u_i_bY], 208 - var2 - 10 + 2 + 24, 33, 17, true);
+                    return;
+                case 5:
+                    if (u_od_a_g.u_i_r > 0 && !u_z_c_g) {
+                        byte var3 = 0;
+                        if (u_i_A_g == 0) {
+                            var3 = 8;
+                        }
+
+                        if (u_i_A_g == 1) {
+                            var3 = 9;
+                        }
+
+                        if (u_i_A_g == 2) {
+                            var3 = 7;
+                        }
+
+                        u_aoa_a[55].um_a_94(u_graphics_a, var3, 208 - u_aoa_a[55].um_b_129(var3) - 5, 100, 0);
+                        um_p_204();
+                    }
+
+                    return;
+                case 6:
+                    um_q_206();
+            }
+        }
+    }
+
+    private static String um_a_38(int var0) {
+        String text = "" + var0 % 1000;
+        if (var0 % 1000 < 9) {
+            text = "00" + var0 % 1000;
+        } else if (var0 % 1000 < 100) {
+            text = "0" + var0 % 1000;
+        }
+
+        String text2 = "" + var0 / 1000 % 60;
+        if (var0 / 1000 % 60 < 10) {
+            text2 = "0" + text2;
+        }
+
+        String text3 = "" + var0 / 1000 / 60;
+        if (var0 / 1000 / 60 < 10) {
+            text3 = "0" + text3;
+        }
+
+        return text3 + ":" + text2 + "," + text;
+    }
+
+    private static void um_p_204() {
+        if ((u_i_r_g & 512) != 0) {
+            um_r_208();
+            int var0 = 0;
+            if (u_i_b_g == 5) {
+                var0 = u_ai_aF[u_i_bY];
+            } else {
+                var0 = u_ai_ay[u_i_bY];
+            }
+
+            String text = um_a_38(var0);
+            u_aoa_b[0].um_a_40(1);
+            u_aoa_b[0].um_a_100(u_graphics_a, text, 208, 1, 24, true);
+            um_e_167(512);
+        }
+
+        if (u_i_a_g == 100 && !u_z_c_g) {
+            int var2 = 0;
+            if (u_od_a_g.u_i_r >= 1) {
+                var2 = u_ai_Z[u_od_a_g.u_i_r - 1] * 1000 >> 12;
+                if (u_i_b_g == 5) {
+                    var2 += u_i_dJ;
+                }
+            }
+
+            String text2 = um_a_38(var2);
+            u_aoa_b[0].um_a_40(2);
+            u_aoa_b[0].um_a_100(u_graphics_a, text2, 104, 104, 17, true);
+        }
+    }
+
+    private static void um_q_206() {
+        u_aoa_b[0].um_a_40(1);
+        if ((u_i_r_g & 1) != 0) {
+            int var0 = 10 > u_aoa_b[0].um_a_33() ? 10 : u_aoa_b[0].um_a_33();
+            int[] ints = new int[4];
+            int var2 = u_i_p_g;
+            u_aoa_a[56].um_a_123(ints, var2, 0, 0, 0);
+            int var3 = ints[3];
+            if (var2 >= 3) {
+                var2 = 3;
+            }
+
+            int var4 = var2 + 7;
+            u_aoa_a[56].um_a_123(ints, var4, 0, 0, 0);
+            int var5 = ints[2];
+            var2 = ints[3];
+            u_aoa_a[56].um_a_94(u_graphics_a, 1 + u_i_p_g, 206 - var5 - 2, 208 - var0 - 6 - (var3 >> 1), 0);
+            u_aoa_a[56].um_a_94(u_graphics_a, var4, 208 - var5 - 2, 208 - var0 - 6 - (var2 >> 1), 0);
+            if (u_i_b_g == 6 && !u_z_c_g) {
+                um_a_85(UCls_b.um_a_38(45) + u_i_dK / 1000, 0, 104, 104, 65);
+            }
+        }
+
+        if ((u_i_r_g & 512) != 0) {
+            um_r_208();
+            int var6 = u_od_a_g.u_i_r;
+            if (u_od_a_g.u_i_r == 0) {
+                var6 = 1;
+            } else if (u_od_a_g.u_i_r > u_i_bk) {
+                var6 = u_i_bk;
+            }
+
+            String text = "/" + u_i_bk;
+            u_aoa_b[0].um_a_82(text, 0, -1);
+            int var8 = UCls_a.um_b_124();
+            int var9 = UCls_a.um_c_142() + 1;
+            u_graphics_a.setColor(16777215);
+            u_graphics_a.fillRect(208 - var8 - 5, 7, var8 + 4, var9 + 4);
+            u_graphics_a.setColor(153);
+            u_graphics_a.fillRect(208 - var8 - 3, 9, var8, var9);
+            u_aoa_b[0].um_a_99(u_graphics_a, text, 208 - var8 - 3, 9, 20);
+            int[] ints2 = new int[4];
+            u_aoa_a[56].um_a_123(ints2, 2, 0, 0, 0);
+            u_aoa_a[56].um_a_94(u_graphics_a, var6, 208 - var8 - 7 - (ints2[2] - ints2[0]) / 2, 19, 0);
+            text = UCls_b.um_a_38(27);
+            u_aoa_b[0].um_a_82(text, 0, -1);
+            int var11 = UCls_a.um_b_124();
+            var8 = 208 - var8 - 15 - (ints2[2] - ints2[0]) - var11;
+            u_graphics_a.setColor(16777215);
+            u_graphics_a.fillRect(var8, 7, var11 + 4, var9 + 4);
+            u_graphics_a.setColor(153);
+            u_graphics_a.fillRect(var8 + 2, 9, var11, var9);
+            u_aoa_b[0].um_a_99(u_graphics_a, text, var8 + 2, 9, 20);
+            if (u_i_b_g == 6) {
+                int[] ints3 = new int[4];
+                u_aoa_a[56].um_a_123(ints3, 1, 0, 0, 0);
+                String text2 = "" + u_ai_aG[u_i_bY];
+                u_aoa_b[0].um_a_40(1);
+                u_aoa_b[0].um_a_100(u_graphics_a, text2, 104, 30 - u_aoa_b[0].um_a_33() - 1, 17, true);
+            }
+
+            um_e_167(512);
+        }
+    }
+
+    private static void um_e_167(int var0) {
+        if (u_i_bx == 2) {
+            u_i_r_g &= -513;
+        }
+    }
+
+    private static boolean um_a_41(int var0) {
+        return 2 == u_i_bx;
+    }
+
+    private static void um_f_174(int var0) {
+        switch (var0) {
+            case 0:
+            case 1:
+                u_i_bw = 100;
+                u_i_bv = 800;
+                break;
+            case 2:
+                u_i_bw = 0;
+                u_i_bv = 0;
+        }
+
+        u_i_bx = var0;
+    }
+
+    private static void um_g_180(int var0) {
+        if (u_od_a_g.u_i_m != u_i_bu) {
+            u_i_bu = u_od_a_g.u_i_m;
+        }
+
+        switch (u_i_bx) {
+            case 1:
+                u_i_bv -= var0;
+                u_i_bw = 100 * u_i_bv / 800;
+                if (u_i_bv <= 0) {
+                    u_i_bv = 0;
+                    um_f_174(2);
+                    return;
+                }
+                break;
+            case 2:
+                if ((u_i_r_g & 2) != 0) {
+                    var0 = var0;
+                    if ((u_i_bK -= var0) < 0) {
+                        u_i_bK = 0;
+                    }
+
+                    if (u_i_bL > 0) {
+                        u_i_bL -= var0;
+                    }
+                }
+
+                if ((u_i_r_g & 16) != 0 && u_i_bN > u_i_bM && (u_i_bM = u_i_bM + u_i_bO) > u_i_bN) {
+                    u_i_bM = u_i_bN;
+                }
+
+                if ((u_i_r_g & 2048) != 0 && !u_z_c_g) {
+                    if (u_od_a_g.u_i_g_d < u_od_a_g.u_i_h_d) {
+                        u_z_D = false;
+                        u_j_l = 0L;
+                    }
+
+                    if (u_od_a_g.u_i_q <= 0) {
+                        u_i_bD = 0;
+                    }
+
+                    if (u_i_by == -1) {
+                        u_i_by = u_i_p_g;
+                    }
+
+                    if (u_od_a_g.u_i_l == 0) {
+                        u_i_bA = 0;
+                    }
+
+                    if (u_z_f_g) {
+                        if (u_i_b_g == 1) {
+                            um_a_63(4, "", UIfc_c.u_i_b_c * 3, -250, 2);
+                        } else {
+                            um_a_63(4, " ", UIfc_c.u_i_b_c * 3, -250, 2);
+                        }
+
+                        u_z_f_g = false;
+                    } else if (u_i_p_g < u_i_by) {
+                        u_i_by = u_i_p_g;
+                        um_a_63(0, "", UIfc_c.u_i_b_c, 50, 1);
+                    } else if (u_od_a_g.u_i_q > 0 && !u_od_a_g.u_z_c) {
+                        if (u_od_a_g.u_i_m != u_i_bC) {
+                            u_i_bC = u_od_a_g.u_i_m;
+                            u_i_bD++;
+                            um_a_63(1, "", UIfc_c.u_i_b_c, 50, 2);
+                        }
+                    } else if (u_od_a_g.u_i_l != 0) {
+                        if (u_od_a_g.u_i_m != u_i_bz) {
+                            u_i_bz = u_od_a_g.u_i_m;
+                            u_i_bA++;
+                            u_i_bB++;
+                            var0 = u_od_a_g.u_i_g_d > u_i_bE ? 100 : 50;
+                            um_a_63(2, "", UIfc_c.u_i_b_c, var0, 2);
+                        }
+                    } else if (u_od_a_g.u_i_g_d >= u_od_a_g.u_i_h_d && !u_z_D) {
+                        if (u_j_l == 0L) {
+                            u_j_l = System.currentTimeMillis() + 3000L;
+                        }
+
+                        if (System.currentTimeMillis() >= u_j_l) {
+                            u_z_D = true;
+                            um_a_63(3, "", UIfc_c.u_i_b_c, 50, 1);
+                        }
+                    }
+
+                    if (u_i_bG > 0) {
+                        u_i_bG = u_i_bG - u_i_L_g;
+                        return;
+                    }
+
+                    if ((u_i_r_g & 16) != 0 && u_i_bH > 0) {
+                        um_h_185(u_i_bH);
+                        u_i_bH = 0;
+                    }
+
+                    u_i_bF = -1;
+                    u_i_bJ = -1;
+                }
+        }
+    }
+
+    private static void um_r_208() {
+        u_aoa_a[55].um_a_94(u_graphics_a, 23, 0, 0, 0);
+        int var0 = u_aoa_a[55].um_c_146(23);
+        int var1 = u_aoa_a[55].um_b_129(23);
+        if (u_i_b_g != 4 && u_od_a_g.u_i_z > 10) {
+            u_od_a_g.u_i_z = 10;
+        }
+
+        um_a_85("X" + u_od_a_g.u_i_z, 0, var1 + 1, var0 - u_aoa_b[0].um_a_33(), 20);
+        u_aoa_a[56].um_a_94(u_graphics_a, 18, 0, var0, 0);
+        if (u_od_a_g.u_i_z > 0) {
+            var1 = u_aoa_a[56].um_b_129(19);
+            var1 = u_od_a_g.u_i_z * var1 / 10;
+            u_graphics_a.setClip(0, var0, var1, u_aoa_a[56].um_c_146(19));
+            u_aoa_a[56].um_a_94(u_graphics_a, 19, 0, var0, 0);
+            u_graphics_a.setClip(0, 0, 208, 208);
+        }
+    }
+
+    private static int um_a_50(int var0, int var1, int var2, int var3) {
+        var1 = 15 * (var0 + 1) + 16;
+        var0 = (208 - u_aoa_b[0].um_a_33() - var1) / 2;
+        u_graphics_a.setColor(0);
+        um_a_51(3, var0, 202, var1);
+        if (u_i_a_g == 44) {
+            u_graphics_a.setColor(7829367);
+            u_graphics_a.fillRect(3, var0, 202, var1);
+            u_graphics_a.setColor(0);
+            u_graphics_a.drawRect(2, var0 - 1, 203, var1 + 1);
+            u_graphics_a.fillRect(3, var0, 202, 7);
+            u_graphics_a.setColor(16711680);
+            u_graphics_a.fillRect(3, var0 + 7, 202, 7);
+            u_graphics_a.setColor(0);
+        } else if (u_i_a_g == 45 || u_i_a_g == 47) {
+            u_graphics_a.setColor(7829367);
+            u_graphics_a.fillRect(3, var0, 202, var1);
+            u_graphics_a.setColor(0);
+            u_graphics_a.drawRect(2, var0 - 1, 203, var1 + 1);
+            u_graphics_a.fillRect(3, var0, 202, 7);
+            u_graphics_a.setColor(16711680);
+            u_graphics_a.fillRect(3, var0 + 7, 202, 7);
+            u_graphics_a.setColor(0);
+        }
+
+        try {
+            if (var3 >= 0) {
+                UCls_b.um_a_38(var3);
+            }
+
+            if (var2 >= 0) {
+                UCls_b.um_a_38(var2);
+            }
+        } catch (Exception e) {
+        }
+
+        return var0;
+    }
+
+    private static void um_s_210() {
+        if (u_i_a_g != 44 && u_i_a_g != 45 && u_i_a_g != 47 && u_i_a_g != 42) {
+            u_aoa_a[36].um_a_94(u_graphics_a, 3, 1, 202, 0);
+        }
+    }
+
+    private static void um_t_212() {
+        u_i_bF = -1;
+        u_i_bG = 0;
+        u_i_bH = 0;
+        u_i_bI = 0;
+        u_i_bJ = -1;
+        u_i_by = -1;
+        u_j_l = 0L;
+        u_i_bA = 0;
+        u_i_bB = 0;
+        u_i_bD = 0;
+        u_i_bC = 0;
+        u_z_f_g = false;
+    }
+
+    private static void um_a_63(int var0, String text, int var2, int var3, int var4) {
+        if (var4 >= u_i_bF) {
+            if (var0 != u_i_bJ) {
+                if ((u_i_r_g & 16) != 0 && u_i_bH > 0) {
+                    um_h_185(u_i_bH);
+                }
+
+                u_i_bH = 0;
+            }
+
+            u_i_bJ = var0;
+            u_i_bI = 0;
+            u_i_bH += var3;
+            u_i_bG = var2;
+            u_i_bF = var4;
+        }
+    }
+
+    private static void um_h_185(int var0) {
+        u_i_bN += var0;
+    }
+
+    private static void um_i_188(int var0) {
+        u_z_e_g = false;
+        if (u_ai_b_g[u_od_a_g.u_i_m] != 0) {
+            boolean var1 = false;
+
+            for (int var2 = 1; var2 <= 8; var2++) {
+                int var3 = u_ai_b_g[(u_od_a_g.u_i_m + var2) % u_i_m_g];
+                if (u_ai_b_g[u_od_a_g.u_i_m] * var3 <= 0) {
+                    var1 = true;
+                    break;
+                }
+            }
+
+            if (!var1) {
+                u_z_e_g = true;
+            }
+        }
+
+        for (int var4 = 0; var4 < u_aod_a.length; var4++) {
+            u_aod_a[var4].um_g_180(var0);
+        }
+
+        if (!u_z_c_g) {
+            u_i_dK = u_i_dK + (var0 * 1000 >> 12) * (u_i_p_g + 1);
+        }
+
+        u_od_a_g.um_c_147(var0);
+        u_od_a_g.um_f_174(var0);
+        if (u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6)) {
+            u_od_c.um_b_130(var0);
+            u_od_c.um_f_174(var0);
+            u_od_b_g.um_b_130(var0);
+            u_od_b_g.um_f_174(var0);
+            int var5;
+            if ((var5 = UCls_d.um_a_54(u_od_c.u_i_r, u_od_c.u_i_m, u_od_c.u_i_p, u_od_b_g.u_i_r, u_od_b_g.u_i_m, u_od_b_g.u_i_p)) > 0
+                    && u_od_c.u_i_b_d > u_od_b_g.u_i_b_d
+                || var5 <= 0 && u_od_c.u_i_b_d <= u_od_b_g.u_i_b_d) {
+                int var6 = u_ai_n[u_od_c.u_i_b_d];
+                u_ai_n[u_od_c.u_i_b_d] = u_ai_n[u_od_b_g.u_i_b_d];
+                u_ai_n[u_od_b_g.u_i_b_d] = var6;
+                int var7 = u_od_c.u_i_b_d;
+                u_od_c.u_i_b_d = u_od_b_g.u_i_b_d;
+                u_od_b_g.u_i_b_d = var7;
+            }
+        }
+
+        u_od_a_g.um_a_34();
+        if (!u_od_a_g.u_z_c && u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6)) {
+            if (u_od_c.u_z_a_d) {
+                u_od_c.um_a_34();
+                u_od_c.um_a_35();
+            }
+
+            if (u_od_b_g.u_z_a_d) {
+                u_od_b_g.um_a_34();
+                u_od_b_g.um_a_35();
+            }
+        }
+
+        label132: {
+            if (u_z_E) {
+                if (u_z_c_g) {
+                    break label132;
+                }
+
+                if (u_i_b_g != 4) {
+                    if (u_i_b_g == 3) {
+                        if (u_i_bd < u_ai_y[2]) {
+                            for (int var8 = 0; var8 < 3; var8++) {
+                                int var9 = u_ai_y[var8 + 0];
+                                if (u_i_bd <= var9) {
+                                    u_i_p_g = var8;
+                                    break;
+                                }
+                            }
+                        } else {
+                            u_i_p_g = 3;
+                        }
+
+                        if (u_i_W_g != u_i_p_g) {
+                            u_z_b_g = true;
+                        }
+                    } else {
+                        UCls_d var10 = u_od_c.u_i_b_d > u_od_b_g.u_i_b_d ? u_od_c : u_od_b_g;
+                        UCls_d var11;
+                        u_i_p_g = (var11 = u_od_c.u_i_b_d <= u_od_b_g.u_i_b_d ? u_od_c : u_od_b_g).u_i_b_d;
+                        if (var11.u_z_a_d && var11.um_a_73(u_od_a_g) > 0) {
+                            u_i_p_g++;
+                            u_i_p_g = var10.u_i_b_d;
+                            if (var10.u_z_a_d && var10.um_a_73(u_od_a_g) > 0) {
+                                u_i_p_g++;
+                            }
+                        }
+                    }
+                    break label132;
+                }
+
+                if (u_od_c.u_z_a_d) {
+                    u_i_p_g = 0;
+                    if (u_od_c.um_a_73(u_od_a_g) > -100) {
+                        u_i_p_g++;
+                    }
+                } else if (u_od_c.um_a_33() <= 0) {
+                    u_i_p_g = 0;
+                } else {
+                    u_i_p_g = 1;
+                }
+
+                if (u_od_b_g.u_z_a_d) {
+                    u_i_p_g = 0;
+                    if (u_od_b_g.um_a_73(u_od_a_g) > -100) {
+                        u_i_p_g++;
+                    }
+                    break label132;
+                }
+
+                if (u_od_b_g.um_a_33() > 0) {
+                    u_i_p_g = 1;
+                    break label132;
+                }
+            }
+
+            u_i_p_g = 0;
+        }
+
+        if (u_i_W_g != u_i_p_g) {
+            u_i_r_g |= 1;
+            u_i_W_g = u_i_p_g;
+        }
+
+        u_i_i_g = 138 + (u_i_as_g >> 1);
+        u_i_al_g = 0;
+        u_i_am_g = u_i_am_g + (Math.min(Math.max(var0 * 5, 0), 4096) * (u_od_a_g.u_i_q - u_i_am_g) >> 12);
+        u_i_ai_g = u_od_a_g.u_i_m;
+        if ((u_i_aj_g = u_od_a_g.u_i_p - (640 + u_i_af_g)) < 0) {
+            u_i_aj_g += 1024;
+            if (--u_i_ai_g < 0) {
+                u_i_ai_g = u_i_ai_g + u_i_m_g;
+            }
+
+            u_i_ag_g = -(u_ai_b_g[u_od_a_g.u_i_m] * u_od_a_g.u_i_p) >> 10;
+            u_i_ak_g = (u_i_ak_g = (u_i_ak_g = u_od_a_g.u_i_o) - (UCls_b.u_as_a_b[512 - u_i_ag_g & 2047] << 10 >> 12))
+                - (UCls_b.u_as_a_b[512 - (u_i_ag_g + u_ai_b_g[u_od_a_g.u_i_m]) & 2047] * u_od_a_g.u_i_p >> 12);
+        } else {
+            u_i_ag_g = u_ai_b_g[u_od_a_g.u_i_m] * (1024 - u_od_a_g.u_i_p) >> 10;
+            u_i_ak_g = u_od_a_g.u_i_o - (UCls_b.u_as_a_b[512 - u_i_ag_g & 2047] * u_od_a_g.u_i_p >> 12);
+        }
+
+        u_i_ak_g = u_i_ak_g;
+        u_i_ah_g = u_i_ah_g + (Math.min(Math.max(var0 * 3, 0), 4096) * (u_ai_c_g[u_i_ai_g] - u_i_ah_g) >> 12);
+        u_i_ap_g = u_ai_P[u_ai_P.length - 1] - 150;
+        var0 = var0;
+        if (!u_z_y && u_i_bq > 0) {
+            int var12 = (0 << 12) / u_i_bp;
+            int var13 = (var12 * 0 >> 12) * u_i_br;
+            var12 = (var12 * 0 >> 12) * u_i_br;
+            um_c_150(var13, var12);
+            u_i_br = -u_i_br;
+            if ((u_i_bq -= var0) <= 0) {
+                um_c_150(0, 0);
+            }
+        }
+    }
+
+    private static void um_u_214() {
+        int var0 = 0;
+        int var1 = 0;
+        int var2 = 0;
+        int var3 = 0;
+        int var4 = u_i_ai_g;
+        int var5 = u_i_ag_g;
+        int var6 = u_ai_c_g[var4] - u_i_ah_g;
+        int var7 = -u_i_ak_g;
+        int var8 = -u_i_aj_g;
+        int var9 = -u_i_ae_g;
+        int var10 = u_od_a_g.u_i_p * UCls_b.u_as_a_b[512 - (u_ai_c_g[u_od_a_g.u_i_m] - u_i_ah_g) & 2047] >> 12;
+        if (u_od_a_g.u_i_m != u_i_ai_g) {
+            var10 += UCls_b.u_as_a_b[512 - (u_ai_c_g[u_i_ai_g] - u_i_ah_g) & 2047] << 10 >> 12;
+        }
+
+        var9 -= var10 + u_i_am_g;
+        var0 = u_i_j_g << 1;
+        var10 = 0;
+
+        int var11;
+        for (var11 = 0; var11 < 8; var11++) {
+            u_as_f[var11] = 0;
+            u_as_g[var11] = 0;
+            var2 = -UCls_b.u_as_a_b[512 - var5 & 2047];
+            var10 = UCls_b.u_as_a_b[var5 & 2047] * UCls_b.u_as_a_b[var6 & 2047] >> 12;
+            int var12 = UCls_b.u_as_a_b[512 - var6 & 2047];
+            u_ai_J[var11] = var4;
+            u_ai_h_g[var11] = var7;
+            u_ai_i_g[var11] = var8;
+            u_ai_j[var11] = var9;
+            u_ai_k[var11] = var2;
+            u_ai_l[var11] = var10;
+            u_ai_m[var11] = var12;
+            int var13 = var7 - u_i_j_g;
+            int var14 = var8;
+            int var15 = var9;
+            var7 += var2 >> 2;
+            var8 += var10 >> 2;
+            var9 += var12 >> 2;
+            var1 = var7 - u_i_j_g;
+            var2 = var8;
+            var3 = var9;
+            u_ai_Q[var11] = 0;
+            u_ai_K[var11] = 0;
+            if (var2 >= 500) {
+                if (var14 < 500) {
+                    var13 += (var1 - var13) * (500 - var14) / (var2 - var14);
+                    var15 += (var3 - var15) * (500 - var14) / (var2 - var14);
+                    var14 = 500;
+                }
+
+                int var16 = (u_i_e_g << 12) / var14;
+                var15 = u_i_i_g - (var15 * var16 >> 12);
+                var12 = 104 + (var13 * var16 >> 12);
+                int var17 = var0 * var16 >> 12;
+                var15 = var15 + 1 & -2;
+                if (var17 < 22) {
+                    var12 += var17 - 22 >> 1;
+                    var17 = 22;
+                } else if (var17 > 518) {
+                    int var18 = var17 - 518;
+                    var12 += (var18 >> 1) + var18 * u_i_ak_g / (u_i_j_g << 1);
+                    var17 = 518;
+                }
+
+                u_ai_O[var11] = var12;
+                u_ai_P[var11] = var15;
+                u_ai_Q[var11] = var17;
+                u_ai_K[var11] = var16;
+            }
+
+            if (++var4 >= u_i_m_g) {
+                var4 = 0;
+            }
+
+            var5 += u_ai_b_g[var4];
+            var6 = u_ai_c_g[var4] - u_i_ah_g;
+        }
+
+        u_ai_Q[var11] = 0;
+        u_ai_K[var11] = 0;
+        if (var2 >= 500 && var10 > 0) {
+            int var19 = (u_i_e_g << 12) / var2;
+            int var20 = u_i_i_g - (var3 * var19 >> 12);
+            int var21 = 104 + (var1 * var19 >> 12);
+            int var22 = var0 * var19 >> 12;
+            var20 = var20 + 1 & -2;
+            u_ai_h_g[var11] = var7;
+            u_ai_i_g[var11] = var8;
+            u_ai_j[var11] = var9;
+            if (var22 < 22) {
+                var21 += var22 - 22 >> 1;
+                var22 = 22;
+            }
+
+            u_ai_O[var11] = var21;
+            u_ai_P[var11] = var20;
+            u_ai_Q[var11] = var22;
+            u_ai_K[var11] = var19;
+        }
+
+        um_n_199();
+        int var23 = 0;
+        int var24 = 0;
+        int var25 = 0;
+        int var26 = 0;
+        int var27 = 0;
+        short var28 = 0;
+        boolean var29 = false;
+        int var30 = 0;
+        var6 = u_i_ai_g;
+        u_i_aM = 208;
+        var11 = 208;
+        int var31 = 0 - u_i_bs;
+        var4 = 208;
+        var5 = var31 + 208;
+        u_graphics_a.setColor(16711680);
+        um_n_199();
+
+        for (int var32 = 0; var32 < 8; var32++) {
+            boolean var33 = false;
+            boolean var34 = false;
+            if (u_ai_Q[var32] != 0 && u_ai_Q[var32 + 1] != 0) {
+                u_ai_L[var32] = var11;
+                u_ai_M[var32] = var31;
+                u_ai_N[var32] = var4;
+                var7 = u_ai_O[var32];
+                var8 = u_ai_P[var32];
+                var9 = u_ai_Q[var32];
+                var2 = u_ai_O[var32 + 1];
+                var10 = u_ai_P[var32 + 1];
+                int var35 = u_ai_Q[var32 + 1];
+                var24 = u_ab_b_g[var6] >> 2 & 3;
+                var25 = u_ab_b_g[var6] >> 4 & 3;
+                int var36;
+                int var37;
+                if (var24 <= 0 && var25 <= 0) {
+                    var36 = var7;
+                    var37 = var2;
+                    var0 = var9;
+                    var1 = var35;
+                } else if (var24 + var25 >= u_b_b_g) {
+                    var36 = var7 + (var9 >> 1);
+                    var37 = var2 + (var35 >> 1);
+                    var0 = 0;
+                    var1 = 0;
+                } else {
+                    var0 = var9 / u_b_b_g;
+                    int var38 = var35 / u_b_b_g;
+                    int var39 = var0 * var24;
+                    var3 = var38 * var24;
+                    var36 = var7 + var39;
+                    var0 = var9 - (var39 + var0 * var25);
+                    var37 = var2 + var3;
+                    var1 = var35 - (var3 + var38 * var25);
+                }
+
+                if (var24 != var26 || var25 != var27) {
+                    var28 = 0;
+                }
+
+                var26 = var24;
+                var27 = var25;
+                byte var40 = u_ab_d_g[var6];
+                if (var8 >= 30 && var10 <= 208) {
+                    int var41;
+                    if ((var41 = u_ai_i_g[var32]) > u_i_ax_g) {
+                        var23 = (var41 - u_i_ax_g << 8) / (8192 - u_i_ax_g);
+                    } else {
+                        var23 = 0;
+                    }
+
+                    if ((var40 & 192) == 128) {
+                        if ((var28 == 0)) {
+                            var29 = (var40 & 1) != 0;
+                            var30 = (var40 & 2);
+                        }
+
+                        var41 = (var6 & 1) == 0 ? u_i_ba : u_i_bb;
+                        var41 = um_a_47(u_i_aw_g, var41, var23);
+                        u_graphics_a.setColor(var41);
+                        var41 = u_i_aM;
+                        if (var29) {
+                            int var42;
+                            if (var36 < var37) {
+                                var42 = var36;
+                                var3 = var37;
+                            } else {
+                                var42 = var37;
+                                var3 = var36;
+                                if (var36 > var31) {
+                                    u_ai_N[var32] = u_ai_N[var32] + (u_ai_M[var32] - var3);
+                                    u_ai_M[var32] = var3;
+                                }
+                            }
+
+                            if (var3 > var5) {
+                                var3 = var5;
+                            }
+
+                            if (var3 > var31) {
+                                if ((var28 == 0) || var32 == 0) {
+                                    var42 = 0 - u_i_bs;
+                                }
+
+                                if (var42 < var31) {
+                                    var42 = var31;
+                                }
+
+                                u_graphics_a.fillRect(var42, 30, var3 - var42, var41 - 30);
+                                var4 += var31 - var3;
+                                var31 = var3;
+                            }
+
+                            var33 = true;
+                        }
+
+                        if (((var30) != 0)) {
+                            int var43 = var36 + var0;
+                            if ((var3 = var37 + var1) > var43) {
+                                int var44 = var43;
+                                var43 = var3;
+                                var3 = var44;
+                                if (var44 < var5) {
+                                    u_ai_N[var32] = var3 - u_ai_M[var32];
+                                }
+                            }
+
+                            if (var3 < var31) {
+                                var3 = var31;
+                            }
+
+                            if (var3 < var5) {
+                                if ((var28 == 0) || var32 == 0) {
+                                    var43 = 208 - u_i_bs;
+                                }
+
+                                if (var43 > var5) {
+                                    var43 = var5;
+                                }
+
+                                u_graphics_a.fillRect(var3, 30, var43 - var3, var41 - 30);
+                                var4 = var3 - var31;
+                            }
+
+                            var34 = true;
+                        }
+
+                        var28 = 1;
+                    }
+
+                    var5 = var31 + var4;
+                    if (var8 < var10) {
+                        if (var8 < var11) {
+                            var11 = var8 + 1;
+                        }
+
+                        u_ai_L[var32] = var11;
+                    } else if (var8 >= var10) {
+                        var3 = var8;
+                        if (var8 >= u_i_aM) {
+                            var3 = u_i_aM - 2;
+                        } else if (var3 >= 208) {
+                            var3 = 206;
+                        }
+
+                        if (var10 < 30) {
+                            var10 = 30;
+                        }
+
+                        if (var3 >= var10 && u_ai_N[var32] > 0) {
+                            int var45 = (var6 & 1) == 0 ? u_i_ay_g : u_i_az_g;
+                            int var46;
+                            int var47 = var46 = um_a_47(u_i_av_g, var45, var23);
+                            int var48 = var46;
+                            if ((var40 & 192) == 64) {
+                                var48 = var40 & 15;
+                                var47 = u_aai_c[var48][0];
+                                var47 = um_a_47(u_i_aw_g, var47, var23);
+                                var48 = u_aai_c[var48][1];
+                                var48 = um_a_47(u_i_aw_g, var48, var23);
+                            }
+
+                            if (!var33) {
+                                int var49 = Math.min(Math.max(var36, var37) + 4, var5);
+                                if (var31 < var49) {
+                                    u_graphics_a.setColor(var47);
+                                    u_graphics_a.fillRect(var31, var10, var49 - var31, var8 - var10);
+                                }
+                            }
+
+                            if (!var34) {
+                                int var50 = Math.max(Math.min(var36 + var0, var37 + var1) - 4, var31);
+                                if (var5 > var50) {
+                                    u_graphics_a.setColor(var48);
+                                    u_graphics_a.fillRect(var50, var10, var5 - var50, var8 - var10);
+                                }
+                            }
+
+                            var37 = (var2 - var7 << 16) / (var10 - var8 - 1);
+                            var48 = (var35 - var9 << 16) / (var10 - var8 - 1);
+                            var2 = (var7 << 16) + (var3 - var8) * var37;
+                            var35 = (var9 << 16) + (var3 - var8) * var48;
+                            var37 <<= 1;
+                            var48 <<= 1;
+                            if (var24 + var25 < u_b_b_g) {
+                                Image[] images = u_aaimage_b[0];
+
+                                while (var3 >= var10) {
+                                    var0 = var47 = var35 >> 16;
+                                    var47 -= 22;
+                                    var47 >>= 3;
+                                    var36 = (var45 = images[var47].getWidth()) - var0;
+                                    var8 = (var2 >> 16) - (var36 >> 1);
+                                    var36 = u_as_e_g[var47] * var24;
+                                    var8 += var36;
+                                    var45 -= var36 + u_as_e_g[var47] * var25;
+                                    int var52;
+                                    if ((var52 = var8 - u_ai_M[var32]) < 0) {
+                                        var45 += var52;
+                                        var36 -= var52;
+                                        var8 = u_ai_M[var32];
+                                    }
+
+                                    if ((var52 = u_ai_M[var32] + u_ai_N[var32] - (var8 + var45)) < 0) {
+                                        var45 += var52;
+                                    }
+
+                                    if (var45 > 0) {
+                                        u_graphics_a.drawRegion(images[var47], var36, 0, var45, 2, 0, var8, var3, 20);
+                                    }
+
+                                    var3 -= 2;
+                                    var2 -= var37;
+                                    var35 -= var48;
+                                }
+
+                                u_i_aM = var3 + 2;
+                            } else {
+                                u_i_aM = var10;
+                            }
+                        }
+                    }
+                }
+
+                if (++var6 >= u_i_m_g) {
+                    var6 = 0;
+                }
+
+                if ((var40 & 32) != 0) {
+                    var28 = 0;
+                }
+            } else if (++var6 >= u_i_m_g) {
+                var6 = 0;
+            }
+        }
+
+        u_ai_M[8] = var31;
+        u_ai_N[8] = var4;
+        um_n_199();
+        u_oa_c.um_a_123(UCls_a.u_ai_c, 0, 0, 0, 0);
+        var11 = UCls_a.u_ai_c[3] - UCls_a.u_ai_c[1];
+        if ((var31 = u_i_ap_g + var11) > u_i_aM) {
+            var11 = u_i_aM - u_i_ap_g;
+            var31 = u_i_aM;
+        }
+
+        if (u_ai_N[8] > 0) {
+            um_n_199();
+            if (u_i_bt > 0) {
+                u_graphics_a.setColor(u_i_at_g);
+                u_graphics_a.fillRect(0 - u_i_bs, 30 - u_i_bt, 208, u_i_bt);
+            } else if (u_i_bt < 0) {
+                u_graphics_a.setColor(u_i_aC_g);
+                u_graphics_a.fillRect(0 - u_i_bs, 208, 208, -u_i_bt);
+            }
+
+            u_graphics_a.clipRect(u_ai_M[8], 30, u_ai_N[8], 178);
+            if (var11 > 0) {
+                um_n_199();
+                u_graphics_a.setColor(u_i_at_g);
+                u_graphics_a.fillRect(0, 30, 208, u_i_ap_g + var11 - 30);
+                u_graphics_a.clipRect(0, u_i_ap_g, 208, var11);
+                u_oa_c.um_a_94(u_graphics_a, 0, 0 - UCls_a.u_ai_c[0], u_i_ap_g + 150, 0);
+                u_graphics_a.setClip(u_ai_M[8], 30, u_ai_N[8], 178);
+            }
+
+            if (var31 < u_i_aM) {
+                u_graphics_a.setColor(u_i_av_g);
+                u_graphics_a.fillRect(0 - u_i_bs, var31, 208, u_i_aM - var31);
+            }
+        }
+
+        if (u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6)) {
+            um_a_74(u_od_c);
+            um_a_74(u_od_b_g);
+        }
+
+        um_a_74(u_od_a_g);
+
+        for (int var53 = 0; var53 < u_aod_a.length; var53++) {
+            UCls_d var54;
+            if ((var54 = u_aod_a[var53]).u_z_a_d) {
+                if ((var31 = var54.u_i_m + 1 - u_ai_J[0]) < 0) {
+                    var31 += u_i_m_g;
+                }
+
+                if ((var31 < 7 || var31 == 7 && var54.u_i_p < u_i_aj_g) && var54.um_a_41(var31)) {
+                    short var55 = u_as_f[var31];
+                    UCls_d[] var56 = u_aaod_a[var31];
+                    var6 = 0;
+                    if (var55 < var56.length) {
+                        while (var6 < var55 && var56[var6].u_i_p >= var54.u_i_p) {
+                            var6++;
+                        }
+
+                        for (int var57 = var55; var57 > var6; var57--) {
+                            var56[var57] = var56[var57 - 1];
+                        }
+
+                        var56[var6] = var54;
+                        u_as_f[var31]++;
+                    }
+                }
+            }
+        }
+
+        var23 = 0;
+        var24 = 0;
+        var25 = 0;
+        boolean var58 = false;
+        u_i_bl = (u_ai_h_g[3] - u_ai_h_g[0]) / 10;
+
+        for (int var59 = 7; var59 >= 0; var59--) {
+            um_n_199();
+            u_graphics_a.clipRect(u_ai_M[var59], 30, u_ai_N[var59], u_ai_L[var59] - 30);
+            var31 = u_ai_J[var59];
+            var5 = u_ai_h_g[var59];
+            var9 = u_ai_i_g[var59];
+            int var60 = u_ai_j[var59];
+            var1 = u_ai_K[var59];
+            if (var9 > u_i_ax_g) {
+                var7 = (var9 - u_i_ax_g << 8) / (8192 - u_i_ax_g);
+            } else {
+                var7 = 0;
+            }
+
+            if ((var31 == 0 || var31 == u_i_bV || var31 == u_i_bW) && var9 > 500) {
+                if (var31 == u_i_bV) {
+                    var27 = 65280;
+                } else {
+                    var27 = 16711680;
+                }
+
+                if (var7 > 0) {
+                    var27 = um_a_47(u_i_aw_g, var27, var7);
+                }
+
+                int var61 = u_b_b_g >> 1;
+                int var62 = u_ab_b_g[var59] & 3;
+                var8 = u_ab_b_g[var59] >> 2 & 3;
+                var0 = (u_i_j_g << 1) / u_b_b_g;
+                var62 = u_ai_h_g[var59] + (var61 - var62) * -var0;
+                int var63 = u_ai_h_g[var59] + (var61 - var8) * var0;
+                if ((var8 = u_ai_i_g[var59]) == 0) {
+                    var8 = 1;
+                }
+
+                int var64 = UCls_b.um_a_37(u_i_e_g) / var8;
+                int var65 = 104 + UCls_b.um_b_129(var62 * var64);
+                int var66 = 104 + UCls_b.um_b_129(var63 * var64);
+                var8 = u_i_i_g - UCls_b.um_b_129(u_ai_j[var59] * var64);
+                if ((var6 = UCls_b.um_b_129(u_ai_l[var59] * 30) + u_ai_i_g[var59]) == 0) {
+                    var6 = 1;
+                }
+
+                int var67 = UCls_b.um_a_37(u_i_e_g) / var6;
+                int var68 = 104 + UCls_b.um_b_129(var62 * var67);
+                var10 = 104 + UCls_b.um_b_129(var63 * var67);
+                var6 = u_i_i_g - UCls_b.um_b_129(u_ai_j[var59] * var67);
+                u_graphics_a.setColor(var27);
+                u_graphics_a.fillTriangle(var65, var8, var68, var6, var10, var6);
+                u_graphics_a.fillTriangle(var65, var8, var10, var6, var66, var8);
+            }
+
+            if (var31 == 0 && var9 > 500) {
+                int var69 = var60 + 800;
+                int var70;
+                int var71 = (var70 = u_ai_O[var59]) + u_ai_Q[var59];
+                var8 = u_i_i_g - (var69 * var1 >> 12);
+                u_graphics_a.setColor(0);
+                u_graphics_a.drawLine(var70, var8, var70, u_ai_P[var59]);
+                u_graphics_a.drawLine(var71, var8, var71, u_ai_P[var59]);
+            }
+
+            int var72;
+            if ((var72 = u_ab_d_g[var31]) != 0 && (var72 & 192) == 192) {
+                int var73;
+                int var74;
+                if (var59 == 0) {
+                    var73 = 0 - u_i_bs;
+                    var74 = 208 - u_i_bs;
+                    var8 = 30;
+                } else {
+                    var74 = (var73 = u_ai_O[var59]) + u_ai_Q[var59];
+                    var8 = u_i_i_g - ((var60 + u_i_aZ) * var1 >> 12);
+                }
+
+                if (var58) {
+                    int var75;
+                    if ((var31 & 1) == 0) {
+                        var27 = u_i_aS;
+                        var75 = u_i_aT;
+                    } else {
+                        var27 = u_i_aU;
+                        var75 = u_i_aV;
+                    }
+
+                    if (var7 > 0) {
+                        var27 = um_a_47(u_i_aw_g, var27, var7);
+                        var75 = um_a_47(u_i_aw_g, var75, var7);
+                    }
+
+                    var6 = u_ai_P[var59 + 1];
+                    u_graphics_a.setColor(var75);
+                    um_a_51(var73, var8, var74 - var73, var25 - var8);
+                    u_graphics_a.setColor(var27);
+                    um_a_51(var73, var25, var23 - var73, var6 - var25);
+                    um_a_51(var24, var25, var74 - var24, var6 - var25);
+                }
+
+                var23 = var73;
+                var24 = var74;
+                var25 = var8;
+                var58 = true;
+                if ((var72 & 16) != 0) {
+                    int var76 = (var74 - var73) * u_i_aX >> 10;
+                    int var77 = u_ai_P[var59];
+                    var6 = var8 - (var77 - var8) * u_i_aY / u_i_aZ;
+                    var27 = u_i_aW;
+                    if (var7 > 0) {
+                        var27 = um_a_47(u_i_aw_g, var27, var7);
+                    }
+
+                    u_graphics_a.setColor(var27);
+                    um_a_51(var73 - var76, var6, var76, var77 - var6);
+                    um_a_51(var74, var6, var76, var77 - var6);
+                    um_a_51(var73, var6, var74 - var73, var8 - var6);
+                    var58 = false;
+                }
+            }
+
+            var72 = u_as_b_g[var31];
+
+            for (int var78 = 0; var78 < 2; var78++) {
+                if (var78 == 1) {
+                    var72 = (byte)(u_as_c_g[var31]);
+                }
+
+                if (var72 != 0 && var9 > 500) {
+                    if ((var72 & '\uf000') == 12288 && var59 != 0 && var59 < 15) {
+                        boolean var79 = (var72 & 2048) != 0;
+                        var30 = var72 & 2047;
+                        var27 = 0;
+
+                        for (int var80 = 0; var80 < u_ab_h_g[var30]; var80++) {
+                            short[] shorts;
+                            if ((shorts = u_aaas_a[var30][var80])[0] == 0) {
+                                var27 = shorts[3] + (shorts[2] << 8) + (shorts[1] << 16);
+                                if (var7 != 0) {
+                                    var27 = um_a_47(u_i_aw_g, var27, var7);
+                                }
+                            } else if (shorts[0] == 1) {
+                                int var82;
+                                int var83;
+                                if (var79) {
+                                    var82 = (var83 = -shorts[1] + var5) - shorts[3];
+                                } else {
+                                    var83 = (var82 = shorts[1] + var5) + shorts[3];
+                                }
+
+                                var8 = (var6 = shorts[2] + var60) + shorts[4];
+                                var82 = 104 + (var82 * var1 >> 12);
+                                var83 = 104 + (var83 * var1 >> 12);
+                                var8 = u_i_i_g - (var8 * var1 >> 12);
+                                var6 = u_i_i_g - (var6 * var1 >> 12);
+                                u_graphics_a.setColor(var27);
+                                um_a_51(var82, var8, var83 - var82, var6 - var8);
+                            } else if (shorts[0] == 2) {
+                                int var84 = var59 + (shorts[2] >> 14);
+                                int var85 = var59 + (shorts[4] >> 14);
+                                int var86 = var59 + (shorts[6] >> 14);
+                                if (var84 < 8 && var85 < 8 && var86 < 8) {
+                                    var2 = u_ai_K[var84];
+                                    var3 = u_ai_K[var85];
+                                    int var87 = u_ai_K[var86];
+                                    if (var2 != 0 && var3 != 0 && var87 != 0) {
+                                        var8 = (shorts[2] & 8191) + u_ai_j[var84];
+                                        var6 = (shorts[4] & 8191) + u_ai_j[var85];
+                                        int var88 = (shorts[6] & 8191) + u_ai_j[var86];
+                                        int var89;
+                                        if (var79) {
+                                            var89 = -shorts[1] + u_ai_h_g[var84];
+                                            var84 = -shorts[3] + u_ai_h_g[var85];
+                                            var85 = -shorts[5] + u_ai_h_g[var86];
+                                        } else {
+                                            var89 = shorts[1] + u_ai_h_g[var84];
+                                            var84 = shorts[3] + u_ai_h_g[var85];
+                                            var85 = shorts[5] + u_ai_h_g[var86];
+                                        }
+
+                                        var89 = 104 + (var89 * var2 >> 12);
+                                        var84 = 104 + (var84 * var3 >> 12);
+                                        var85 = 104 + (var85 * var87 >> 12);
+                                        var8 = u_i_i_g - (var8 * var2 >> 12);
+                                        var6 = u_i_i_g - (var6 * var3 >> 12);
+                                        var88 = u_i_i_g - (var88 * var87 >> 12);
+                                        u_graphics_a.setColor(var27);
+                                        um_a_55(var89, var8, var84, var6, var85, var88);
+                                    }
+                                }
+                            } else if (shorts[0] == 3) {
+                                int var90 = var59 + (shorts[2] >> 14);
+                                int var91 = var59 + (shorts[4] >> 14);
+                                if (var90 <= 8 && var91 <= 8) {
+                                    var2 = u_ai_K[var90];
+                                    var3 = u_ai_K[var91];
+                                    if (var2 != 0 && var3 != 0) {
+                                        var8 = (shorts[2] & 8191) + u_ai_j[var90];
+                                        var6 = (shorts[4] & 8191) + u_ai_j[var91];
+                                        int var92;
+                                        if (var79) {
+                                            var92 = -shorts[1] + u_ai_h_g[var90];
+                                            var90 = -shorts[3] + u_ai_h_g[var91];
+                                        } else {
+                                            var92 = shorts[1] + u_ai_h_g[var90];
+                                            var90 = shorts[3] + u_ai_h_g[var91];
+                                        }
+
+                                        var92 = 104 + (var92 * var2 >> 12);
+                                        var90 = 104 + (var90 * var3 >> 12);
+                                        var8 = u_i_i_g - (var8 * var2 >> 12);
+                                        var6 = u_i_i_g - (var6 * var3 >> 12);
+                                        u_graphics_a.setColor(var27);
+                                        u_graphics_a.drawLine(var92, var8, var90, var6);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if ((var72 & '\uf000') == 8192) {
+                        if (var59 >= 7) {
+                            continue;
+                        }
+
+                        int var93 = (var72 & 2048);
+                        var0 = var72 & 2047;
+                        int var94 = u_i_j_g + u_i_aN;
+                        var28 = u_as_h[var0];
+                        if (((var93) != 0)) {
+                            var94 = -var94 - var28;
+                        }
+
+                        var93 = var94 + var28;
+                        int var95 = 104 + ((var5 + var94) * var1 >> 12);
+                        int var96 = 104 + ((var5 + var93) * var1 >> 12);
+                        var8 = u_i_i_g - ((var60 + u_as_i[var0]) * var1 >> 12);
+                        var6 = u_i_i_g - (var60 * var1 >> 12);
+                        var2 = u_ai_K[var59 + 1];
+                        int var97 = u_ai_j[var59 + 1];
+                        int var98 = u_i_i_g - ((var97 + u_as_i[var0]) * var2 >> 12);
+                        var3 = u_i_i_g - (var97 * var2 >> 12);
+                        var27 = um_a_47(u_ai_R[var0], 0, u_i_aO);
+                        if (var7 != 0) {
+                            var27 = um_a_47(u_i_aw_g, var27, var7);
+                        }
+
+                        u_graphics_a.setColor(var27);
+                        um_a_51(var95, var8, var96 - var95, var6 - var8);
+                        int var99 = 104 + ((u_ai_h_g[var59 + 1] + var93) * var2 >> 12);
+                        var10 = 104 + ((u_ai_h_g[var59 + 1] + var94) * var2 >> 12);
+                        if (var99 > var96) {
+                            var27 = um_a_47(u_ai_R[var0], 16777215, u_i_aQ);
+                            if (var7 != 0) {
+                                var27 = um_a_47(u_i_aw_g, var27, var7);
+                            }
+
+                            u_graphics_a.setColor(var27);
+                            um_a_55(var96, var8, var99, var98, var96, var6);
+                            um_a_55(var99, var98, var96, var6, var99, var3);
+                        } else {
+                            var27 = um_a_47(u_ai_R[var0], 0, u_i_aP);
+                            if (var7 != 0) {
+                                var27 = um_a_47(u_i_aw_g, var27, var7);
+                            }
+
+                            u_graphics_a.setColor(var27);
+                            um_a_55(var10, var98, var95, var8, var10, var3);
+                            um_a_55(var95, var8, var10, var3, var95, var6);
+                        }
+                    }
+
+                    if (u_z_g_g && (var72 & '\uf000') == 4096) {
+                        boolean var100 = (var72 & 2048) != 0;
+                        var10 = var72 & 2047;
+                        int var101 = u_as_a_g[var10];
+                        if ((var10 = u_ab_c_g[var10] & 255) == 1 && u_i_n_g == 0) {
+                            continue;
+                        }
+
+                        var101 += var5;
+                        int var102 = u_ai_d_g[var10] + var60;
+                        var2 = Math.min(4096, (640 + u_i_af_g << 12) / var9);
+                        var101 = 104 + (var101 * var1 >> 12);
+                        var8 = u_i_i_g - (var102 * var1 >> 12);
+                        int var103 = um_b_129(var72 & 2047);
+                        if (u_ai_f_g[var103] == 0) {
+                            um_a_52(var10 + 16, var2, var101, var8, var100 ? 1 : 0);
+                        }
+                    }
+
+                    if (u_z_h_g && (var72 & '\uf000') == 16384) {
+                        boolean var104 = (var72 & 2048) != 0;
+                        var10 = var72 & 2047;
+                        int var105 = u_as_a_g[var10];
+                        var10 = u_ab_c_g[var10] & 255;
+                        var105 += var5;
+                        int var106 = u_ai_d_g[var10] + var60;
+                        var2 = Math.min(4096, (640 + u_i_af_g << 12) / var9);
+                        var105 = 104 + (var105 * var1 >> 12);
+                        var8 = u_i_i_g - (var106 * var1 >> 12);
+                        int var107 = um_c_146(var72 & 2047);
+                        if (u_ai_g_g[var107] == 0) {
+                            um_a_52(var10 + 16, var2, var105, var8, var104 ? 1 : 0);
+                        }
+                    }
+                }
+            }
+
+            if (var59 <= 12) {
+                Object obj = null;
+                short var109 = 0;
+                obj = u_aaod_a[var59];
+                var109 = u_as_f[var59];
+
+                for (int var110 = 0; var110 < var109; var110++) {
+                    ((UCls_d)((Object[])obj)[var110]).um_b_126();
+                }
+            }
+        }
+
+        um_n_199();
+        if (u_od_a_g.u_i_f_d > 1 || (u_od_a_g.um_b_131(2) || u_od_a_g.um_b_131(1)) && u_od_a_g.u_i_g_d != 0) {
+            um_n_199();
+            short var111 = 176;
+            int var112 = 206;
+            int var113 = 31;
+            int var114 = 1;
+            u_graphics_a.clipRect(1 - u_i_bs, 31 - u_i_bt, 206, 176);
+
+            for (int var115 = 0; var115 < 55; var115++) {
+                var114 = UCls_b.u_as_a_b[512 - u_aai_d[var115][0] & 2047] << 4;
+                var113 = UCls_b.u_as_a_b[u_aai_d[var115][0] & 2047] << 4;
+                var112 = (60 - u_i_as_g + u_aai_d[var115][1]) / 10;
+                if (u_aai_d[var115][0] >= 624 && u_aai_d[var115][0] <= 1416) {
+                    u_graphics_a.setColor(u_i_aA_g);
+                } else {
+                    u_graphics_a.setColor(u_i_aB_g);
+                }
+
+                u_graphics_a.drawLine(
+                    104 + (var114 * 20 >> 12), 114 + u_i_as_g + (var113 * 20 >> 12), 104 + u_i_bl + (var114 * var112 >> 12), 114 + u_i_as_g + (var113 * var112 >> 12)
+                );
+            }
+        }
+    }
+
+    private static void um_a_74(UCls_d var0) {
+        if (var0.u_z_a_d) {
+            int var1;
+            if ((var1 = var0.u_i_m - u_ai_J[0]) < 0) {
+                var1 += u_i_m_g;
+            }
+
+            if ((var1 < 7 || var1 == 7 && var0.u_i_p < u_i_aj_g) && var0.um_a_41(var1)) {
+                short var2 = u_as_f[var1];
+                UCls_d[] var3 = u_aaod_a[var1];
+                int var4 = 0;
+                if (var2 < var3.length) {
+                    while (var4 < var2 && var3[var4].u_i_p >= var0.u_i_p) {
+                        var4++;
+                    }
+
+                    for (int var5 = var2; var5 > var4; var5--) {
+                        var3[var5] = var3[var5 - 1];
+                    }
+
+                    var3[var4] = var0;
+                    u_as_f[var1]++;
+                }
+
+                if (var0.u_i_a_d == 0 || var0.u_i_a_d == 4) {
+                    u_aaod_b[var1][u_as_g[var1]] = var0;
+                    u_as_g[var1]++;
+                }
+            }
+        }
+    }
+
+    private static void um_v_216() {
+        if (u_z_G) {
+            u_i_u_g = u_i_n_g;
+        }
+
+        u_i_e_g = 128;
+        u_i_ae_g = 280;
+        u_i_as_g = 0;
+        u_z_O = false;
+        u_z_c_g = false;
+
+        for (int var0 = 0; var0 < 2; var0++) {
+            u_aod_b[var0].u_z_a_d = false;
+        }
+
+        if (u_z_E && u_i_b_g != 3) {
+            u_od_c.u_z_a_d = false;
+            u_od_b_g.u_z_a_d = false;
+        }
+
+        if (u_i_b_g != 1 && u_i_b_g != 0 && u_i_b_g != 6) {
+            u_od_a_g.um_a_51(0, u_i_m_g - 12, 512, 0);
+        } else if (u_i_b_g == 1) {
+            if (u_i_u_g >= 2) {
+                u_od_a_g.um_a_51(0, u_i_m_g - 12, 1023, 0);
+            } else if (u_i_u_g == 1) {
+                u_od_a_g.um_a_51(0, u_i_m_g - 12, 1023, 0);
+            } else if (u_i_u_g == 0) {
+                u_od_a_g.um_a_51(0, u_i_m_g - 2, 512, 0);
+            }
+        } else {
+            u_od_a_g.um_a_51(0, u_i_m_g - 12, 1023, 0);
+        }
+
+        u_od_a_g.u_i_j_d = 0;
+        u_od_a_g.u_i_k_d = 0;
+        u_od_a_g.u_z_a_d = true;
+        UCls_d.u_i_v = 0;
+        UCls_d.u_i_y = -1;
+        u_i_ag_g = 0;
+        u_i_ah_g = 0;
+        u_i_ai_g = u_od_a_g.u_i_m;
+        u_i_aj_g = u_od_a_g.u_i_p - 640;
+        u_i_ak_g = u_od_a_g.u_i_o;
+        u_i_al_g = 0;
+        u_i_f_g = 0;
+        u_i_g_g = 0;
+        if (u_i_aj_g < 0) {
+            u_i_aj_g += 1024;
+            if (--u_i_ai_g < 0) {
+                u_i_ai_g = u_i_ai_g + u_i_m_g;
+            }
+        }
+
+        u_i_i_g = 138;
+        u_i_S_g = 1024;
+        u_i_c_g = 0;
+        u_i_be = 0;
+        u_i_bf = 0;
+        u_i_bg = 0;
+        u_z_d_g = false;
+        u_i_ak_g = u_od_a_g.u_i_o;
+
+        for (int var1 = 0; var1 < 5; var1++) {
+            if (var1 < 3) {
+                UCls_d.u_aai_a_d[var1][1] = 30 * u_i_aG >> 7;
+            } else {
+                UCls_d.u_aai_a_d[var1][1] = 20 * u_i_aG >> 7;
+            }
+
+            UCls_d.u_aai_a_d[var1][0] = UCls_d.u_aai_a_d[var1][1];
+        }
+
+        if (u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6)) {
+            UCls_d.um_e_165();
+        }
+
+        if (u_i_b_g == 4) {
+            u_i_p_g = 1;
+        } else if (u_i_b_g == 3) {
+            u_i_p_g = 0;
+        } else {
+            u_i_p_g = u_i_u_g;
+        }
+
+        u_i_by = u_i_p_g;
+        um_W_32();
+        u_j_g = 0L;
+
+        for (int var2 = 0; var2 < u_ai_a_g.length; var2++) {
+            u_ai_a_g[var2] = 0;
+        }
+
+        u_od_a_g.u_i_f_d = 0;
+        UCls_d.u_i_x = 1;
+        if (u_i_b_g == 4) {
+            u_i_bj = 20;
+        }
+
+        if (u_i_b_g == 3 || u_i_b_g == 4 || u_i_b_g == 2 || u_i_b_g == 5) {
+            u_od_a_g.um_a_51(0, u_i_m_g - 2, 1023, 0);
+            u_od_a_g.u_i_g_d = 68266;
+            u_j_h = 0L;
+            u_od_a_g.u_i_f_d = 0;
+        }
+
+        u_i_bd = 0;
+        u_z_x = false;
+
+        for (int var3 = 0; var3 < 1; var3++) {
+            u_ai_B[var3] = 0;
+        }
+
+        u_i_Z_g = 0;
+        u_i_aa_g = 0;
+        u_i_ap_g = u_i_ao_g;
+        UCls_d.um_c_144();
+        u_i_ab_g = 0;
+        u_z_y = false;
+        u_i_T_g = u_i_S_g;
+        u_i_V_g = u_i_S_g;
+        u_i_U_g = u_i_S_g;
+        u_i_W_g = u_i_p_g;
+        u_i_Y_g = UIfc_c.u_i_a_c;
+        u_i_af_g = 0;
+        um_m_198();
+        u_i_q_g = 0;
+        u_i_h_g = 0;
+        u_i_am_g = 0;
+        UCls_d.u_i_w = 0;
+        UCls_d.u_i_A = 0;
+        u_z_e_g = false;
+        u_i_bV = -1;
+        u_i_bW = -1;
+        u_i_ca = 0;
+    }
+
+    private static void um_j_191(int var0) {
+        u_aaj_a[var0][0] = System.currentTimeMillis();
+    }
+
+    private static void um_k_194(int var0) {
+        long var1 = System.currentTimeMillis();
+        u_aaj_a[var0][1] = u_aaj_a[var0][1] + (var1 - u_aaj_a[var0][0]);
+    }
+
+    private static void um_x_220() throws Exception {
+        um_j_191(3);
+        if ((u_i_bP != u_i_b_g || u_i_bQ != u_i_bT && u_i_b_g == 1) && u_i_a_g >= 100) {
+            u_i_bP = u_i_b_g;
+            String text = null;
+            switch (u_i_b_g) {
+                case 0:
+                    text = "Game mode: NORMAL";
+                    break;
+                case 1:
+                    u_i_bQ = u_i_bT;
+                    text = "Game mode: CHALLENGE\t\t";
+                    break;
+                case 2:
+                    text = "Game mode: DRAG RACE";
+                    break;
+                case 3:
+                    text = "Game mode: TIME ATTACK";
+                    break;
+                case 4:
+                    text = "Game mode: DUEL";
+                    break;
+                case 5:
+                    text = "Game mode: FREE RIDE";
+            }
+
+            if (text != null) {
+                System.out.println(text);
+            }
+        }
+
+        int var1 = 0;
+        int var2 = 0;
+        int var3 = 0;
+        if (u_z_n_g) {
+            u_i_L_g = 273;
+        } else {
+            u_i_L_g = (u_i_H_g << 12) / 1000;
+        }
+
+        if (u_i_a_g >= 100 && (u_z_n_g || u_ab_a_g[18] > 0)) {
+            if (u_z_n_g && u_z_c_g) {
+                u_i_ce = 0;
+            }
+
+            UCls_b.um_f_174(0);
+            UCls_b.um_i_188(0);
+            if (u_i_b_g != 2 && u_i_b_g != 3 && u_i_b_g != 4 && u_i_b_g != 5 && u_i_b_g != 6 || u_i_a_g != 100 || !u_z_c_g || u_i_cd <= 2) {
+                u_i_K_g = u_i_a_g;
+                u_z_o = true;
+                um_d_160(44);
+            }
+
+            um_d_157();
+        }
+
+        switch (u_i_a_g) {
+            case 0:
+                if (u_b_a_g == 0) {
+                    u_graphics_a.setColor(0);
+                    u_graphics_a.fillRect(0, 0, 208, 208);
+                    um_a_58(-1, -1, false);
+                    if (UCls_b.u_ai_a_b[0] < 6) {
+                        UCls_b.um_c_144();
+                    }
+
+                    u_b_a_g++;
+                } else if (u_b_a_g == 1) {
+                    u_b_a_g++;
+                } else if (u_b_a_g == 2) {
+                    if (!UCls_b.um_a_41(0)) {
+                        u_b_a_g++;
+                    }
+                } else if (u_b_a_g > 2) {
+                    u_i_a_g = -1;
+                }
+                break;
+            case 1:
+                u_graphics_a.setColor(0);
+                u_graphics_a.fillRect(0, 0, 208, 208);
+                u_aimage_b_g = new Image[20];
+                if (u_b_a_g == 1) {
+                    um_h_183();
+                    UCls_b.um_a_78("/4");
+                    u_image_b_g = UCls_b.um_a_39(0);
+                    UCls_b.um_a_34();
+                    u_j_f = 0L;
+                    um_d_160(2);
+                }
+
+                u_b_a_g++;
+                break;
+            case 2:
+                var1 = u_image_b_g.getWidth();
+                var2 = u_image_b_g.getHeight() >> 1;
+                um_b_136(0, 0, 208, 208);
+                u_graphics_a.setColor(16777215);
+                um_a_51(0, 0, 208, 208);
+                um_b_136(208 - var1 >> 1, 208 - var2 >> 1, var1, var2);
+                if (!u_z_q) {
+                    u_graphics_a.drawImage(u_image_b_g, 208 - var1 >> 1, 208 - var2 >> 1, 20);
+                } else {
+                    u_graphics_a.drawImage(u_image_b_g, 208 - var1 >> 1, (208 - var2 >> 1) - var2, 20);
+                }
+
+                switch (u_i_ac_g) {
+                    case 1:
+                        um_R_27();
+                        InGamePromotion.um_a_104(GloftSORA.u_gloftSORA_a, GloftSORA.u_og_a, 208, 208);
+                        break;
+                    case 2:
+                        UCls_b.um_a_78("/1");
+                        break;
+                    case 3:
+                        UCls_b.um_a_48(0, -1, -1);
+                        break;
+                    case 4:
+                        um_j_190();
+                        UCls_b.um_a_34();
+                        break;
+                    case 5:
+                        UCls_b.um_a_78("/3");
+                        break;
+                    case 6:
+                        UCls_b.um_c_147(2);
+                        if (u_str_h_g == null || u_str_i_g == null) {
+                            u_str_h_g = (u_str_h_g = UCls_b.um_a_38(10)).toUpperCase();
+                            u_str_i_g = (u_str_i_g = UCls_b.um_a_38(11)).toUpperCase();
+                        }
+
+                        UCls_b.um_a_34();
+                    case 7:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    default:
+                        break;
+                    case 8:
+                        UCls_b.um_a_78("/5");
+                        u_aoa_a[37] = um_a_69(37, true, 0, -1);
+                        break;
+                    case 9:
+                        um_b_134(0, 0);
+                        u_aoa_b[0].um_a_51(1, 0, -1, -1);
+                        u_aoa_b[0].um_a_51(2, 0, -1, -1);
+                        u_aoa_b[0].um_a_51(3, 0, -1, -1);
+                        u_aoa_b[0].um_a_34();
+                }
+
+                u_j_f = u_j_f + u_i_L_g;
+                if (u_i_ac_g <= 13) {
+                    u_i_ac_g++;
+                } else if (u_j_f > 12288L) {
+                    if (!u_z_q) {
+                        u_z_q = true;
+                        u_j_f = 0L;
+                    } else {
+                        u_str_a_g = UCls_b.um_a_38(9);
+                        um_a_44(12, 51);
+                        u_image_b_g = null;
+                        u_j_f = System.currentTimeMillis() + 6000L;
+                    }
+                }
+            case 3:
+            case 5:
+            case 9:
+            case 10:
+            case 11:
+            case 16:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+            case 26:
+            case 27:
+            case 28:
+            case 29:
+            case 30:
+            case 31:
+            case 32:
+            case 33:
+            case 34:
+            case 35:
+            case 36:
+            case 37:
+            case 38:
+            case 39:
+            case 48:
+            case 49:
+            case 50:
+            case 53:
+            case 54:
+            case 55:
+            case 56:
+            case 58:
+            case 63:
+            case 64:
+            case 70:
+            case 71:
+            case 72:
+            case 73:
+            case 74:
+            case 75:
+            case 80:
+            case 81:
+            case 82:
+            case 83:
+            case 84:
+            case 86:
+            case 87:
+            case 88:
+            case 89:
+            case 90:
+            case 91:
+            case 92:
+            case 93:
+            case 94:
+            case 96:
+            case 97:
+            case 98:
+            case 102:
+            default:
+                break;
+            case 4:
+            case 7:
+                (u_ab_f_g = new byte[20])[0] = 0;
+                u_ab_f_g[11] = 21;
+                u_ab_f_g[12] = 32;
+                u_ab_f_g[13] = 23;
+                u_ab_f_g[14] = 24;
+                u_ab_f_g[15] = 25;
+                u_ab_f_g[3] = 21;
+                u_ab_f_g[5] = 23;
+                u_ab_f_g[6] = 25;
+                u_ab_f_g[7] = 24;
+                u_ab_f_g[9] = 32;
+                u_ab_f_g[16] = 0;
+                u_ab_f_g[18] = 25;
+                u_ab_f_g[19] = 26;
+                um_k_193();
+                InGamePromotion.um_a_79(u_str_a_g, 0);
+                u_z_r = false;
+                um_i_187();
+                um_d_160(6);
+                break;
+            case 6:
+            case 8:
+                byte var4 = 0;
+
+                for (int var5 = 0; var5 != u_ab_f_g.length; var5++) {
+                    if (u_ab_a_g[var5] < 0) {
+                        var4 = u_ab_f_g[var5];
+                    }
+                }
+
+                InGamePromotion.um_a_93(u_graphics_a);
+                if (InGamePromotion.um_a_41(var4)) {
+                    u_ab_f_g = null;
+                    um_a_44(12, 18);
+                }
+                break;
+            case 12:
+                u_graphics_a.setColor(16755200);
+                u_graphics_a.setClip(0, 0, 208, 208);
+                u_graphics_a.fillRect(0, 0, 208, 208);
+                UCls_b.um_c_144();
+                if (u_b_a_g == 0) {
+                    if (u_i_J_g != 51) {
+                        um_G_13();
+                    } else {
+                        u_graphics_a.setColor(0);
+                        u_graphics_a.setClip(0, 0, 208, 208);
+                        u_graphics_a.fillRect(0, 0, 208, 208);
+                    }
+
+                    u_b_a_g = 1;
+                } else if (u_b_a_g == 1) {
+                    if (u_i_J_g != 51) {
+                        um_G_13();
+                    } else {
+                        u_graphics_a.setColor(0);
+                        u_graphics_a.setClip(0, 0, 208, 208);
+                        u_graphics_a.fillRect(0, 0, 208, 208);
+                    }
+
+                    u_i_ad_g = 0;
+                    u_b_a_g++;
+                } else if (u_b_a_g == 2) {
+                    if (u_i_J_g != 51) {
+                        um_c_152(104, 190, u_i_ac_g, u_i_J_g == 59 ? 30 : 21);
+                    } else {
+                        u_graphics_a.setColor(0);
+                        u_graphics_a.setClip(0, 0, 208, 208);
+                        u_graphics_a.fillRect(0, 0, 208, 208);
+                        u_aoa_b[0].um_a_40(1);
+                        if ((u_i_bR = u_i_bR + u_i_L_g) < 6144) {
+                            u_aoa_b[0].um_a_98(u_graphics_a, u_str_h_g, 104, 104, 3);
+                        } else {
+                            u_aoa_b[0].um_a_98(u_graphics_a, u_str_i_g, 104, 104, 3);
+                        }
+                    }
+
+                    if (u_z_A) {
+                        if (um_d_158() && System.currentTimeMillis() >= u_j_f && u_i_bR >= 12288) {
+                            um_d_157();
+                            um_f_171();
+                            u_j_f = 0L;
+                        }
+                    } else if (um_b_127()) {
+                        if (u_i_J_g == 59) {
+                            if ((u_z_u || !um_a_106(true)) && (!u_z_u || !um_b_142(true))) {
+                                break;
+                            }
+                        } else if (u_i_J_g != 51 && u_i_J_g != 20) {
+                            UCls_b.um_a_49(0, 0, 1);
+                        }
+
+                        if (u_i_J_g != 51) {
+                            u_z_t = true;
+                        }
+
+                        um_d_157();
+                        um_f_171();
+                        u_aoa_a[8].um_a_51(0, 0, -1, -1);
+                        u_aoa_a[8].um_a_34();
+                    }
+                }
+                break;
+            case 13:
+                UCls_b.um_c_144();
+                if (u_b_a_g == 0) {
+                    um_G_13();
+                    u_b_a_g = 1;
+                } else if (u_b_a_g == 1) {
+                    um_G_13();
+                    u_i_ad_g = 0;
+                    u_b_a_g++;
+                } else if (u_b_a_g == 2) {
+                    if (u_z_b_g) {
+                        System.gc();
+                        u_i_ac_g = 0;
+                        u_i_ad_g = 0;
+                        u_z_b_g = false;
+                    }
+
+                    um_c_152(104, 190, u_i_ac_g, 14);
+                    if (um_a_106(false)) {
+                        um_d_157();
+                        um_f_171();
+                    }
+                }
+                break;
+            case 14:
+                UCls_b.um_c_144();
+                if (u_b_a_g == 0) {
+                    um_G_13();
+                    u_b_a_g = 1;
+                } else if (u_b_a_g == 1) {
+                    um_G_13();
+                    u_i_ad_g = 0;
+                    u_b_a_g++;
+                } else if (u_b_a_g == 2) {
+                    if (u_z_b_g) {
+                        System.gc();
+                        u_i_ac_g = 0;
+                        u_i_ad_g = 0;
+                        u_z_b_g = false;
+                    }
+
+                    um_c_152(104, 190, u_i_ac_g, 9);
+                    if (um_b_142(false)) {
+                        um_d_157();
+                        um_f_171();
+                    }
+                }
+                break;
+            case 15:
+                u_oa_b = null;
+                um_G_13();
+                um_k_193();
+                um_f_171();
+                break;
+            case 17:
+                um_b_136(0, 0, 208, 208);
+                if (u_i_G_g % 8 == 0 || u_i_G_g % 8 == 4 || u_z_b_g) {
+                    int[] ints = new int[4];
+                    u_oa_b.um_a_123(ints, 0, 0, 0, 0);
+                    u_oa_b.um_a_94(u_graphics_a, 0, -ints[0], -ints[1], 0);
+                }
+
+                if (u_i_G_g % 8 == 0 || u_z_b_g) {
+                    u_aoa_b[0].um_a_40(2);
+                    um_a_53(19, 0, 104, 158, 33);
+                }
+
+                if (u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+                    if (u_oa_b != null) {
+                        u_oa_b.um_b_126();
+                        u_oa_b = null;
+                    }
+
+                    um_d_160(18);
+                    um_d_157();
+                }
+
+                u_z_b_g = false;
+                break;
+            case 18:
+                try {
+                    um_n_201(0);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                break;
+            case 40:
+                if (u_z_u && u_i_b_g == 0) {
+                    u_i_bk = u_i_dn;
+                    u_z_g_g = true;
+                    u_z_h_g = true;
+                    u_z_F = false;
+                    u_z_E = true;
+                    u_i_n_g = 5;
+                    u_i_b_g = 0;
+                } else {
+                    label1362: {
+                        if (u_i_b_g != 3) {
+                            if (u_i_b_g == 1) {
+                                u_i_bk = 0;
+                                u_z_g_g = true;
+                                u_z_h_g = true;
+                                u_z_F = false;
+                                u_z_E = true;
+                                u_i_n_g = 5;
+                                u_i_b_g = 1;
+                                break label1362;
+                            }
+
+                            if (u_i_b_g == 6) {
+                                u_i_bk = 0;
+                                u_z_g_g = true;
+                                u_z_h_g = true;
+                                u_z_F = false;
+                                u_z_E = true;
+                                u_i_n_g = 5;
+                                u_i_b_g = 6;
+                                break label1362;
+                            }
+                        }
+
+                        u_i_bk = 0;
+                        u_z_g_g = true;
+                        u_z_h_g = true;
+                        u_z_F = false;
+                        u_z_E = false;
+                        u_i_n_g = 0;
+                    }
+                }
+
+                if (u_i_b_g != 1) {
+                    um_B_3();
+                }
+
+                if (UCls_b.u_ai_a_b[0] == 0 || !UCls_b.um_a_41(0)) {
+                    UCls_b.um_f_174(0);
+                }
+
+                u_ab_g_g[1] = (byte)u_i_bY;
+                u_ab_g_g[0] = (byte)u_i_w_g;
+                u_ab_g_g[2] = 0;
+                u_ab_g_g[5] = (byte)((u_ab_g_g[5] + 1) % 3);
+                byte var8 = u_ab_g_g[1];
+                byte var9 = u_ab_g_g[2];
+                u_ai_y[0] = u_aaai_a[var8][var9][6];
+                u_ai_y[1] = u_aaai_a[var8][var9][7];
+                u_ai_y[2] = u_aaai_a[var8][var9][8];
+                if (u_i_bk <= 0) {
+                    u_i_bk = u_aaai_a[var8][var9][9];
+                }
+
+                u_i_aG = u_aaai_a[var8][var9][5];
+                u_str_d_g = UCls_b.um_a_38(u_aai_a_g[var8][1]);
+                u_ai_Z = new int[u_i_bk];
+                u_i_cb = 0;
+                um_G_13();
+                u_i_ad_g = 0;
+                um_a_44(15, 41);
+                break;
+            case 41:
+                UCls_b.um_c_144();
+                if (u_z_n_g) {
+                    um_c_152(104, 190, u_i_ac_g, 23);
+                }
+
+                if (u_b_a_g == 0) {
+                    if (u_i_ad_g == 0) {
+                        um_c_152(104, 190, u_i_ac_g, 23);
+                        u_b_a_g++;
+                        u_i_ad_g = 0;
+                    }
+                } else {
+                    um_c_152(104, 190, u_i_ac_g, 23);
+                    if (um_c_145()) {
+                        u_aoa_a[56].um_a_51(0, 0, -1, -1);
+                        u_aoa_a[56].um_a_34();
+                        um_d_160(103);
+                        u_z_l_g = true;
+                    }
+                }
+                break;
+            case 42:
+                if (u_aoa_a[37] == null) {
+                    u_graphics_a.setColor(16755200);
+                    um_a_58(-1, -1, false);
+                    um_G_13();
+                }
+
+                if (u_aoa_a[37] != null) {
+                    um_G_13();
+                }
+
+                if (u_b_a_g == 1) {
+                    um_l_196();
+                    if (u_aoa_a[37] == null) {
+                        UCls_b.um_a_78("/5");
+                        um_a_67(37, true);
+                        UCls_b.um_a_34();
+                    }
+
+                    u_str_d_g = null;
+                    if (u_i_J_g == 40) {
+                        um_d_160(40);
+                        u_i_J_g = -1;
+                        UCls_b.um_a_78("/3");
+                        UCls_b.um_c_147(0);
+                        UCls_b.um_a_34();
+                    } else if (!u_z_c_g) {
+                        um_a_44(12, 18);
+                    } else {
+                        um_a_44(12, 59);
+                    }
+
+                    if (u_aoa_a[37] == null) {
+                        UCls_b.um_a_78("/5");
+                        um_a_67(37, true);
+                        u_aoa_a[37].um_a_34();
+                    }
+                } else if (!UCls_b.um_a_41(0)) {
+                    u_b_a_g++;
+                }
+                break;
+            case 43:
+                um_A_1();
+                um_a_58(-1, -1, false);
+                if (u_z_n_g) {
+                    um_d_160(44);
+                    um_d_157();
+                } else {
+                    um_d_160(u_i_K_g);
+                    um_d_157();
+                }
+                break;
+            case 44:
+                um_z_224();
+                break;
+            case 45:
+                um_a_58(17, 16, false);
+                if (u_z_b_g) {
+                    if (u_z_n_g || u_z_o) {
+                        um_u_214();
+                        um_o_202();
+                    }
+
+                    u_ai_x[1] = 0;
+                    u_az_a_g[1] = true;
+                    u_z_b_g = false;
+                }
+
+                if (u_az_a_g[1]) {
+                    um_b_136(0, 0, 208, 208);
+                    var3 = um_a_50(2, 0, 17, 16);
+                    var3 += 7;
+                    int var10 = u_ai_x[0];
+                    byte var11 = 4;
+                    u_aoa_b[0].um_a_40(1);
+                    um_a_53(11, 0, 110, var3, 3);
+                    var3 += 22;
+                    u_aoa_b[0].um_a_40(1);
+
+                    for (int var12 = 0; var12 < 2; var12++) {
+                        if (var12 == u_ai_x[1]) {
+                            u_aoa_b[0].um_a_40(2);
+                        } else {
+                            u_aoa_b[0].um_a_40(1);
+                        }
+
+                        um_a_53(var12 == 0 ? 13 : 14, 0, 104, var3 + 15 * var12, 3);
+                    }
+
+                    u_az_a_g[1] = false;
+                }
+
+                if (u_ab_a_g[19] > 0) {
+                    um_d_160(44);
+                } else {
+                    if (u_ai_x[0] == 1 && u_ai_x[1] != 0) {
+                        u_z_t = false;
+                    } else {
+                        u_z_t = true;
+                    }
+
+                    if (um_a_57(1, 2, 11, 12, true)) {
+                        u_z_t = true;
+                        if (u_ai_x[1] == 0) {
+                            um_d_160(44);
+                        } else {
+                            u_z_O = false;
+                            u_z_c_g = false;
+                            if (u_ai_x[0] == 4) {
+                                um_d_160(42);
+                            } else if (u_ai_x[0] == 5) {
+                                um_d_160(0);
+                            } else if (u_ai_x[0] == 1) {
+                                u_i_dK = 0;
+                                u_i_y_g = 0;
+                                u_i_z_g = 0;
+                                u_i_A_g = 0;
+                                u_i_dJ = 0;
+                                u_ai_Z[0] = 0;
+                                u_od_a_g.u_i_B = -1;
+                                um_v_216();
+                                um_a_58(-1, -1, false);
+                                u_i_r_g = 0;
+                                um_C_5();
+                                um_d_162(u_i_cC, u_i_v_g);
+                                if (u_i_b_g == 1) {
+                                    u_i_ca = 0;
+                                }
+
+                                um_d_160(103);
+                                u_z_l_g = true;
+                            }
+                        }
+                    }
+                }
+                break;
+            case 46:
+                if (u_z_b_g) {
+                    UCls_b.um_f_174(0);
+                    um_u_214();
+                    u_ai_x[1] = 1;
+                    u_az_a_g[1] = true;
+                    u_z_b_g = false;
+                }
+
+                if (u_az_a_g[1]) {
+                    um_b_136(0, 0, 208, 208);
+                    var3 = um_a_50(3, 0, -1, 16);
+                    var3 += 15;
+                    um_a_58(-1, 16, false);
+                    um_a_120(um_a_116(UCls_b.um_b_132(28), 0, 208), 0, 104, var3, 3);
+                    var3 += 22;
+
+                    for (int var13 = 0; var13 < 2; var13++) {
+                        if (var13 == u_ai_x[1]) {
+                            u_aoa_a[36].um_a_94(u_graphics_a, 0, 50, var3 + 2 + var13 * 15, 0);
+                            u_aoa_b[0].um_a_40(2);
+                        } else {
+                            u_aoa_b[0].um_a_40(1);
+                        }
+
+                        um_a_53(var13 == 0 ? 13 : 14, 0, 104, var3 + 15 * var13, 3);
+                    }
+
+                    u_az_a_g[1] = false;
+                }
+
+                u_z_t = u_ai_x[1] == 0;
+                if (um_a_57(1, 2, 11, 12, true)) {
+                    u_z_t = true;
+                    if (u_ai_x[1] == 0) {
+                        um_d_160(42);
+                    } else {
+                        um_v_216();
+                        um_d_160(103);
+                        u_z_l_g = true;
+                    }
+                }
+                break;
+            case 47:
+                if (u_z_b_g) {
+                    um_a_58(17, -1, false);
+                    if (u_z_o) {
+                        u_ai_x[1] = 0;
+                    }
+
+                    if (u_z_n_g || u_z_o) {
+                        um_u_214();
+                        um_o_202();
+                    }
+
+                    u_az_a_g[1] = true;
+                    u_z_b_g = false;
+                }
+
+                if (u_az_a_g[1]) {
+                    byte[] bytes = null;
+                    if (u_ai_x[1] == 0) {
+                        bytes = UCls_b.um_b_132(22);
+                    }
+
+                    bytes = um_a_116(bytes, 0, 168);
+                    var2 = 0;
+
+                    for (int var15 = 0; var15 < bytes.length; var15++) {
+                        if (bytes[var15] == 10) {
+                            var2++;
+                        }
+                    }
+
+                    u_z_b_g = true;
+                    u_z_b_g = false;
+                    um_b_136(0, 0, 208, 208);
+                    var3 = um_a_50(var2, 0, 17, -1);
+                    var3 += 7;
+                    u_aoa_b[0].um_a_40(1);
+                    um_a_53(u_ai_p[u_ai_x[0]], 0, 104, var3, 3);
+                    var3 += var2 * 15 / 2 + 15;
+                    u_aoa_b[0].um_a_40(1);
+                    um_a_118(bytes, 0, 6, var3, 6);
+                    u_az_a_g[1] = false;
+                }
+
+                int var16 = u_i_G_g % 6 - 3;
+                var1 = u_aoa_a[36].um_c_146(1);
+                var2 = u_aoa_a[36].um_b_129(0);
+                var16 = var16 > 0 ? var16 : -var16;
+                u_graphics_a.setColor(0);
+                if (u_ai_x[1] >= 1) {
+                    u_graphics_a.fillRect(0, 104 - var1, var2 << 1, var1 * 3);
+                    u_aoa_a[36].um_a_94(u_graphics_a, 1, 14 - var16, 104, 1);
+                }
+
+                if ((u_ab_a_g[13] < 0 || u_ab_a_g[5] < 0) && u_ai_x[1] >= 1) {
+                    u_ai_x[1]--;
+                    u_az_a_g[1] = true;
+                }
+
+                if ((u_ab_a_g[14] < 0 || u_ab_a_g[7] < 0) && u_ai_x[1] < 0) {
+                    u_ai_x[1]++;
+                    u_az_a_g[1] = true;
+                }
+
+                if (u_ab_a_g[19] > 0) {
+                    um_g_177();
+                }
+                break;
+            case 51:
+                try {
+                    um_J_19();
+                } catch (Exception e2) {
+                    e2.printStackTrace();
+                }
+                break;
+            case 52:
+                try {
+                    um_P_25_d();
+                } catch (Exception e3) {
+                    e3.printStackTrace();
+                }
+                break;
+            case 57:
+                um_E_9_d();
+                break;
+            case 59:
+                um_l_197(0);
+                break;
+            case 60:
+                um_S_28_d();
+                break;
+            case 61:
+                um_U_30();
+                break;
+            case 62:
+                um_y_222();
+                break;
+            case 65:
+                try {
+                    um_x_221(0);
+                } catch (Exception e4) {
+                    e4.printStackTrace();
+                }
+                break;
+            case 66:
+                try {
+                    um_s_211(0);
+                } catch (Exception e5) {
+                    e5.printStackTrace();
+                }
+                break;
+            case 67:
+                try {
+                    um_v_217(0);
+                } catch (Exception e6) {
+                    e6.printStackTrace();
+                }
+                break;
+            case 68:
+                try {
+                    um_p_204(0);
+                } catch (Exception e7) {
+                    e7.printStackTrace();
+                }
+                break;
+            case 69:
+                try {
+                    um_L_21();
+                } catch (Exception e8) {
+                    e8.printStackTrace();
+                }
+                break;
+            case 76:
+                um_G_14(0);
+                break;
+            case 77:
+                um_H_16(0);
+                break;
+            case 78:
+                um_m_199(0);
+                break;
+            case 79:
+                try {
+                    um_L_21_d();
+                } catch (Exception e9) {
+                    e9.printStackTrace();
+                }
+                break;
+            case 85:
+                try {
+                    um_y_223(0);
+                } catch (Exception e10) {
+                    e10.printStackTrace();
+                }
+                break;
+            case 95:
+                try {
+                    um_K_20();
+                } catch (Exception e11) {
+                    e11.printStackTrace();
+                }
+                break;
+            case 99:
+                try {
+                    um_O_24();
+                } catch (Exception e12) {
+                    e12.printStackTrace();
+                }
+                break;
+            case 100:
+                u_i_dF = 0;
+                u_z_L = true;
+                if (!u_z_c_g) {
+                    u_z_c_g = u_od_a_g.u_i_r > u_i_bk;
+                }
+
+                if (!u_z_c_g && u_od_a_g.u_i_f_d != -1 && (u_i_b_g == 3 || u_i_b_g == 4 || u_i_b_g == 5)) {
+                    u_i_bd = u_i_bd + u_i_H_g;
+                }
+
+                if (u_i_bh >= 0 && (u_i_bh = u_i_bh - u_i_L_g) < 0) {
+                    for (int var28 = 0; var28 < u_ai_f_g.length; var28++) {
+                        u_ai_f_g[var28] = 0;
+                    }
+
+                    if (UCls_b.um_a_41(0)) {
+                        UCls_b.um_f_174(0);
+                    }
+
+                    UCls_b.um_a_49(u_i_bZ, 0, 1);
+                }
+
+                if (u_i_ab_g > 0) {
+                    if ((u_i_ab_g = u_i_ab_g - u_i_L_g) > 0 && !u_z_c_g) {
+                        u_i_L_g /= 3;
+                        u_z_y = true;
+                    } else {
+                        u_i_ab_g = 0;
+                        u_z_b_g = true;
+                        u_z_y = false;
+                    }
+                }
+
+                if (u_i_aa_g > 0 && (u_i_aa_g = u_i_aa_g - u_i_L_g) <= 0) {
+                    var2 = 0;
+
+                    while (0 > u_ai_o[var2] && var2 < u_ai_o.length - 1) {
+                        var2++;
+                    }
+
+                    u_i_c_g = u_i_c_g + u_ai_o[var2];
+                    u_ai_a_g[13] = u_ai_a_g[13] + u_ai_o[var2];
+                    u_i_Z_g = 0;
+                }
+
+                if (u_i_af_g > 0 && (u_i_af_g = u_i_af_g - (200 * u_i_L_g >> 12)) < 0) {
+                    u_i_af_g = 0;
+                }
+
+                um_j_191(0);
+                u_i_s_g = -1;
+                u_i_t_g = -1;
+                um_i_188(u_i_L_g);
+                um_g_180(u_i_L_g);
+                um_k_194(0);
+                if (!u_z_c_g) {
+                    if (u_i_b_g == 1) {
+                        um_D_7();
+                    }
+
+                    if (u_od_a_g.u_i_r > u_i_bk) {
+                        if (u_i_b_g == 0) {
+                            u_z_O = um_e_166();
+                        } else if (u_i_b_g == 5) {
+                            u_i_dI = (u_ai_Z[0] * 1000 >> 12) + u_i_dJ;
+                            u_i_dJ = 0;
+                            if (u_ai_aF[u_i_bY] >= u_i_dI) {
+                                u_z_O = true;
+                            } else {
+                                u_z_O = false;
+                            }
+                        } else if (u_i_b_g == 3) {
+                            u_i_dG = u_ai_Z[0] * 1000 >> 12;
+                            if (u_ai_ay[u_i_bY] >= u_i_dG) {
+                                u_z_O = true;
+                            } else {
+                                u_z_O = false;
+                            }
+                        } else if (u_i_b_g == 2) {
+                            u_i_y_g = u_i_y_g + u_i_z_g;
+                            u_i_z_g = 0;
+                            if (u_ai_aE[u_i_bY] <= u_i_y_g) {
+                                u_z_O = true;
+                            } else {
+                                u_z_O = false;
+                            }
+                        } else if (u_i_b_g == 4) {
+                            u_i_dH = u_od_a_g.u_i_z;
+                            if (u_ai_aD[u_i_bY] <= u_i_dH) {
+                                u_z_O = true;
+                            } else {
+                                u_z_O = false;
+                            }
+                        } else if (u_i_b_g == 6) {
+                            u_i_dK /= 1000;
+                            if (u_ai_aG[u_i_bY] <= u_i_dK && u_i_p_g == 0) {
+                                u_z_O = true;
+                            } else {
+                                u_z_O = false;
+                            }
+                        }
+
+                        um_E_9();
+                    }
+                }
+
+                if (!u_z_c_g && u_od_a_g.u_i_r > 0) {
+                    var2 = u_ai_Z[u_od_a_g.u_i_r - 1] * 1000 >> 12;
+                    u_ai_Z[u_od_a_g.u_i_r - 1] = u_ai_Z[u_od_a_g.u_i_r - 1] + u_i_L_g;
+                    var3 = u_ai_Z[u_od_a_g.u_i_r - 1] * 1000 >> 12;
+                    if (u_i_A_g == 0) {
+                        var2 %= 11000;
+                        var3 %= 11000;
+                        if (var2 % 5000 > var3 % 5000) {
+                            u_i_A_g = 1;
+                        }
+                    }
+
+                    if (u_i_A_g == 1) {
+                        var2 %= 11000;
+                        var3 %= 11000;
+                        if (var2 % 9000 > var3 % 9000) {
+                            u_i_A_g = 2;
+                            if (u_od_a_g.u_i_g_d != 0) {
+                                u_i_dJ += 10000;
+                            }
+                        }
+                    }
+
+                    if (u_i_A_g == 2) {
+                        var2 %= 11000;
+                        var3 %= 11000;
+                        if (var2 % 11000 > var3 % 11000) {
+                            u_i_A_g = 0;
+                        }
+                    }
+
+                    if (u_od_a_g.u_i_r == 1) {
+                        u_i_cb = u_i_cb + u_i_L_g;
+                    }
+                }
+
+                if (u_od_a_g.u_i_s != u_od_a_g.u_i_r && u_od_a_g.u_i_r > 1) {
+                    var2 = u_ai_Z[u_od_a_g.u_i_r - 2];
+                    if (u_i_cb > var2) {
+                        u_i_cb = var2;
+                    }
+                }
+
+                um_W_32();
+                if (u_z_c_g) {
+                    u_i_T_g = u_i_S_g;
+                    u_i_U_g = u_i_S_g;
+                    u_i_V_g = u_i_S_g;
+                } else {
+                    label1378: {
+                        if (u_z_y || UCls_d.u_i_A > 0) {
+                            label1007: {
+                                u_i_T_g = u_i_S_g;
+                                if (u_z_y) {
+                                    if ((var2 = u_i_T_g - u_i_U_g) > 0) {
+                                        u_i_U_g = u_i_U_g + u_i_L_g * var2 / u_i_ab_g;
+                                    }
+
+                                    if (u_i_U_g <= u_i_T_g) {
+                                        break label1007;
+                                    }
+                                }
+
+                                u_i_U_g = u_i_T_g;
+                            }
+
+                            if (UCls_d.u_i_A <= 0) {
+                                u_i_V_g = u_i_T_g;
+                                break label1378;
+                            }
+
+                            if ((var2 = u_i_V_g - u_i_T_g) > 0) {
+                                var2 = (var2 << 12) / UCls_d.u_i_A;
+                                u_i_V_g = u_i_V_g - (var2 * u_i_L_g >> 12);
+                            }
+
+                            if (u_i_V_g >= u_i_T_g) {
+                                break label1378;
+                            }
+                        } else if (u_i_T_g != u_i_S_g) {
+                            u_i_T_g = u_i_S_g;
+                        } else {
+                            u_i_U_g = u_i_T_g;
+                        }
+
+                        u_i_V_g = u_i_T_g;
+                    }
+                }
+
+                um_j_191(1);
+                um_u_214();
+                um_k_194(1);
+                um_j_191(2);
+                um_o_202();
+                um_k_194(2);
+                if (u_i_h_g > 0) {
+                    if ((u_i_h_g = u_i_h_g - u_i_L_g) < 0) {
+                        u_i_h_g = 0;
+                    }
+
+                    u_i_ae_g = (var1 = u_ai_S[u_od_a_g.u_i_f_d]) + (u_i_ae_g - var1) * u_i_h_g / 6144;
+                    u_i_e_g = (var1 = u_ai_T[u_od_a_g.u_i_f_d]) + (u_i_e_g - var1) * u_i_h_g / 6144;
+                    u_i_as_g = (var1 = u_ai_U[u_od_a_g.u_i_f_d]) + (u_i_as_g - var1) * u_i_h_g / 6144;
+                }
+
+                if (u_z_c_g) {
+                    if (u_i_b_g != 1 && u_i_b_g != 0) {
+                        um_a_66(u_i_b_g, u_z_O);
+                    } else {
+                        um_n_199();
+                        u_graphics_a.setColor(16777215);
+                        if (u_z_O) {
+                            u_aoa_b[0].u_i_b = 1;
+                            if (u_i_b_g != 1) {
+                                u_aoa_a[58].um_a_94(u_graphics_a, u_i_p_g, 104, 104, 0);
+                            }
+                        } else {
+                            u_aoa_b[0].u_i_b = 1;
+                            u_aoa_a[58].um_a_94(u_graphics_a, u_i_p_g, 104, 104, 0);
+                        }
+
+                        if (u_j_g == 0L && u_z_w && !UCls_b.um_a_41(0)) {
+                            UCls_b.um_a_49(u_i_bZ, 0, 1);
+                        }
+
+                        if (u_od_a_g.u_i_g_d == 0) {
+                            if (!UCls_b.um_a_41(0) && u_j_g > 20480L || u_j_g > 40960L) {
+                                UCls_b.um_f_174(0);
+                                if (!u_z_O && !u_z_u) {
+                                    um_d_160(42);
+                                    break;
+                                }
+
+                                if (u_i_b_g == 1) {
+                                    if (++u_i_cK < 2) {
+                                        um_B_3();
+                                        u_z_l_g = true;
+                                    } else {
+                                        um_d_160(42);
+                                    }
+                                } else {
+                                    um_d_160(42);
+                                }
+                                break;
+                            }
+
+                            u_j_g = u_j_g + u_i_L_g;
+                        }
+                    }
+                }
+
+                if (u_i_a_g != 103) {
+                    u_z_b_g = false;
+                }
+
+                if (u_i_b_g != 2 && u_i_b_g != 3 && u_i_b_g != 4 && u_i_b_g != 5 && u_i_b_g != 6 || u_i_a_g != 100 || !u_z_c_g || u_i_cd <= 2) {
+                    um_s_210();
+                }
+                break;
+            case 101:
+                um_m_198();
+                um_u_214();
+                if ((u_i_bi = u_i_bi - u_i_L_g) <= 0) {
+                    u_ab_a_g[15] = 0;
+                    u_z_d_g = false;
+                    u_i_d_g = 819;
+                    um_a_44(104, 100);
+                    if (u_ab_g_g[4] == 1) {
+                        var1 = 1;
+                    } else {
+                        var1 = u_i_c_g / 2;
+                    }
+
+                    u_i_c_g -= var1;
+                    u_ai_a_g[14] = u_ai_a_g[14] - var1;
+                    u_ai_a_g[15]++;
+                }
+                break;
+            case 103:
+                if (u_i_bf >= 3) {
+                    u_i_be = u_i_be + u_i_L_g;
+                }
+
+                UCls_d.um_a_40(u_i_L_g);
+                byte var29 = -1;
+                u_i_bh = 0;
+                u_od_a_g.u_i_o = 200;
+                switch (u_i_bf) {
+                    case 0:
+                        u_ai_Z = null;
+                        u_ai_Z = new int[u_i_bk];
+                        u_i_cb = 0;
+
+                        for (int var30 = 0; var30 < u_i_aJ; var30++) {
+                            u_ai_f_g[var30] = 0;
+                        }
+
+                        for (int var31 = 0; var31 < u_i_aK; var31++) {
+                            u_ai_g_g[var31] = 0;
+                        }
+
+                        u_i_bh = 0;
+                        u_i_bf++;
+                        u_i_X_g = UIfc_c.u_i_a_c;
+                        um_B_3();
+                        if (u_i_b_g == 1 || u_i_b_g == 0 || u_i_b_g == 6) {
+                            u_i_aj_g = u_i_aj_g + (um_a_33() << 12 >> 12);
+                        }
+
+                        while (u_i_aj_g >= 1024) {
+                            u_i_aj_g -= 1024;
+                            if (++u_i_ai_g >= u_i_m_g) {
+                                u_i_ai_g = u_i_ai_g - u_i_m_g;
+                            }
+                        }
+
+                        while (u_i_aj_g < 0) {
+                            u_i_aj_g += 1024;
+                            if (--u_i_ai_g < 0) {
+                                u_i_ai_g = u_i_ai_g + u_i_m_g;
+                            }
+                        }
+                        break;
+                    case 1:
+                        if (UCls_b.um_a_41(0)) {
+                            UCls_b.um_f_174(0);
+                        }
+
+                        u_i_bf++;
+                        u_i_R_g = 0;
+                        break;
+                    case 2:
+                        u_i_bf++;
+                        u_i_R_g = 0;
+                        u_i_be = 0;
+                        break;
+                    case 3:
+                        u_i_ae_g = 280;
+                        u_od_a_g.u_i_B = -1;
+                        u_i_ai_g = u_od_a_g.u_i_m;
+                        if ((u_i_aj_g = u_od_a_g.u_i_p - 640) < 0) {
+                            u_i_aj_g += 1024;
+                            if (--u_i_ai_g < 0) {
+                                u_i_ai_g = u_i_ai_g + u_i_m_g;
+                            }
+                        }
+
+                        if ((var2 = (u_i_be << 12) / 20480) > 4096) {
+                            var2 = 4096;
+                        }
+
+                        int var32;
+                        var2 = (var32 = 4096 - var2) * var32 >> 12;
+                        if (u_i_b_g == 1 || u_i_b_g == 0 || u_i_b_g == 6) {
+                            u_i_aj_g = u_i_aj_g + (um_a_33() * var2 >> 12);
+                        }
+
+                        while (u_i_aj_g >= 1024) {
+                            u_i_aj_g -= 1024;
+                            if (++u_i_ai_g >= u_i_m_g) {
+                                u_i_ai_g = u_i_ai_g - u_i_m_g;
+                            }
+                        }
+
+                        while (u_i_aj_g < 0) {
+                            u_i_aj_g += 1024;
+                            if (--u_i_ai_g < 0) {
+                                u_i_ai_g = u_i_ai_g + u_i_m_g;
+                            }
+                        }
+
+                        if (u_i_ae_g < 280) {
+                            u_i_ae_g = 280;
+                        }
+
+                        if (u_od_a_g.u_i_f_d != -1) {
+                            u_od_a_g.u_i_f_d = 0;
+                        }
+
+                        if (u_i_be <= 20480 && um_a_33() != 0) {
+                            if (u_i_b_g != 1 && u_i_b_g != 0 && u_i_b_g != 6) {
+                                u_i_be = 0;
+                                u_i_bf = ++u_i_bf + 1;
+                                u_i_R_g = 0;
+                                var29 = 0;
+                            }
+                            break;
+                        }
+
+                        if (u_ab_g_g[4] == 0) {
+                            u_i_U_g = 4096;
+                            u_i_S_g = 4096;
+                        }
+
+                        u_i_be = 0;
+                        u_i_bf++;
+                        u_i_R_g = 0;
+                        break;
+                    case 4:
+                        u_i_ae_g = 280;
+                        if (u_i_bg < 3276) {
+                            if (u_i_T_g < u_i_U_g) {
+                                u_i_be = 0;
+                                if ((u_i_T_g = u_i_T_g + (u_i_L_g >> 1)) > u_i_U_g) {
+                                    u_i_T_g = u_i_U_g;
+                                }
+
+                                u_i_V_g = u_i_T_g;
+                            }
+
+                            u_i_bg = u_i_bg + (u_i_L_g >> 1);
+                        } else {
+                            if (u_i_be <= 0 || (u_str_f_g != null || u_str_g_g != null) && u_i_ca <= 1) {
+                                break;
+                            }
+
+                            u_i_be = 0;
+                            if (u_i_b_g != 1 && u_i_b_g != 0 && u_i_b_g != 6) {
+                                u_i_bf = 5;
+                                UCls_b.um_b_134(7, 0);
+                                UCls_b.um_a_49(7, 0, 1);
+                                u_i_R_g = 0;
+                                break;
+                            }
+
+                            u_i_bf++;
+                            UCls_b.um_b_134(7, 0);
+                            UCls_b.um_a_49(7, 0, 1);
+                            u_i_R_g = 0;
+                        }
+                        break;
+                    case 5:
+                        u_i_ae_g = 280;
+                        var29 = 0;
+                        if (u_i_be <= 4096) {
+                            break;
+                        }
+
+                        u_i_be = 0;
+                        u_i_bf++;
+                        UCls_b.um_a_49(7, 0, 1);
+                        u_i_R_g = 0;
+                    case 6:
+                        u_i_ae_g = 280;
+                        var29 = 1;
+                        if (u_i_be <= 4096) {
+                            break;
+                        }
+
+                        u_i_be = 0;
+                        u_i_bf++;
+                        UCls_b.um_a_49(7, 0, 1);
+                        u_i_R_g = 0;
+                    case 7:
+                        if (u_od_a_g.u_i_f_d != -1) {
+                            u_od_a_g.u_i_f_d = 1;
+                        }
+
+                        var29 = 2;
+                        if (u_i_be > 4096) {
+                            u_i_be = 0;
+                            u_i_bf++;
+                            UCls_b.um_a_49(9, 0, 1);
+                            u_i_R_g = 0;
+                            var29 = -1;
+                        }
+                        break;
+                    case 8:
+                        um_t_212();
+                        var29 = -1;
+                        if (u_i_b_g == 1 || u_i_b_g == 4 || u_i_b_g == 0 || u_i_b_g == 2 || u_i_b_g == 6) {
+                            u_od_a_g.u_i_g_d = 0;
+                        }
+
+                        u_i_bh = 3000;
+                        if (u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+                            u_od_a_g.um_h_185(7);
+                        }
+
+                        u_i_R_g = 0;
+                        if ((var2 = (u_i_Y_g - UIfc_c.u_i_a_c << 12) / 512) >= 2048 && var2 <= 4096) {
+                            u_i_S_g = 4096;
+                        }
+
+                        um_d_160(100);
+                        um_C_5();
+                        um_d_162(u_i_cC, u_i_v_g);
+                        if (!um_a_41(2)) {
+                            um_f_174(1);
+                        }
+                }
+
+                int var33 = 0;
+                u_i_ap_g = u_ai_P[u_ai_P.length - 1] - 150;
+                if (u_ai_P[u_ai_P.length - 1] == 0) {
+                    u_i_ap_g = -10;
+                }
+
+                um_j_191(1);
+                um_u_214();
+                um_k_194(1);
+                um_j_191(2);
+                um_o_202();
+                um_k_194(2);
+                um_s_210();
+                if (var29 != -1 && u_od_a_g.u_i_f_d != -1) {
+                    var33 = u_aoa_a[55].um_a_37(var29);
+                    u_aoa_a[55].um_a_95(u_graphics_a, var29, u_i_R_g++ / 2 % var33, 84, 64, 0);
+                }
+
+                if ((u_str_f_g != null || u_str_g_g != null) && u_i_bf == 4) {
+                    String text2 = null;
+                    if (u_i_ca == 0) {
+                        if (u_str_f_g != null && !"".equals(u_str_f_g)) {
+                            text2 = u_str_f_g;
+                        } else if (u_str_g_g != null && !"".equals(u_str_g_g)) {
+                            text2 = u_str_g_g;
+                        } else {
+                            u_i_ca = 3;
+                        }
+                    } else if (u_i_ca == 1) {
+                        if (u_str_f_g == null || "".equals(u_str_f_g)) {
+                            u_i_ca = 3;
+                        } else if (u_str_g_g != null && !"".equals(u_str_g_g)) {
+                            text2 = u_str_g_g;
+                        } else {
+                            u_i_ca = 3;
+                        }
+                    }
+
+                    if (text2 != null) {
+                        if (u_str_f_g != null && u_str_g_g != null && u_i_ca == 0) {
+                            um_a_58(18, 3, false);
+                        } else {
+                            um_a_58(18, -1, false);
+                        }
+
+                        u_graphics_a.setColor(16777215);
+                        u_graphics_a.fillRect(0, 36, 208, 49);
+                        UCls_b.um_a_96(u_graphics_a, 0, 38, 208, 45, 4653570, 15155778);
+                        u_aoa_b[0].um_a_40(1);
+                        um_a_84(um_a_81(text2, 0, 196), 0, 104, 60, 3);
+                        if (u_ab_a_g[19] > 0) {
+                            u_i_ca = 3;
+                        }
+                    }
+                }
+
+                if (u_i_bf > 4) {
+                    um_a_58(-1, -1, false);
+                    if (u_ab_a_g[15] <= 0 && u_ab_a_g[11] <= 0 && u_ab_a_g[6] <= 0 && u_ab_a_g[3] <= 0) {
+                        u_i_X_g = u_i_X_g + (Math.min(Math.max(u_i_L_g * 3, 0), 4096) * (UIfc_c.u_i_a_c - u_i_X_g) >> 12);
+                    } else {
+                        if (u_ab_a_g[15] == 1 || u_ab_a_g[11] == 1 || u_ab_a_g[6] == 1 || u_ab_a_g[3] == 1) {
+                            UCls_d.um_a_60(18, 4096, false, 10);
+                        }
+
+                        u_od_a_g.um_d_160(u_i_L_g);
+                        u_i_X_g = u_i_X_g + (Math.min(Math.max(u_i_L_g * 3, 0), 4096) * (0 - u_i_X_g) >> 12);
+                    }
+                }
+                break;
+            case 104:
+                u_graphics_a.setColor(0);
+                um_b_136(0, 0, 208, 208);
+                u_graphics_a.fillRect(0, 0, 208, 208);
+                if ((u_i_d_g = u_i_d_g - u_i_L_g) < 0) {
+                    u_od_a_g.um_a_51(u_od_a_g.u_i_r, u_od_a_g.u_i_m, u_od_a_g.u_i_p, 0);
+
+                    while ((u_as_b_g[u_od_a_g.u_i_m] & '\uf000') == 32768) {
+                        u_od_a_g.um_e_167(1024);
+                    }
+
+                    u_i_ak_g = u_od_a_g.u_i_o;
+                    u_od_a_g.u_z_b_d = false;
+                    u_od_a_g.u_z_c = false;
+                    u_od_a_g.u_i_u = 0;
+                    UCls_d.u_i_A = 0;
+                    UCls_d.u_i_y = -1;
+                    UCls_d.um_c_144();
+                    if (u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6) && u_od_c.u_z_a_d) {
+                        u_od_c.um_a_51(u_od_a_g.u_i_r, u_od_a_g.u_i_m, u_od_a_g.u_i_p, 2560);
+                        u_od_c.u_i_g_d = 0;
+                        u_od_c.u_i_o = 0;
+                        u_od_c.um_d_157();
+                    }
+
+                    if (u_z_E && (u_i_b_g == 0 || u_i_b_g == 1 || u_i_b_g == 6) && u_od_b_g.u_z_a_d) {
+                        u_od_b_g.um_a_51(u_od_a_g.u_i_r, u_od_a_g.u_i_m, u_od_a_g.u_i_p, 5120);
+                        u_od_b_g.u_i_g_d = 0;
+                        u_od_b_g.u_i_o = 0;
+                        u_od_b_g.um_d_157();
+                    }
+
+                    if (u_i_b_g == 4 && u_od_a_g.u_i_r < 2) {
+                        u_i_bj += 30;
+                    }
+
+                    um_d_157();
+                    um_f_171();
+                }
+        }
+
+        u_i_q_g++;
+        um_k_194(3);
+    }
+
+    private static void um_y_222() {
+        if (u_z_o) {
+            um_a_61(-1, 39, u_ai_t);
+            um_a_58(2, 0, true);
+            u_i_cz = -1;
+            um_o_202(-16777216);
+            u_z_N = true;
+            um_f_176(3, 5);
+            u_i_dM = 203;
+        }
+
+        u_ai_s[3] = u_i_E_g;
+        if (u_ab_a_g[18] <= 0 && u_ab_a_g[15] <= 0 && u_ab_a_g[6] <= 0) {
+            if (u_ab_a_g[13] > 0 || u_ab_a_g[5] > 0) {
+                if (--u_i_E_g < 0) {
+                    u_i_E_g += 3;
+                }
+
+                u_i_dM = 203;
+                u_z_N = true;
+            } else if (u_ab_a_g[14] > 0 || u_ab_a_g[7] > 0) {
+                u_i_E_g = (u_i_E_g + 1) % 3;
+                u_i_dM = 203;
+                u_z_N = true;
+            } else if (u_ab_a_g[19] > 0) {
+                u_i_cz = 61;
+            }
+        } else if (u_az_c[u_i_E_g]) {
+            u_i_bS = u_i_E_g;
+            u_i_cz = 67;
+
+            try {
+                if (!UCls_b.um_a_41(0)) {
+                    UCls_b.um_a_49(6, 0, 1);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        } else {
+            int var1 = u_aoa_a[60].um_c_146(0) / 2;
+            if (u_z_N || u_z_n_g) {
+                um_e_171(false);
+                int var2 = 30 > u_aoa_b[0].um_a_33() ? 30 : u_aoa_b[0].um_a_33();
+                int var3 = u_aoa_a[59].um_c_146(6);
+                int var4 = u_aoa_a[59].um_b_129(6);
+                u_aoa_a[59].um_a_94(u_graphics_a, 6, 208 - var4 - 2, 208 - var3 - var2 - 20, 0);
+                u_z_N = false;
+            }
+
+            int[] ints = new int[4];
+            u_aoa_a[60].um_a_123(ints, u_i_E_g, 0, 0, 0);
+            int var6 = ints[3] - ints[1];
+            int var7 = ints[2] - ints[0];
+
+            for (int var8 = 0; var8 < 3; var8++) {
+                if (u_i_E_g == var8) {
+                    u_graphics_a.setColor(255);
+                    u_graphics_a.fillRoundRect(
+                        104 + (var8 - 1) * (var7 + 10) - var7 / 2 - 3, 80 + (var8 - 1) * var6 / 2 - var6 / 2 - 3, var7 + 6, var6 + 6, 5, 5
+                    );
+                    if (u_az_c[u_i_E_g]) {
+                        um_a_58(2, 0, true);
+                    } else {
+                        um_a_58(2, -1, true);
+                    }
+                }
+
+                if (u_az_c[var8]) {
+                    u_aoa_a[60].um_a_94(u_graphics_a, var8, 104 + (var8 - 1) * (var7 + 10), 80 + (var8 - 1) * var6 / 2, 0);
+                } else {
+                    u_aoa_a[60].um_a_94(u_graphics_a, var8, 104 + (var8 - 1) * (var7 + 10), 80 + (var8 - 1) * var6 / 2, 0);
+                    u_aoa_a[40].um_a_94(u_graphics_a, 0, 104 + (var8 - 1) * (var7 + 10), 80 + (var1 >> 1) + (var8 - 1) * var6 / 2, 0);
+                    if (u_i_E_g == var8) {
+                        u_z_U = true;
+                        u_i_dL = u_ai_aH[u_i_E_g];
+                    }
+                }
+            }
+        }
+    }
+
+    private static void um_z_224() throws Exception {
+        if (u_z_o) {
+            um_c_147(0);
+        }
+
+        um_a_58(17, 16, false);
+        boolean var0 = false;
+        int var1 = 0;
+        if (u_z_b_g) {
+            if (u_z_o || u_z_p) {
+                u_ai_x[0] = u_ai_x[1] = 0;
+            }
+
+            u_az_a_g[0] = true;
+        }
+
+        try {
+            Thread.sleep(50L);
+        } catch (Exception e) {
+        }
+
+        label93: {
+            if (u_z_b_g) {
+                if (u_z_n_g || u_z_o) {
+                    um_u_214();
+                    um_o_202();
+                }
+
+                um_b_136(0, 0, 208, 208);
+                u_aoa_b[0].um_a_40(1);
+                var1 = um_a_50(6, 0, 17, 16);
+                var1 += 5;
+                u_aoa_b[0].um_a_40(1);
+                um_a_53(0, 0, 99, var1 - 7 + 10, 3);
+                var1 += 25;
+
+                for (int var3 = 0; var3 < 6; var3++) {
+                    um_e_169(var1, var3);
+                    var1 += 15;
+                }
+
+                u_z_b_g = false;
+            } else {
+                if (!u_az_a_g[0]) {
+                    break label93;
+                }
+
+                u_graphics_a.setColor(7829367);
+                var1 = (208 - u_aoa_b[0].um_a_33() - 121) / 2;
+                var1 += 23;
+                if (u_az_a_g[1]) {
+                    u_graphics_a.fillRect(49, var1 + u_ai_x[0] * 15, 159, 15);
+                }
+
+                var1 += 7;
+                um_e_169(var1 + u_ai_x[0] * 15, u_ai_x[0]);
+                if (u_ai_x[0] != u_ai_x[1]) {
+                    um_e_169(var1 + u_ai_x[1] * 15, u_ai_x[1]);
+                }
+            }
+
+            u_az_a_g[0] = false;
+        }
+
+        if (u_ai_x[0] == 2) {
+            u_az_a_g[0] = true;
+        }
+
+        u_z_t = u_ai_x[0] != 0;
+        u_ai_x[1] = u_ai_x[0];
+        if (um_a_57(0, u_ai_p.length, 11, 12, true)) {
+            u_z_b_g = true;
+            u_z_o = true;
+            var0 = false;
+            switch (u_ai_x[0]) {
+                case 0:
+                    u_z_t = true;
+                    um_d_160(43);
+                    var0 = true;
+                    break;
+                case 1:
+                    um_d_160(45);
+                    break;
+                case 2:
+                    u_z_w = !u_z_w;
+                    um_A_1();
+                    break;
+                case 3:
+                    um_d_160(47);
+                    break;
+                case 4:
+                    um_d_160(45);
+                    break;
+                case 5:
+                    um_d_160(45);
+            }
+
+            try {
+                if (!UCls_b.um_a_41(0) && u_z_w) {
+                    UCls_b.um_a_49(6, 0, 1);
+                    if (var0) {
+                        Thread.sleep(500L);
+                    }
+                }
+            } catch (Exception e2) {
+            }
+        }
+
+        if (u_ab_a_g[19] > 0) {
+            um_d_160(43);
+        }
+    }
+
+    private static void um_e_169(int var0, int var1) {
+        if (u_ai_x[0] == var1) {
+            u_aoa_b[0].um_a_40(2);
+        } else {
+            u_aoa_b[0].um_a_40(1);
+        }
+
+        if (var1 == 2) {
+            um_a_85(UCls_b.um_a_38(u_ai_p[var1]) + UCls_b.um_a_38(u_z_w ? 54 : 55), 0, 104, var0, 3);
+        } else {
+            um_a_85(UCls_b.um_a_38(u_ai_p[var1]), 0, 104, var0, 3);
+        }
+    }
+
+    private static void um_A_1() throws Exception {
+        UCls_b.um_c_150(0, u_z_w ? 100 : 0);
+    }
+
+    private static void um_a_103(Image image, int[] ints, int var2, int var3, int var4, int var5, int var6, int var7) {
+        image.getRGB(ints, 0, var6, 0, 0, var6, var7);
+        if ((var3 = (var4 = var3 - var6) * var7) != 0) {
+            for (int var8 = var7 - 1; var8 >= 0; var8--) {
+                var3 -= var4;
+                var5 = var8 * var6;
+
+                for (int var9 = 0; var9 < var6; var9++) {
+                    ints[var5 + var3 + var9] = ints[var5 + var9];
+                    ints[var5 + var9] = 0;
+                }
+            }
+        }
+    }
+
+    private static void um_B_3() {
+        if (u_i_b_g == 1) {
+            u_i_bU = 0;
+            uu_j_n = 0L;
+            u_z_O = false;
+        } else {
+            if (u_i_b_g == 3 || u_i_b_g == 4 || u_i_b_g == 2 || u_i_b_g == 5) {
+                u_i_bk = 1;
+            }
+        }
+    }
+
+    private static void um_C_5() {
+        byte var0 = 0;
+        short var1 = 0;
+        if (u_z_u || u_i_b_g == 0) {
+            var0 = 0;
+            var1 = 13097;
+        } else if (u_i_b_g != 1) {
+            if (u_i_b_g == 5) {
+                var0 = 3;
+                var1 = 13496;
+            } else if (u_i_b_g == 3) {
+                var0 = 0;
+                var1 = 12584;
+            } else if (u_i_b_g == 2 || u_i_b_g == 4) {
+                var0 = 0;
+                var1 = 13097;
+                u_i_r_g &= -257;
+            }
+        }
+
+        u_i_cC = var0;
+        u_i_v_g = var1;
+    }
+
+    private static int um_a_33() {
+        if (u_i_b_g == 1) {
+            if (u_i_u_g == 0) {
+                u_i_cc = 0;
+            }
+
+            if (u_i_u_g == 1) {
+                u_i_cc = 1;
+            }
+
+            if (u_i_u_g >= 2) {
+                u_i_cc = 2;
+            }
+        }
+
+        if (u_i_cc == 0) {
+            return 0;
+        } else {
+            return u_i_cc == 1 ? 10240 : 10240;
+        }
+    }
+
+    private static void um_D_7() {
+        if (u_od_a_g.u_i_r >= 1) {
+            if (u_od_a_g.u_i_r > u_i_bk) {
+                u_z_O = false;
+                um_E_9();
+            } else {
+                if (0L > 0L && System.currentTimeMillis() >= 0L) {
+                    u_z_O = false;
+                    um_E_9();
+                    uu_j_n = 0L;
+                }
+            }
+        }
+    }
+
+    static int um_a_37(int var0) {
+        return UCls_b.um_a_37(var0) / 1000;
+    }
+
+    private static String um_a_92(String text, String[] strings) {
+        String text2 = "";
+        if (text.indexOf(37) < 0) {
+            return text;
+        }
+
+        int var3 = 0;
+        int var4 = 0;
+
+        do {
+            if ((var4 = text.indexOf(37, var4)) < 0 || var4 == text.length() - 1) {
+                text2 = text2 + text.substring(var3);
+                var4 = -1;
+            } else {
+                int var5;
+                if ((var5 = text.charAt(var4 + 2) - '0') >= 0 && var5 <= 9) {
+                    text2 = text2 + text.substring(var3, var4);
+                    text2 = text2 + strings[var5];
+                    var4 = var3 = var4 + 3;
+                } else {
+                    var4++;
+                }
+            }
+        } while (var4 >= 0);
+
+        return text2;
+    }
+
+    private static byte um_b_128(int var0) {
+        return var0 >= 0 && var0 <= u_ai_n.length ? u_ab_k_g[var0] : 0;
+    }
+
+    private static boolean um_e_166() {
+        u_i_u_g = u_i_p_g;
+        if (u_i_b_g == 1) {
+            for (int var0 = 0; var0 < u_ai_n.length; var0++) {
+                u_ai_aC[var0] = u_ai_n[var0];
+            }
+
+            for (int var1 = 0; var1 < u_ai_n.length + 1; var1++) {
+                if (var1 == u_i_u_g) {
+                    u_ai_aB[u_i_w_g] = um_b_128(var1);
+                } else if (var1 < u_i_u_g) {
+                    u_ai_aB[u_ai_n[var1] - 10] = um_b_128(var1);
+                } else {
+                    u_ai_aB[u_ai_n[var1 - 1] - 10] = um_b_128(var1);
+                }
+            }
+
+            u_ai_aB[u_i_w_g] = um_b_128(u_i_u_g);
+
+            for (int var2 = 0; var2 < u_ai_aB.length; var2++) {
+                u_ai_aA[var2] = u_ai_aA[var2] + u_ai_aB[var2];
+            }
+        }
+
+        return u_i_p_g < 3;
+    }
+
+    private static void um_E_9() {
+        u_z_c_g = true;
+        u_od_a_g.u_i_B = -1;
+        UCls_b.um_c_144();
+    }
+
+    private static int um_a_66(int var0, boolean param1) { int var1 = param1 ? 1 : 0;
+        switch (u_i_cd) {
+            case 0:
+                u_od_a_g.u_i_B = -1;
+                UCls_f var2 = u_of_a_g = new UCls_f(u_aoa_a[58], 104, 104, null);
+                var1 = 0;
+                byte var3 = -1;
+                byte var4 = 0;
+                UCls_f var5 = var2;
+                var2.u_i_c_f = var4;
+                var5.u_i_d_f = 0;
+                var5.u_i_e_f = var5.u_oa_a_f.um_a_43(var5.u_i_c_f, var5.u_i_d_f);
+                var5.u_z_b_f = false;
+                var5.u_z_a_f = false;
+                u_i_cd = 1;
+                break;
+            case 1:
+                UCls_f var6 = u_of_a_g;
+                if (!u_of_a_g.u_z_a_f) {
+                    UCls_f var7 = u_of_a_g;
+                    if (u_of_a_g.u_i_e_f >= 0 && (var1 = ((var7.u_oa_a_f.um_a_43(var7.u_i_c_f, var7.u_i_d_f)))) != 0) {
+                        var7.u_i_e_f++;
+                        if (var1 <= var7.u_i_e_f) {
+                            var7.u_i_e_f = 0;
+                            var7.u_i_d_f++;
+                            if (var7.u_i_d_f >= var7.u_oa_a_f.um_a_37(var7.u_i_c_f)) {
+                                if (var7.u_z_b_f) {
+                                    var7.u_i_c_f = (short)(var7.u_oa_a_f.um_a_37(var7.u_i_c_f) - 1);
+                                } else {
+                                    var7.u_i_d_f = 0;
+                                    var7.u_z_a_f = true;
+                                }
+                            }
+                        }
+                    }
+
+                    UCls_f var8 = u_of_a_g;
+                    if (u_of_a_g.u_i_c_f >= 0) {
+                        Graphics g = u_graphics_a;
+                        UCls_f var10 = var8;
+                        if (var8.u_oa_a_f != null) {
+                            int var11 = var10.u_i_a_f;
+                            int var12 = var10.u_i_b_f;
+
+                            for (UCls_f var13 = var10.u_of_a; var13 != null; var13 = var13.u_of_a) {
+                                var11 += var13.u_i_a_f;
+                                var12 += var13.u_i_b_f;
+                            }
+
+                            if (var10.u_i_e_f >= 0) {
+                                var10.u_oa_a_f.um_a_95(g, var10.u_i_c_f, var10.u_i_d_f, var11, var12, 0);
+                            } else if (var10.u_i_c_f >= 0) {
+                                var10.u_oa_a_f.um_b_140(g, var10.u_i_c_f, var11, var12, 0);
+                            } else if (var10.u_i_d_f >= 0) {
+                                var10.u_oa_a_f.um_a_94(g, var10.u_i_d_f, var11, var12, 0);
+                            }
+                        }
+                    }
+                } else {
+                    u_of_a_g = null;
+                    u_i_cd = 2;
+                }
+                break;
+            case 2:
+                if (u_i_G_g % 16 < 8) {
+                    u_aoa_b[0].um_a_40(1);
+                    UCls_a var14 = u_aoa_b[0];
+                    byte var15 = 47;
+                    var14.um_a_99(u_graphics_a, UCls_b.um_a_38(47), 104, 104 + u_aoa_a[58].um_c_146(12) + 5, 17);
+                }
+
+                if (((var1) != 0)) {
+                    u_aoa_a[58].um_a_94(u_graphics_a, 12, 104, 104, 0);
+                    if (u_ab_a_g[15] < 0 || u_ab_a_g[6] < 0) {
+                        if (var0 != 3 && var0 != 4 && var0 != 2 && var0 != 6 && var0 != 5) {
+                            u_i_cd = 6;
+                        } else {
+                            u_i_cd = 3;
+                        }
+                    }
+                } else {
+                    u_aoa_a[58].um_a_94(u_graphics_a, 11, 104, 104, 0);
+                    if (u_ab_a_g[15] < 0 || u_ab_a_g[6] < 0) {
+                        u_i_cd = 5;
+                    }
+                }
+                break;
+            case 3:
+                String text = um_a_72(u_i_dG, 31);
+                String text2 = um_a_72(u_ai_ay[u_i_bY], 31);
+                if (u_i_b_g == 4) {
+                    text = "" + u_i_dH;
+                    text2 = "" + u_ai_aD[u_i_bY];
+                } else if (u_i_b_g == 2) {
+                    text = "" + u_i_y_g;
+                    text2 = "" + u_ai_aE[u_i_bY];
+                } else if (u_i_b_g == 5) {
+                    text = um_a_72(u_i_dI, 31);
+                    text2 = um_a_72(u_ai_aF[u_i_bY], 31);
+                } else if (u_i_b_g == 6) {
+                    text = "" + u_i_dK;
+                    text2 = "" + u_ai_aG[u_i_bY];
+                }
+
+                u_graphics_a.setColor(2236962);
+                u_graphics_a.fillRect(2, 77, 204, 54);
+                u_graphics_a.setColor(16711680);
+                u_graphics_a.fillRect(3, 86, 202, 9);
+                u_aoa_b[0].um_a_40(1);
+                UCls_a var18 = u_aoa_b[0];
+                byte var19 = 51;
+                var18.um_a_99(u_graphics_a, UCls_b.um_a_38(51), 104, 86, 3);
+                var18 = u_aoa_b[0];
+                var19 = 44;
+                var18.um_a_99(u_graphics_a, UCls_b.um_a_38(44), 5, 104, 6);
+                u_aoa_b[0].um_a_99(u_graphics_a, text, 203, 104, 10);
+                if (u_i_b_g != 3 && u_i_b_g != 5) {
+                    var18 = u_aoa_b[0];
+                    var19 = 46;
+                    var18.um_a_99(u_graphics_a, UCls_b.um_a_38(46), 5, 122, 6);
+                } else {
+                    var18 = u_aoa_b[0];
+                    var19 = 43;
+                    var18.um_a_99(u_graphics_a, UCls_b.um_a_38(43), 5, 122, 6);
+                }
+
+                u_aoa_b[0].um_a_99(u_graphics_a, text2, 203, 122, 10);
+                if (u_i_G_g % 16 < 8) {
+                    var18 = u_aoa_b[0];
+                    var19 = 47;
+                    var18.um_a_99(u_graphics_a, UCls_b.um_a_38(47), 104, 178, 17);
+                }
+
+                if (u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+                    u_i_cd = 5;
+                    um_d_157();
+                    if (u_z_O) {
+                        if (u_i_b_g == 3) {
+                            u_ai_ay[u_i_bY] = u_i_dG;
+                        } else if (u_i_b_g == 4) {
+                            u_ai_aD[u_i_bY] = u_i_dH;
+                        } else if (u_i_b_g == 2) {
+                            u_ai_aE[u_i_bY] = u_i_y_g;
+                            u_i_y_g = 0;
+                        } else if (u_i_b_g == 5) {
+                            u_i_dJ = 0;
+                            u_ai_aF[u_i_bY] = u_i_dI;
+                        } else if (u_i_b_g == 6) {
+                            u_ai_aG[u_i_bY] = u_i_dK;
+                        }
+                    }
+
+                    u_i_r_g |= 512;
+                    um_i_187();
+                }
+            case 4:
+            default:
+                break;
+            case 5:
+                u_i_y_g = 0;
+                u_graphics_a.setColor(2236962);
+                u_graphics_a.fillRect(2, 77, 204, 54);
+                u_graphics_a.setColor(16711680);
+                u_graphics_a.fillRect(3, 86, 202, 9);
+                u_aoa_b[0].um_a_40(1);
+                UCls_a var20 = u_aoa_b[0];
+                byte var21 = 12;
+                var20.um_a_99(u_graphics_a, UCls_b.um_a_38(12), 104, 86, 3);
+                u_graphics_a.setColor(7829367);
+                u_graphics_a.fillRect(3, 77 + 18 * (1 + u_i_ce) + 1, 202, 16);
+                if (u_i_ce == 0) {
+                    var20 = u_aoa_b[0];
+                    var21 = 6;
+                    var20.um_a_99(u_graphics_a, UCls_b.um_a_38(6), 104, 122, 3);
+                    u_aoa_b[0].um_a_40(2);
+                    var20 = u_aoa_b[0];
+                    var21 = 62;
+                    var20.um_a_99(u_graphics_a, UCls_b.um_a_38(62), 104, 104, 3);
+                } else {
+                    var20 = u_aoa_b[0];
+                    var21 = 62;
+                    var20.um_a_99(u_graphics_a, UCls_b.um_a_38(62), 104, 104, 3);
+                    u_aoa_b[0].um_a_40(2);
+                    var20 = u_aoa_b[0];
+                    var21 = 6;
+                    var20.um_a_99(u_graphics_a, UCls_b.um_a_38(6), 104, 122, 3);
+                }
+
+                if (u_i_ce == 1) {
+                    u_aoa_b[0].um_a_40(2);
+                }
+
+                if (u_ab_a_g[11] < 0 || u_ab_a_g[3] < 0 || u_ab_a_g[12] < 0 || u_ab_a_g[9] < 0) {
+                    u_i_ce = (u_i_ce + 1) % 2;
+                }
+
+                if (u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+                    if (u_i_ce == 0) {
+                        u_z_c_g = false;
+                        u_i_cd = 0;
+
+                        try {
+                            um_v_216();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+
+                        um_a_58(-1, -1, false);
+                        u_i_r_g = 0;
+                        um_C_5();
+                        um_d_162(u_i_cC, u_i_v_g);
+                        if (u_i_b_g == 1) {
+                            u_i_ca = 0;
+                        }
+
+                        um_d_160(103);
+                        u_z_l_g = true;
+                    } else {
+                        u_i_cd = 0;
+                        u_z_c_g = false;
+                        um_d_160(42);
+                    }
+
+                    u_i_ce = 0;
+                }
+                break;
+            case 6:
+                u_i_cd = 0;
+                u_z_c_g = false;
+                um_d_160(42);
+        }
+
+        return 0;
+    }
+
+    private static boolean um_b_130_d(int var0) {
+        if (var0 >= u_ai_aa.length) {
+            u_i_cg = 0;
+            return false;
+        }
+
+        if (var0 == 7) {
+            u_i_cg = u_ai_aa[var0] * UCls_b.um_b_129(0);
+        } else {
+            u_i_cg = u_ai_aa[var0];
+        }
+
+        for (int var1 = u_i_cf; var1 <= var0; var1++) {
+            switch (var1) {
+                case 0:
+                    u_i_ch = 0;
+                case 1:
+                case 6:
+                case 7:
+                case 8:
+                default:
+                    break;
+                case 2:
+                    u_i_ci = 0;
+                    u_i_ch = u_i_cj;
+                    break;
+                case 3:
+                    u_i_ci = u_i_cj;
+                    u_i_ch = u_i_cj + u_i_ck;
+                    break;
+                case 4:
+                    u_i_ci = u_i_cj + u_i_ck;
+                    u_i_ch = u_i_cj + u_i_ck + u_i_cl;
+                    break;
+                case 5:
+                    u_i_ci = u_i_ch = u_i_ci = u_i_cj + u_i_ck + u_i_cl;
+                    u_i_ch = u_i_ch + u_i_bM;
+            }
+        }
+
+        u_i_cf = var0;
+        return true;
+    }
+
+    private static void um_l_197(int var0) throws Exception { int var13 = 0;
+        if (u_z_o) {
+            um_e_166();
+            um_b_130_d(0);
+            var0 = 0;
+
+            for (byte var1 = 0; var1 < u_ai_am.length; var1 += 5) {
+                if (u_ai_am[var1 + 4] == u_i_bY) {
+                    var0 = u_ai_am[var1];
+                    break;
+                }
+            }
+
+            if ((u_i_v_g & 1) != 0) {
+                u_i_cj = u_i_u_g >= u_ai_ab.length ? 0 : u_ai_ab[u_i_u_g];
+            } else {
+                u_i_cj = 0;
+            }
+
+            int var2 = 0;
+
+            for (int var3 = 0; var3 < u_ai_Z.length; var3++) {
+                var2 += u_ai_Z[var3];
+            }
+
+            int var4 = 0;
+
+            int var5;
+            while (true) {
+                if (var4 >= u_aai_f[u_i_bY].length) {
+                    var5 = 0;
+                    break;
+                }
+
+                if (var2 < um_a_37(u_aai_f[u_i_bY][var4] * 1000) * 3) {
+                    var5 = u_ai_ac[var4];
+                    break;
+                }
+
+                var4++;
+            }
+
+            u_i_ck = var5;
+            u_i_cl = u_i_bM;
+            u_i_ch = 0;
+            int var6 = 654311423;
+            int var7 = 16;
+            int var8 = 16;
+            int[] ints = new int[256];
+            ;
+
+            for (int var10 = 0; var10 < ints.length; var10++) {
+                ints[var10] = var6;
+            }
+
+            Image image = Image.createRGBImage(ints, 16, 16, true);
+            um_a_48(4, 319, var0);
+            um_a_58(-1, 1, false);
+            var7 = u_i_u_g;
+            var8 = u_i_bY;
+            um_j_191(-1, -1);
+            boolean var12 = false;
+            if (var7 <= 1) {
+                for (var13 = 0; var13 < u_ai_ax.length; var13 += 3) {
+                    if (var8 == u_ai_ax[var13]) {
+                        var12 = true;
+                        break;
+                    }
+                }
+
+                if (var12) {
+                    var8 = u_ai_ax[var13 + 1];
+                    int var14 = u_ai_ax[var13 + 2];
+                    if (var7 == 0 && var8 != -1 && !um_c_148(var8)) {
+                        um_B_4(var8);
+                    } else {
+                        var8 = -1;
+                    }
+
+                    if ((var7 == 0 || var7 == 1) && var14 != -1 && !um_c_147_d(var14)) {
+                        um_B_4_d(var14);
+                    } else {
+                        var14 = -1;
+                    }
+
+                    um_j_191(var8, var14);
+                    u_i_dz = var8;
+                    u_i_dA = var14;
+                }
+            }
+
+            u_z_N = true;
+        }
+
+        um_a_107(false, 4);
+        int var15 = u_i_H_g;
+        u_i_cg -= var15;
+        boolean var16 = false;
+        u_z_N = true;
+        if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            try {
+                if (!UCls_b.um_a_41(0)) {
+                    UCls_b.um_a_49(6, 0, 1);
+                }
+            } catch (Exception e) {
+            }
+
+            label286: {
+                if (u_i_b_g == 1) {
+                    if (u_i_cf == 0) {
+                        um_b_130_d(1);
+                        var16 = true;
+                        break label286;
+                    }
+
+                    if (u_i_cf != 1) {
+                        var16 = false;
+                        break label286;
+                    }
+                }
+
+                var16 = false;
+            }
+
+            if (!var16) {
+                if (u_i_b_g == 1) {
+                    if (++u_b_d_g < 3) {
+                        u_i_bY = u_ai_az[u_b_c_g * 3 + u_b_d_g];
+                        um_d_160(41);
+                        u_z_G = false;
+                    } else {
+                        u_z_G = true;
+                        int var18 = 0;
+                        var18 = u_i_w_g;
+
+                        for (int var19 = 0; var19 < u_ai_aA.length; var19++) {
+                            if (var19 != var18 && u_ai_aA[var18] >= u_ai_aA[var19]) {
+                                u_i_co++;
+                            }
+                        }
+
+                        if (u_i_co >= 5) {
+                            switch (u_i_bS) {
+                                case 0:
+                                    u_az_d[u_i_bY - 2] = true;
+                                    if (u_az_d[0] && u_az_d[1] && u_az_d[2] && u_az_d[3] && !u_z_I) {
+                                        u_z_I = true;
+                                        u_i_cz = 57;
+                                    } else {
+                                        u_i_cz = 12;
+                                        u_i_J_g = 18;
+                                    }
+
+                                    if (u_i_bY < 5 && u_i_bY + 1 > u_i_cn) {
+                                        um_E_10(u_i_bY + 1);
+                                        u_i_cn = u_i_bY + 1;
+                                        u_i_cz = 57;
+                                    }
+
+                                    um_i_187();
+                                    break;
+                                case 1:
+                                    u_az_e[u_i_bY - 2] = true;
+                                    if (u_az_e[0] && u_az_e[1] && u_az_e[2] && u_az_e[3] && !u_z_J) {
+                                        u_z_J = true;
+                                        u_az_c[2] = true;
+                                        u_i_cz = 57;
+                                    } else {
+                                        u_i_cz = 12;
+                                        u_i_J_g = 18;
+                                    }
+
+                                    if (u_i_bY < 5 && u_i_bY + 1 > u_i_cn) {
+                                        um_E_10(u_i_bY + 1);
+                                        u_i_cn = u_i_bY + 1;
+                                        u_i_cz = 57;
+                                    }
+
+                                    um_i_187();
+                                    break;
+                                case 2:
+                                    u_az_f[u_i_bY - 2] = true;
+                                    if (u_az_f[0] && u_az_f[1] && u_az_f[2] && u_az_f[3] && !u_z_K) {
+                                        u_z_K = true;
+                                        u_i_cz = 57;
+                                    } else {
+                                        u_i_cz = 12;
+                                        u_i_J_g = 18;
+                                    }
+
+                                    um_i_187();
+                            }
+                        } else {
+                            u_i_cz = 12;
+                            u_i_J_g = 18;
+                        }
+
+                        u_i_co = 0;
+                    }
+                } else {
+                    label378: {
+                        if (u_z_O) {
+                            if (u_i_bY + 1 > u_i_cn || u_i_bY >= 5) {
+                                if (u_i_bY == 5) {
+                                    u_i_cz = 12;
+                                    u_i_J_g = 18;
+                                } else {
+                                    u_i_cz = 77;
+                                    u_z_O = false;
+                                }
+                                break label378;
+                            }
+
+                            u_i_bY++;
+                        }
+
+                        u_i_cz = 77;
+                    }
+                }
+
+                um_d_160(u_i_cz);
+                Thread.sleep(200L);
+            }
+        }
+
+        var0 = 0;
+
+        for (byte var20 = 0; var20 < u_ai_am.length; var20 += 5) {
+            if (u_ai_am[var20 + 4] == u_i_bY) {
+                var0 = u_ai_am[var20];
+                break;
+            }
+        }
+
+        if (u_i_b_g != 1) {
+            String text = UCls_b.um_a_38(var0);
+            u_astr_c_g[0] = text;
+        } else {
+            String text2 = UCls_b.um_a_38(u_i_dl);
+            u_astr_c_g[0] = text2;
+        }
+
+        if (u_z_N | u_z_n_g) {
+            um_e_171(false);
+            boolean var23 = false;
+            u_graphics_a.setColor(0);
+            u_graphics_a.drawRect(24, 25, 159, 174);
+            u_graphics_a.drawRect(25, 26, 157, 172);
+            u_graphics_a.fillRect(26, 27, 156, 11);
+            u_graphics_a.setColor(6293504);
+            u_graphics_a.drawLine(26, 38, 182, 38);
+            u_graphics_a.setColor(14155776);
+            u_graphics_a.drawLine(26, 39, 182, 39);
+            u_graphics_a.setColor(10489864);
+            u_graphics_a.drawLine(26, 40, 182, 40);
+            u_graphics_a.setColor(16711680);
+            u_graphics_a.fillRect(26, 41, 156, 10);
+
+            for (int var24 = 0; var24 < 6; var24++) {
+                int[] ints2 = new int[]{2173458, 3754008, 5594180, 12375950};
+                u_graphics_a.setColor(ints2[var24 % 2 << 1]);
+                u_graphics_a.fillRect(26, 51 + var24 * 24, 15, 28);
+                u_graphics_a.setColor(ints2[(var24 % 2 << 1) + 1]);
+                u_graphics_a.fillRect(41, 51 + var24 * 24, 141, 28);
+            }
+
+            u_aoa_b[0].um_a_40(1);
+            u_aoa_b[0].um_a_99(u_graphics_a, UCls_b.um_a_38(318), 104, 37, 17);
+            var15 = 0;
+
+            for (int var26 = 0; var26 < u_ai_Z.length; var26++) {
+                var15 += u_ai_Z[var26];
+            }
+
+            int var27;
+            var15 = ((var27 = var15 * 1000) >> 12) / 1000;
+
+            for (int var28 = 0; var28 < 6; var28++) {
+                if (var28 == u_i_u_g) {
+                    u_aoa_b[0].um_a_40(2);
+                    u_aoa_a[35].um_a_94(u_graphics_a, u_i_w_g, 46, 51 + var28 * 24, 0);
+                } else {
+                    u_aoa_b[0].um_a_40(1);
+                    if (var28 < u_i_u_g) {
+                        u_aoa_a[35].um_a_94(u_graphics_a, u_ai_n[var28] - 10, 46, 51 + var28 * 24, 0);
+                    } else {
+                        u_aoa_a[35].um_a_94(u_graphics_a, u_ai_n[var28 - 1] - 10, 46, 51 + var28 * 24, 0);
+                    }
+                }
+
+                u_aoa_b[0].um_a_99(u_graphics_a, "" + (var28 + 1), 29, 51 + var28 * 24 + 5, 20);
+                u_aoa_b[0].um_a_40(2);
+                if (u_i_b_g == 0 || u_i_b_g == 1 && u_i_cf == 0) {
+                    if (var28 == u_i_u_g) {
+                        u_aoa_b[0].um_a_99(u_graphics_a, "" + var15 / 60 + ":" + var15 % 60 / 10 + var15 % 60 % 10 + "'", 152, 51 + var28 * 24 + 5, 24);
+                    } else {
+                        int var29 = var15;
+                        if (u_z_L) {
+                            int var30 = var15 / 10;
+                            u_i_cp = u_i_cq = UCls_b.um_b_133(1, var30);
+                            u_z_L = false;
+                        }
+
+                        if (var28 < u_i_u_g) {
+                            var29 -= (u_i_u_g - var28) * u_i_cq;
+                            if (--u_i_cq < 1) {
+                                u_i_cq = 1;
+                            }
+                        } else {
+                            var29 += (var28 - u_i_u_g) * u_i_cq;
+                            u_i_cq++;
+                        }
+
+                        u_aoa_b[0].um_a_99(u_graphics_a, "" + var29 / 60 + ":" + var29 % 60 / 10 + var29 % 60 % 10 + "'", 152, 51 + var28 * 24 + 5, 24);
+                    }
+                } else if (u_i_b_g == 1 && u_i_cf == 1) {
+                    int var31 = 0;
+                    if (var28 == u_i_u_g) {
+                        var31 = u_i_w_g;
+                    } else if (var28 < u_i_u_g) {
+                        var31 = u_ai_n[var28] - 10;
+                    } else {
+                        var31 = u_ai_n[var28 - 1] - 10;
+                    }
+
+                    u_aoa_b[0].um_a_99(u_graphics_a, "" + u_ai_aB[var31] + ":" + u_ai_aA[var31] + "", 152, 51 + var28 * 24 + 5, 24);
+                }
+            }
+
+            u_i_cq = u_i_cp;
+            u_z_N = false;
+        }
+    }
+
+    private static void um_E_9_d() {
+        int[] ints = new int[4];
+        u_aoa_a[37].um_a_123(ints, 0, 0, 0, 0);
+        u_aoa_a[37].um_a_94(u_graphics_a, 0, 0 - ints[0], 0 - ints[1], 0);
+        if (u_z_H) {
+            um_a_58(-1, 0, false);
+            um_a_84(UCls_b.um_a_38(104), 0, 104, 104, 65);
+            if (u_ab_a_g[18] > 0) {
+                u_z_H = false;
+                u_i_cz = 4;
+                um_d_160(4);
+                um_a_58(-1, -1, false);
+                return;
+            }
+        } else {
+            um_a_58(-1, -1, false);
+            if (u_i_bY + 1 == 4) {
+                u_i_cm = 14;
+            }
+
+            if (u_i_bY + 1 == 5) {
+                u_i_cm = 19;
+            }
+
+            u_graphics_a.setColor(16769024);
+            u_graphics_a.drawArc(89, 40, 30, 30, 0, 360);
+            u_graphics_a.drawArc(88, 40, 30, 30, 0, 360);
+            u_graphics_a.drawArc(90, 40, 30, 30, 0, 360);
+            u_graphics_a.drawArc(89, 41, 30, 30, 0, 360);
+            u_graphics_a.drawArc(89, 39, 30, 30, 0, 360);
+            u_graphics_a.drawArc(88, 39, 32, 32, 0, 360);
+            u_graphics_a.drawArc(87, 39, 32, 32, 0, 360);
+            u_graphics_a.drawArc(89, 39, 32, 32, 0, 360);
+            u_graphics_a.drawArc(88, 40, 32, 32, 0, 360);
+            u_graphics_a.drawArc(88, 38, 32, 32, 0, 360);
+            u_graphics_a.drawArc(87, 38, 34, 34, 0, 360);
+            switch (u_i_bS) {
+                case 0:
+                    if (!u_z_I) {
+                        um_a_84(
+                            UCls_b.um_a_38(36) + " " + UCls_b.um_a_38(u_ai_am[(u_i_bY + 1) * 5]) + " & " + UCls_b.um_a_38(u_ai_aK[u_i_bY - 1]), 0, 104, 134, 65
+                        );
+                        um_a_102(u_aimage_b_g[u_i_cm], 104, 78, 17);
+                    } else {
+                        um_a_84(UCls_b.um_a_38(35) + " " + UCls_b.um_a_38(u_ai_ag[30]), 0, 104, 104, 65);
+                    }
+                    break;
+                case 1:
+                    if (!u_z_J) {
+                        um_a_84(
+                            UCls_b.um_a_38(36) + " " + UCls_b.um_a_38(u_ai_am[(u_i_bY + 1) * 5]) + " & " + UCls_b.um_a_38(u_ai_aK[u_i_bY - 1]), 0, 104, 134, 65
+                        );
+                        um_a_102(u_aimage_b_g[u_i_cm], 104, 78, 17);
+                    } else {
+                        um_a_84(UCls_b.um_a_38(35) + " " + UCls_b.um_a_38(u_ai_ag[40]) + " & " + UCls_b.um_a_38(42), 0, 104, 104, 65);
+                    }
+                    break;
+                case 2:
+                    um_a_84(UCls_b.um_a_38(35) + " " + UCls_b.um_a_38(u_ai_ag[50]), 0, 104, 104, 65);
+            }
+
+            u_aoa_b[0].um_a_40(2);
+            um_a_86(UCls_b.um_a_38(77), 0, 104, 25, 65, true);
+            if (0 <= u_i_dF % 10 && u_i_dF % 10 <= 3) {
+                um_a_56(19, 0, 104, 188, 65, true);
+            }
+
+            u_i_dF++;
+            if (u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+                if (InGamePromotion.isAvailable() && u_z_I && u_z_J && u_z_K) {
+                    u_z_H = true;
+                    return;
+                }
+
+                u_i_cz = 12;
+                u_i_J_g = 18;
+                um_d_160(u_i_cz);
+            }
+        }
+    }
+
+    private static void um_m_199(int var0) {
+        if (u_z_o) {
+            u_i_cr = 0;
+            um_a_58(-1, 1, false);
+            u_z_N = true;
+        }
+
+        um_a_107(false, 7);
+        if (u_ab_a_g[18] <= 0 && u_ab_a_g[15] <= 0 && u_ab_a_g[6] <= 0) {
+            if (u_z_N | u_z_n_g) {
+                int var1 = 0;
+                u_graphics_a.setColor(var1);
+                um_e_170(0, 0, 208, 208);
+                u_aoa_a[57].um_b_129(0);
+                var1 = u_aoa_a[57].um_c_146(0);
+                var1 = 208 - (208 - var1 >> 1);
+                u_aoa_a[57].um_a_40(0);
+                u_aoa_a[57].um_a_94(u_graphics_a, 0, 104, var1, 0);
+                var1 += 5;
+                u_aoa_b[0].um_a_99(u_graphics_a, UCls_b.um_a_38(77), 104, var1, 17);
+                u_z_N = false;
+            }
+        } else {
+            if (UCls_b.um_b_129(0) / 20 != UCls_b.um_b_129(0) / 20) {
+                um_d_160(64);
+            } else {
+                um_d_160(65);
+            }
+
+            byte var2 = 57;
+            u_aoa_a[var2] = null;
+        }
+    }
+
+    static int um_b_129(int var0) {
+        int var1 = -1;
+
+        for (int var2 = 0; var2 < u_i_aJ; var2++) {
+            if (u_ai_G[var2] == var0) {
+                var1 = var2;
+                break;
+            }
+        }
+
+        return var1;
+    }
+
+    static int um_c_146(int var0) {
+        int var1 = -1;
+
+        for (int var2 = 0; var2 < u_i_aK; var2++) {
+            if (u_ai_I[var2] == var0) {
+                var1 = var2;
+                break;
+            }
+        }
+
+        return var1;
+    }
+
+    private static void um_G_13() {
+        um_a_58(-1, -1, false);
+        um_b_136(0, 0, 208, 208);
+        if (u_z_o || u_z_n_g || u_i_a_g == 12) {
+            for (int var0 = 0; var0 < 11; var0++) {
+                for (int var1 = 0; var1 < 11; var1++) {
+                    if ((var0 % 2 != 0 || var1 % 2 != 0) && (var0 % 2 == 0 || var1 % 2 == 0)) {
+                        u_graphics_a.setColor(11455406);
+                        u_graphics_a.fillRect(var1 * 20, var0 * 20, 20, 20);
+                    } else {
+                        u_graphics_a.setColor(8823710);
+                        u_graphics_a.fillRect(var1 * 20, var0 * 20, 20, 20);
+                    }
+                }
+            }
+        }
+
+        if (u_i_a_g == 15 || u_i_a_g == 40) {
+            u_graphics_a.setColor(0);
+            u_graphics_a.fillRect(0, 0, 208, 7);
+            u_graphics_a.setColor(16711680);
+            u_graphics_a.fillRect(0, 7, 208, 7);
+            u_aoa_b[0].um_a_40(1);
+            u_aoa_b[0].um_a_99(u_graphics_a, u_astr_c_g[u_i_cE], 104, 3, 17);
+            u_aoa_b[0].um_a_99(u_graphics_a, u_astr_c_g[u_i_cE], 104, 3, 17);
+            u_aoa_b[0].um_a_98(u_graphics_a, u_str_k, 104, 104, 17);
+        }
+    }
+
+    private static void um_c_152(int var0, int var1, int var2, int var3) {
+        u_aoa_b[0].um_a_40(1);
+        if (u_z_o || u_z_n_g || u_i_a_g == 12) {
+            for (int var4 = 0; var4 < 11; var4++) {
+                for (int var5 = 0; var5 < 11; var5++) {
+                    if ((var4 % 2 != 0 || var5 % 2 != 0) && (var4 % 2 == 0 || var5 % 2 == 0)) {
+                        u_graphics_a.setColor(11455406);
+                        u_graphics_a.fillRect(var5 * 20, var4 * 20, 20, 20);
+                    } else {
+                        u_graphics_a.setColor(8823710);
+                        u_graphics_a.fillRect(var5 * 20, var4 * 20, 20, 20);
+                    }
+                }
+            }
+        }
+
+        if (u_i_a_g == 41) {
+            u_graphics_a.setColor(0);
+            u_graphics_a.fillRect(0, 0, 208, 7);
+            u_graphics_a.setColor(16711680);
+            u_graphics_a.fillRect(0, 7, 208, 7);
+            u_aoa_b[0].um_a_99(u_graphics_a, u_astr_c_g[u_i_cE], 104, 3, 17);
+            u_aoa_b[0].um_a_98(u_graphics_a, u_str_k, 104, 104, 17);
+        }
+
+        if (var2 > 0) {
+            u_graphics_a.setColor(8491153);
+            um_a_51(0, 204, 208, 4);
+            u_graphics_a.setColor(16711680);
+            um_a_51(0, 205, (var2 + 1) * 208 / var3, 2);
+        }
+
+        u_aoa_b[0].um_a_40(1);
+        um_a_85(u_str_a_g, 0, 2, 204, 36);
+    }
+
+    private static String um_a_72(long var0, int var1) {
+        var1 = (int)(var0 / 60000L);
+        int var2 = (int)(var0 % 60000L / 1000L);
+        int var3 = (int)(var0 % 1000L);
+        Object obj = null;
+        obj = (var1 < 10 ? "0" : "") + var1;
+        obj = obj + ":" + (var2 < 10 ? "0" : "") + var2;
+        return obj + "." + (var3 < 10 ? "00" : (var3 < 100 ? "0" : "")) + var3;
+    }
+
+    private static void um_H_15() {
+        u_graphics_c = u_graphics_a;
+        u_graphics_a = u_graphics_b;
+    }
+
+    private static void um_I_17() {
+        u_graphics_a = u_graphics_c;
+        u_graphics_c = null;
+    }
+
+    private static boolean um_a_57(int var0, int var1, int var2, int var3, boolean var4) {
+        if (!u_z_s || u_ab_a_g[15] >= 0 && u_ab_a_g[18] <= 0 && u_ab_a_g[6] >= 0) {
+            if (u_ab_a_g[11] < 0 || u_ab_a_g[3] < 0) {
+                if (u_ai_x[var0] == 0) {
+                    u_ai_x[var0] = var1 - 1;
+                } else {
+                    u_ai_x[var0]--;
+                }
+
+                u_az_a_g[var0] = true;
+            }
+
+            if (u_ab_a_g[12] < 0 || u_ab_a_g[9] < 0) {
+                if (u_ai_x[var0] == var1 - 1) {
+                    u_ai_x[var0] = 0;
+                } else {
+                    u_ai_x[var0]++;
+                }
+
+                u_az_a_g[var0] = true;
+            }
+
+            return false;
+        } else {
+            if (u_z_t && u_z_w) {
+                try {
+                    try {
+                        if (!UCls_b.um_a_41(0) && u_i_a_g != 44) {
+                            UCls_b.um_a_49(6, 0, 1);
+                        }
+                    } catch (Exception e) {
+                    }
+                } catch (Exception e2) {
+                }
+            }
+
+            return true;
+        }
+    }
+
+    private static void um_J_19() throws Exception {
+        if (u_z_o || u_z_n_g) {
+            u_ai_x[0] = 0;
+        }
+
+        um_a_58(-1, 0, false);
+        int[] ints = new int[4];
+        u_aoa_a[37].um_a_123(ints, 0, 0, 0, 0);
+        u_aoa_a[37].um_a_94(u_graphics_a, 0, 0 - ints[0], 0 - ints[1], 0);
+        u_graphics_a.setColor(0);
+        u_graphics_a.fillRect(3, 68, 202, 12);
+        u_graphics_a.setColor(16711680);
+        u_graphics_a.fillRect(3, 80, 202, 12);
+        u_graphics_a.setColor(0);
+        u_graphics_a.drawRect(2, 68 + u_graphics_a.getTranslateY(), 203, 72);
+        u_graphics_a.setColor(2236962);
+        um_a_51(3, 92, 202, 48);
+        u_graphics_a.setColor(7829367);
+        um_a_51(3, 68 + 72 * (1 + u_ai_x[0]) / 3, 202, 24);
+        u_aoa_b[0].u_i_b = 1;
+        um_a_118(um_a_116(UCls_b.um_b_132(9), 0, 208), 0, 104, 80, 3);
+        boolean var1 = false;
+        int var2;
+        if (u_ai_x[0] == 0) {
+            u_aoa_b[0].u_i_b = 2;
+            um_a_56(7, 0, 104, 104, 3, false);
+            u_aoa_b[0].u_i_b = 1;
+            um_a_56(6, 0, 104, 128, 3, false);
+            var2 = UCls_a.um_b_124();
+        } else {
+            u_aoa_b[0].u_i_b = 2;
+            um_a_56(6, 0, 104, 128, 3, false);
+            var2 = UCls_a.um_b_124();
+            u_aoa_b[0].u_i_b = 1;
+            um_a_56(7, 0, 104, 104, 3, false);
+        }
+
+        u_aoa_a[36].um_a_94(u_graphics_a, 0, (208 - var2 >> 1) - u_aoa_a[36].um_b_129(0) - 25, 80 + 72 * (1 + u_ai_x[0]) / 3 - 2, 0);
+        if (um_a_57(0, 2, 11, 12, true)) {
+            u_z_w = u_ai_x[0] == 1;
+            um_A_1();
+            u_z_t = true;
+            um_a_44(12, 17);
+            if (u_z_w) {
+                UCls_b.um_a_78("/7");
+                UCls_b.um_d_160(6);
+                UCls_b.um_a_49(6, 0, 1);
+            }
+
+            u_z_A = false;
+        }
+    }
+
+    private static void um_n_201(int var0) {
+        if (u_z_o) {
+            um_a_61(-1, 23, u_ai_t);
+            if (InGamePromotion.isAvailable()) {
+                if (InGamePromotion.getAvailabilityStatus() == 2) {
+                    u_i_F_g = 30;
+                } else if (InGamePromotion.getAvailabilityStatus() == 0) {
+                    u_i_F_g = 28;
+                } else if (InGamePromotion.getAvailabilityStatus() == 1) {
+                    u_i_F_g = 31;
+                }
+
+                u_ai_u[1] = u_i_F_g;
+                um_a_69(0, u_ai_u, 5);
+            } else {
+                um_a_69(0, u_ai_v, 5);
+            }
+
+            um_d_162(2, 45, 18, 2);
+            um_a_58(-1, 0, true);
+            u_i_cz = -1;
+            um_o_202(-16777216);
+            u_z_N = true;
+            u_i_b_g = 0;
+            u_z_u = false;
+            u_str_f_g = null;
+            u_str_g_g = null;
+        }
+
+        um_a_107(true, 0);
+        if (u_ab_a_g[u_ai_ad[u_i_bm]] > 0) {
+            u_i_bm++;
+        } else if (um_a_35()) {
+            u_i_bm = 0;
+        }
+
+        if (u_i_bm == u_ai_ad.length) {
+            u_i_bm = 0;
+            if (u_z_z = !u_z_z) {
+                u_i_dx = -1;
+                u_i_dy = -1;
+                u_i_cn = 5;
+                u_z_I = true;
+                u_z_J = true;
+                u_z_K = true;
+                u_az_c[0] = true;
+                u_az_c[1] = true;
+                u_az_c[2] = true;
+                u_az_d[0] = true;
+                u_az_d[1] = true;
+                u_az_d[2] = true;
+                u_az_d[3] = true;
+                u_az_e[0] = true;
+                u_az_e[1] = true;
+                u_az_e[2] = true;
+                u_az_e[3] = true;
+                u_az_f[0] = true;
+                u_az_f[1] = true;
+                u_az_f[2] = true;
+                u_az_f[3] = true;
+            }
+
+            u_z_N = true;
+        } else {
+            if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+                u_i_cT = 2;
+
+                try {
+                    if (!UCls_b.um_a_41(0)) {
+                        UCls_b.um_a_49(6, 0, 1);
+                    }
+                } catch (Exception e) {
+                }
+
+                if ((u_ai_ae[u_i_E_g] & 268435455) == 94) {
+                    u_z_u = true;
+                    u_i_bT = -1;
+                    u_i_dz = -1;
+                    u_i_dA = -1;
+                    u_i_cz = 61;
+                } else if ((u_ai_ae[u_i_E_g] & 268435455) != 25) {
+                    if ((u_ai_ae[u_i_E_g] & 268435455) == u_i_F_g) {
+                        u_i_cz = 4;
+                    } else if ((u_ai_ae[u_i_E_g] & 268435455) == 13) {
+                        u_i_cz = 68;
+                    } else if ((u_ai_ae[u_i_E_g] & 268435455) == 17) {
+                        u_i_cz = 69;
+                        u_i_dg = 0;
+                    } else if ((u_ai_ae[u_i_E_g] & 268435455) == 143) {
+                        u_i_cz = 95;
+                    } else if ((u_ai_ae[u_i_E_g] & 268435455) == 20) {
+                        u_i_cz = 52;
+                    }
+                }
+            }
+
+            if (u_i_cz == -1 || u_i_cT != 0) {
+                um_P_25();
+                if (InGamePromotion.isAvailable() && u_z_r && u_i_G_g % 8 == 0) {
+                    if (u_z_Q = !u_z_Q) {
+                        um_f_177(198 - u_aoa_a[52].um_b_129(0), u_i_cV, u_aoa_a[52].um_b_129(0), u_aoa_a[52].um_c_146(0));
+                        int[] ints = new int[4];
+                        u_aoa_a[37].um_a_123(ints, 0, 0, 0, 0);
+                        u_aoa_a[37].um_a_94(u_graphics_a, 0, 0 - ints[0], 0 - ints[1], 0);
+                        u_graphics_a.setColor(0);
+                        u_graphics_a.fillRect(0, 0, 208, 7);
+                        u_graphics_a.setColor(16711680);
+                        u_graphics_a.fillRect(0, 7, 208, 7);
+                        u_aoa_b[0].um_a_40(1);
+                        UCls_a var3 = u_aoa_b[0];
+                        int var4 = 23;
+                        var3.um_a_99(u_graphics_a, UCls_b.um_a_38(23), 104, 3, 17);
+                        var4 = 30 > u_aoa_b[0].um_a_33() ? 30 : u_aoa_b[0].um_a_33();
+                        int var5 = u_aoa_a[59].um_c_146(6);
+                        int var6 = u_aoa_a[59].um_b_129(6);
+                        u_aoa_a[59].um_a_94(u_graphics_a, 6, 208 - var6 - 2, 208 - var5 - var4 - 2, 0);
+                    } else {
+                        u_aoa_a[52].um_a_94(u_graphics_a, 0, 198 - u_aoa_a[52].um_b_129(0), u_i_cV, 0);
+                    }
+
+                    um_f_177(0, 0, 208, 208);
+                }
+            } else if (u_i_cz == 61) {
+                um_a_44(14, 61);
+            } else if (u_i_cz != 65 && u_i_cz != 84 && u_i_cz != 64) {
+                um_d_160(u_i_cz);
+            } else {
+                um_a_44(13, u_i_cz);
+            }
+        }
+    }
+
+    private static void um_a_61(int var0, int var1, int[] ints) {
+        u_i_cF = var0;
+        u_str_j_g = UCls_b.um_a_38(var1);
+        var0 = UCls_a.um_b_124() + 12 + 31;
+        if (u_i_cF != -1) {
+            var0 += u_aoa_a[33].um_b_129(u_i_cF) + 1 + 6;
+        } else {
+            var0 += 12;
+        }
+
+        if (var0 > u_aoa_a[34].um_b_129(1)) {
+            u_i_cD = var0 - u_aoa_a[34].um_b_129(1);
+        }
+
+        if (u_i_cD > 0) {
+            u_i_cD = 0;
+        }
+
+        u_astr_c_g = new String[ints.length];
+
+        for (int var3 = 0; var3 < u_astr_c_g.length; var3++) {
+            u_astr_c_g[var3] = UCls_b.um_a_38(ints[var3]);
+        }
+
+        u_i_cE = 0;
+    }
+
+    private static void um_a_48(int var0, int var1, int var2) {
+        int[] ints;
+        (ints = new int[1])[0] = var2;
+        um_a_61(var0, var1, ints);
+    }
+
+    private static void um_a_69(int var0, int[] ints, int var2) {
+        u_ai_ae = ints;
+        u_i_ct = ints.length;
+        um_f_176(var0, 5);
+        u_astr_b_g = null;
+    }
+
+    private static void um_f_176(int var0, int var1) {
+        u_i_cu = var1;
+        if ((u_i_E_g = var0 < 0 ? 0 : u_ai_s[var0]) > u_i_ct) {
+            u_i_E_g = 0;
+        }
+
+        u_i_cs = 0;
+        if (u_i_E_g > u_i_cu - 1) {
+            u_i_cs = u_i_E_g - (u_i_cu - 1);
+        }
+    }
+
+    private static void um_d_162(int var0, int var1, int var2, int var3) {
+        u_i_cv = 2;
+        u_i_cw = 45;
+        u_i_cx = 18;
+        u_i_cy = 2;
+    }
+
+    private static void um_a_58(int var0, int var1, boolean var2) {
+        u_i_cA = var1;
+        u_i_cB = var0;
+        u_z_M = var2;
+    }
+
+    private static void um_o_202(int var0) {
+        u_ai_ah = new int[u_i_cS * u_i_cS];
+
+        for (int var1 = 0; var1 < u_ai_ah.length; var1++) {
+            u_ai_ah[var1] = var0;
+        }
+    }
+
+    private static void um_a_107(boolean var0, int var1) {
+        if (var0) {
+            if (u_ab_a_g[11] > 0 || u_ab_a_g[3] > 0) {
+                do {
+                    if (--u_i_E_g < u_i_cs) {
+                        u_i_cs--;
+                    }
+
+                    if (u_i_E_g < 0) {
+                        u_i_E_g = u_i_ct - 1;
+                        u_i_cs = 0 > u_i_ct - u_i_cu ? 0 : u_i_ct - u_i_cu;
+                    }
+                } while ((u_ai_ae[u_i_E_g] & -2147483648) == Integer.MIN_VALUE);
+
+                u_z_N = true;
+            }
+
+            if (u_ab_a_g[12] > 0 || u_ab_a_g[9] > 0) {
+                do {
+                    if (++u_i_E_g > u_i_cs + u_i_cu - 1) {
+                        u_i_cs++;
+                    }
+
+                    if (u_i_E_g == u_i_ct) {
+                        u_i_E_g = 0;
+                        u_i_cs = 0;
+                    }
+                } while ((u_ai_ae[u_i_E_g] & -2147483648) == Integer.MIN_VALUE);
+
+                u_z_N = true;
+            }
+        }
+
+        if ((u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0 || u_ab_a_g[18] > 0) && (var1 & 4) != 0) {
+            try {
+                UCls_b.um_c_144();
+                UCls_b.um_a_49(6, 0, 1);
+                return;
+            } catch (Exception e) {
+            }
+        }
+    }
+
+    private static void um_b_141(boolean param0) { int var0 = param0 ? 1 : 0;
+        int var1 = u_i_cw;
+        if (((var0) != 0)) {
+            if (u_i_I_g == 60 && u_z_T) {
+                u_i_E_g = 3;
+                u_z_T = false;
+            }
+
+            int var2 = (u_i_ct < u_i_cu ? u_i_ct : u_i_cu) - 1;
+            u_i_cV = -100;
+
+            for (int var3 = 0; var3 <= var2; var3++) {
+                int var4;
+                if ((var4 = (u_i_cs + var3) % u_i_ct) >= 0 && var4 != u_i_E_g) {
+                    String text = null;
+                    String text2;
+                    if (u_ai_ae != null) {
+                        text2 = UCls_b.um_a_38(u_ai_ae[var4] & 268435455);
+                    } else {
+                        StringBuffer buffer = new StringBuffer();
+                        ;
+                        text2 = buffer.append(UCls_b.um_a_38(0)).append(" ").append(var4 + 1).toString();
+                    }
+
+                    text = text2;
+                    um_a_91(text2, false, u_i_cv, var1);
+                    if (InGamePromotion.isAvailable() && text.compareTo(UCls_b.um_a_38(u_i_F_g)) == 0) {
+                        u_i_cV = var1 + 3;
+                    }
+                }
+
+                var1 += u_i_cx;
+            }
+
+            if (u_i_a_g == 18 && u_i_ct > u_i_cu) {
+                u_aoa_a[36].um_a_94(u_graphics_a, 2, u_i_cv + 13, u_i_cw - u_aoa_a[36].um_c_146(2) - 1, 0);
+                u_aoa_a[36].um_a_94(u_graphics_a, 3, u_i_cv + 13, var1 - 1, 0);
+            }
+        }
+
+        var1 = u_i_E_g;
+        if (u_i_E_g >= 0) {
+            String text3;
+            if (u_ai_ae != null) {
+                text3 = UCls_b.um_a_38(u_ai_ae[var1] & 268435455);
+            } else {
+                StringBuffer buffer2 = new StringBuffer();
+                boolean var10 = false;
+                text3 = buffer2.append(UCls_b.um_a_38(0)).append(" ").append(var1 + 1).toString();
+            }
+
+            String text4 = text3;
+            var1 = u_i_cw + u_i_cx * (u_i_E_g - u_i_cs);
+            if (((var0) != 0)) {
+                um_a_91(text4, true, u_i_cv, var1);
+                return;
+            }
+
+            int clipX = u_graphics_a.getClipX();
+            int clipY = u_graphics_a.getClipY();
+            int clipWidth = u_graphics_a.getClipWidth();
+            var0 = u_graphics_a.getClipHeight();
+            um_f_177(0, var1, 208, 15);
+            um_a_91(text4, true, u_i_cv, var1);
+            um_f_177(clipX, clipY, clipWidth, var0);
+        }
+    }
+
+    private static void um_a_91(String text, boolean var1, int var2, int var3) {
+        int[] ints = new int[4];
+        int[] ints2 = new int[4];
+        if (u_i_a_g == 18) {
+            u_aoa_a[38].um_a_123(ints, 0, 0, 0, 0);
+            u_aoa_a[38].um_a_122(ints2, 0, 0);
+        } else if (u_i_a_g == 61 || u_i_a_g == 60) {
+            u_aoa_a[38].um_a_123(ints, 1, 0, 0, 0);
+            u_aoa_a[38].um_a_122(ints2, 1, 0);
+        }
+
+        if (u_i_cT > 0) {
+            u_i_cT--;
+        }
+
+        if (var1) {
+            if (u_i_a_g != 61 && u_i_a_g != 60) {
+                u_aoa_a[38].um_a_94(u_graphics_a, 0, -ints[0], var3, 0);
+            } else {
+                u_aoa_a[38].um_a_94(u_graphics_a, 1, -ints[0], var3, 0);
+            }
+
+            if (u_i_cT % 2 == 0) {
+                u_aoa_b[0].um_a_40(2);
+            } else {
+                u_aoa_b[0].um_a_40(1);
+            }
+        } else {
+            if (u_i_a_g != 61 && u_i_a_g != 60) {
+                u_aoa_a[38].um_a_94(u_graphics_a, 0, -ints[0] - (ints2[2] - ints2[0]), var3, 0);
+            } else {
+                u_aoa_a[38].um_a_94(u_graphics_a, 1, -ints[0] - (ints2[2] - ints2[0]), var3, 0);
+            }
+
+            u_aoa_b[0].um_a_40(1);
+        }
+
+        int var6 = 16777215;
+        u_graphics_a.setColor(var6);
+        if (InGamePromotion.isAvailable() && text.compareTo(UCls_b.um_a_38(u_i_F_g)) == 0) {
+            u_i_cV = var3 + 3;
+            if (var1) {
+                u_aoa_b[0].um_a_40(2);
+            } else {
+                u_aoa_b[0].um_a_40(3);
+            }
+        }
+
+        int var7 = 0;
+        if (var1) {
+            u_graphics_a.setClip(ints2[2] - ints2[0] + 3, 0, ints[2] - ints[0] - 2 * (ints2[2] - ints2[0]) - 3, 208);
+        } else {
+            u_graphics_a.setClip(3, 0, ints[2] - ints[0] - 2 * (ints2[2] - ints2[0]) - 3, 208);
+        }
+
+        var7 = ints[2] - ints[0] - 2 * (ints2[2] - ints2[0]) - 6;
+        u_aoa_b[0].um_a_82(text, 0, -1);
+        int var8;
+        if ((var8 = UCls_a.um_b_124()) > var7 && var1) {
+            var2 += u_i_cU;
+            if ((u_i_cU -= 3) < -var8) {
+                u_i_cU = ints[2] - ints[0] - (ints2[2] - ints2[0]) - 33;
+            }
+        } else if (var8 > var7) {
+            int var9 = 0;
+
+            while (UCls_a.um_b_124() > var7) {
+                var9++;
+                u_aoa_b[0].um_a_82(text, 0, text.length() - var9);
+            }
+
+            int var10 = text.length() - var9;
+            text = text.substring(0, var10 - 3) + "...";
+        }
+
+        if (var1) {
+            u_aoa_b[0].um_a_99(u_graphics_a, text, var2 + (ints2[2] - ints2[0]) + 2, var3 + 4, 20);
+        } else {
+            u_aoa_b[0].um_a_99(u_graphics_a, text, 2, var3 + 4, 20);
+        }
+
+        u_graphics_a.setClip(0, 0, 208, 208);
+    }
+
+    private static void um_p_204(int var0) throws Exception {
+        if (u_z_o) {
+            um_a_48(0, 13, 14);
+            um_a_120(u_ai_ak);
+            u_i_cz = -1;
+            um_a_58(2, 0, true);
+            u_z_N = true;
+        }
+
+        um_a_68(u_i_H_g, true, 1);
+        if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            if ((u_ai_aj[u_i_cY] & 268435455) == 12) {
+                u_z_w = !u_z_w;
+                um_A_1();
+                u_z_N = true;
+            } else if ((u_ai_aj[u_i_cY] & 268435455) == 92) {
+                if (u_z_i_g = !u_z_i_g) {
+                    um_c_147(1638);
+                }
+
+                um_i_187();
+                u_z_N = true;
+            } else if ((u_ai_aj[u_i_cY] & 268435455) == 16) {
+                u_i_cz = 99;
+            }
+
+            try {
+                if (!UCls_b.um_a_41(0) && (u_ai_aj[u_i_cY] & 268435455) != 92) {
+                    UCls_b.um_a_49(6, 0, 1);
+                }
+            } catch (Exception e) {
+            }
+        } else if (u_ab_a_g[19] > 0) {
+            u_i_cz = 18;
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        } else {
+            boolean var2 = u_z_N | u_z_n_g;
+            um_e_171(false);
+            byte var3 = 0;
+            if (u_i_a_g == 68) {
+                if (u_i_cY == 0) {
+                    u_i_cW = 7829367;
+                    u_i_cX = 2236962;
+                } else if (u_i_cY == 1) {
+                    u_i_cX = 7829367;
+                    u_i_cW = 2236962;
+                } else {
+                    u_i_cW = 2236962;
+                    u_i_cX = 2236962;
+                }
+
+                var3 = 48;
+                byte var4 = 48;
+                var4 = 80;
+                var4 = 3;
+
+                for (int var5 = 0; var5 < u_ai_ak.length; var5++) {
+                    u_graphics_a.setColor(u_i_cY == var5 ? 7829367 : 2236962);
+                    um_a_51(3, 80 + var5 * 48 / u_ai_ak.length, 202, 48 / u_ai_ak.length);
+                }
+
+                u_graphics_a.setColor(0);
+                u_graphics_a.drawRect(2, 79, 203, 49);
+            }
+
+            if (u_i_a_g != 99 && u_i_a_g != 98) {
+                um_g_181(104, (208 - var3) / 2 + var3 / (2 * u_ai_ak.length));
+            }
+
+            if (var2) {
+                u_z_N = false;
+            }
+        }
+    }
+
+    private static void um_a_120(int[] ints) {
+        u_i_cY = 0;
+        u_ai_aj = ints;
+    }
+
+    private static void um_a_68(int var0, boolean var1, int var2) {
+        if (u_ab_a_g[11] <= 0 && u_ab_a_g[3] <= 0) {
+            if (u_ab_a_g[12] > 0 || u_ab_a_g[9] > 0) {
+                if (++u_i_cY >= u_ai_aj.length) {
+                    u_i_cY = 0;
+                }
+
+                u_z_N = true;
+            }
+        } else {
+            if (--u_i_cY < 0) {
+                u_i_cY = u_ai_aj.length - 1;
+            }
+
+            u_z_N = true;
+        }
+    }
+
+    private static void um_g_181(int var0, int var1) {
+        var0 = var1;
+
+        for (int var2 = 0; var2 < u_ai_aj.length; var2++) {
+            if (var2 == u_i_cY) {
+                if (u_i_a_g == 99 || u_i_a_g == 52) {
+                    u_aoa_a[36].um_a_94(u_graphics_a, 0, 33, var0 - 2, 0);
+                }
+
+                u_aoa_b[0].um_a_40(2);
+            } else {
+                u_aoa_b[0].um_a_40(1);
+            }
+
+            byte var3 = -1;
+            if (u_ai_aj[var2] == 4) {
+                var3 = (byte)(u_z_w ? 10 : 11);
+            } else if (u_ai_aj[var2] == 9) {
+                var3 = (byte)(u_z_v ? 11 : 10);
+            } else if (u_ai_aj[var2] == 12) {
+                var3 = (byte)(u_z_w ? 10 : 11);
+            } else if (u_ai_aj[var2] == 92) {
+                var3 = (byte)(u_z_i_g ? 10 : 11);
+            }
+
+            if (u_i_a_g != 99 && u_i_a_g != 52) {
+                String text = "";
+                text = text + UCls_b.um_a_38(u_ai_aj[var2]);
+                if (var3 != -1) {
+                    text = text + "  " + UCls_b.um_a_38(var3);
+                }
+
+                u_aoa_b[0].um_a_99(u_graphics_a, text, 104, var0, 3);
+            } else if (var3 == -1) {
+                u_aoa_b[0].um_a_99(u_graphics_a, UCls_b.um_a_38(u_ai_aj[var2]), 104, var0, 3);
+            } else {
+                u_aoa_b[0].um_a_99(u_graphics_a, UCls_b.um_a_38(u_ai_aj[var2]) + " " + UCls_b.um_a_38(var3), 104, var0, 3);
+            }
+
+            var0 += 24;
+        }
+    }
+
+    private static void um_K_20() {
+        if (u_z_o) {
+            u_i_x_g = 0;
+            u_graphics_b = (u_image_a_g = Image.createImage(208, 208)).getGraphics();
+            um_a_48(-1, 143, 0);
+            u_i_do = 2;
+            u_i_P_g = -1;
+            u_i_O_g = 144;
+            u_i_N_g = 0;
+            u_str_b_g = (u_str_b_g = UCls_b.um_a_38(u_i_O_g)).replace('^', '\n');
+            u_i_Q_g = 0;
+            if ((u_str_c_g = GloftSORA.u_gloftSORA_a.getAppProperty("MIDlet-Version")) == null || u_str_c_g.length() == 0) {
+                u_str_c_g = "0.0.0";
+            }
+
+            um_a_58(2, -1, true);
+            um_H_15();
+            byte var0 = 0;
+            u_graphics_a.setColor(var0);
+            um_e_170(0, 0, 208, 208);
+            um_I_17();
+        }
+
+        if (u_ab_a_g[19] > 0) {
+            um_d_160(18);
+        } else {
+            if ((u_ab_a_g[12] > 0 || u_ab_a_g[9] > 0) && u_i_do < 8) {
+                u_i_do++;
+            } else if ((u_ab_a_g[11] > 0 || u_ab_a_g[3] > 0) && u_i_do > 0) {
+                u_i_do--;
+            }
+
+            int var1;
+            int var2 = (var1 = (u_i_P_g + u_i_do) % 198) / 11;
+            if (u_i_Q_g > 0) {
+                um_H_15();
+                if (u_i_Q_g == 43) {
+                    um_a_51(0, var1, 208, 43);
+                    u_i_N_g = u_str_b_g.length() + 1;
+                    u_graphics_a.setColor(0);
+                    u_graphics_a.fillRect(44, var1, 120, 40);
+                    if (var1 + u_i_Q_g > 208) {
+                        int var3 = 208 - var1 - u_aoa_b[0].u_as_b[1];
+                        u_graphics_a.setColor(0);
+                        um_a_51(0, 0, 208, 43 - var3);
+                        u_graphics_a.setColor(0);
+                        um_a_51(44, 0, 120, 40 - var3);
+                    }
+
+                    u_graphics_a.setColor(0);
+                }
+
+                um_I_17();
+                u_i_Q_g--;
+            } else if (u_i_P_g / 11 != var2) {
+                if (u_i_N_g >= u_str_b_g.length()) {
+                    if (++u_i_O_g <= 190) {
+                        u_str_b_g = null;
+                        String text = UCls_b.um_a_38(u_i_O_g);
+                        if (u_i_O_g == 145) {
+                            text = text + "  " + u_str_c_g;
+                        }
+
+                        u_str_b_g = text;
+                        u_i_N_g = 0;
+                    } else if (u_i_O_g > 208) {
+                        u_i_P_g = -1;
+                        u_i_O_g = 144;
+                        u_i_N_g = 0;
+                        u_str_b_g = UCls_b.um_a_38(u_i_O_g);
+                    }
+
+                    u_str_b_g = u_str_b_g.replace('^', '\n');
+                }
+
+                um_H_15();
+                var2 *= 11;
+                um_a_51(0, var2, 208, 11);
+                if (u_str_b_g.length() != 0 && u_i_O_g <= 190 && u_i_Q_g == 0) {
+                    int var5 = u_i_N_g;
+
+                    while (var5 < u_str_b_g.length() && u_str_b_g.charAt(var5) == ' ') {
+                        var5++;
+                    }
+
+                    u_i_N_g = um_a_83(u_str_b_g, 0, var5, 198);
+                    UCls_a.u_i_d = var5;
+                    UCls_a.u_i_e = u_i_N_g;
+                    if (u_str_b_g.charAt(0) == 165 && UCls_a.u_i_d == 0) {
+                        UCls_a.u_i_d++;
+                    }
+
+                    if (u_i_x_g != 0) {
+                        u_aoa_b[0].um_a_40(u_i_x_g);
+                    }
+
+                    um_a_85(u_str_b_g, 0, 104, var2 + u_aoa_b[0].u_as_b[1], 17);
+                    UCls_a.u_i_d = -1;
+                    UCls_a.u_i_e = -1;
+                    u_i_N_g++;
+                }
+
+                um_I_17();
+            }
+
+            u_graphics_a.setClip(0, 0, 208, 208);
+            int var6 = 0;
+            u_graphics_a.setColor(var6);
+            um_e_170(0, 0, 208, 208);
+            um_e_171(false);
+            u_i_P_g = var1;
+            if (var1 < 149) {
+                um_b_136(0, 30, 208, 149 - var1);
+                u_graphics_a.drawImage(u_image_a_g, 0, 30 - var1 - 49, 0);
+            }
+
+            var6 = Math.min(var1, 149);
+            um_b_136(0, 179 - var6, 208, var6);
+            u_graphics_a.drawImage(u_image_a_g, 0, 179 - var1, 0);
+            u_graphics_a.setClip(0, 0, 208, 208);
+        }
+    }
+
+    private static void um_L_21() {
+        if (u_z_o) {
+            um_a_48(-1, 17, 0);
+            um_a_58(2, -1, true);
+            um_h_185(0, u_ai_al.length / 2);
+            um_c_154(true);
+            u_i_dd = 1;
+        }
+
+        if (u_z_o || u_z_n_g) {
+            um_e_171(false);
+        }
+
+        um_f_172();
+        if (u_ab_a_g[19] > 0) {
+            um_d_160(18);
+        }
+
+        if (u_i_db == u_i_dg && !u_z_o) {
+            if (u_i_da < 10) {
+                u_i_da++;
+                return;
+            }
+        } else {
+            u_i_dc = 0;
+            String text = (um_a_81(UCls_b.um_a_38(u_ai_al[u_i_dg << 1]), 0, 173) + "\n\n" + um_a_81(UCls_b.um_a_38(u_ai_al[(u_i_dg << 1) + 1]), 0, 173))
+                .replace('°', 'º');
+            int var1 = 1;
+            int var2 = 0;
+            int var3 = 0;
+
+            while (var2 < text.length()) {
+                if (text.charAt(var2) == '\n') {
+                    var1++;
+                }
+
+                var2++;
+            }
+
+            u_astr_d_g = new String[var1];
+            int var4 = 0;
+            var3 = 0;
+
+            while (var4 < var1) {
+                if ((var2 = text.indexOf("\n", var3)) < 0) {
+                    var2 = text.length();
+                }
+
+                u_astr_d_g[var4++] = text.substring(var3, var2);
+                var3 = var2 + 1;
+            }
+
+            u_i_db = u_i_dg;
+            u_i_cZ = 0;
+            u_i_da = 0;
+        }
+
+        um_f_177(0, 28, 208, 180);
+        byte var5 = 0;
+        u_graphics_a.setColor(var5);
+        um_e_170(0, 28, 208, 150);
+        um_f_177(0, 28, 208, 150 - u_aoa_b[0].um_a_33() - 5);
+        if ((u_ab_a_g[12] > 0 || u_ab_a_g[9] > 0) && u_i_dd < 10) {
+            u_i_dd++;
+        } else if ((u_ab_a_g[11] > 0 || u_ab_a_g[3] > 0) && u_i_dd > 0) {
+            u_i_dd--;
+        }
+
+        int var6 = 5;
+
+        for (int i = 0; var6 <= 150 - u_aoa_b[0].um_a_33() - 3 && i + u_i_dc < u_astr_d_g.length; var6 += u_aas_c[0][1] + u_aas_c[0][2]) {
+            if (u_i_cZ >= u_aas_c[0][1] + u_aas_c[0][2] + 3) {
+                u_i_cZ = 3;
+                u_i_dc++;
+            }
+
+            if (u_i_dc == u_astr_d_g.length) {
+                u_i_dc = 0;
+                u_i_cZ = 36 - (178 - u_aoa_b[0].um_a_33() - 3);
+                break;
+            }
+
+            if (u_i_dc + i - 1 >= 0) {
+                u_aoa_b[0].um_a_40(UCls_a.um_a_75(u_astr_d_g[u_i_dc + i - 1]));
+            }
+
+            u_aoa_b[0].um_a_100(u_graphics_a, u_astr_d_g[u_i_dc + i++], 104, 31 - u_i_cZ + var6, 17, false);
+        }
+
+        if (var6 >= 150 - u_aoa_b[0].um_a_33() - 3 || u_i_dc != 0) {
+            u_i_cZ = u_i_cZ + u_i_dd;
+        }
+
+        u_aoa_b[0].um_a_40(2);
+        um_f_177(0, 0, 208, 208);
+        um_a_85("< " + (u_i_dg + 1) + "/" + u_ai_al.length / 2 + " >", 0, 104, 176 - u_aoa_b[0].um_a_33(), 1);
+    }
+
+    private static void um_h_185(int var0, int var1) {
+        u_i_dg = var0;
+        u_i_dh = var1;
+        byte var2 = 36;
+        u_oa_d = u_aoa_a[36];
+        u_i_di = 1;
+        u_z_R = true;
+    }
+
+    private static void um_c_154(boolean var0) {
+        um_c_153(0, var0);
+        um_c_153(1, var0);
+    }
+
+    private static void um_d_163(boolean var0) {
+        u_z_P = var0;
+        um_c_153(2, var0);
+        um_c_153(3, var0);
+    }
+
+    private static void um_b_138(int var0, boolean param1) { int var1 = param1 ? 1 : 0;
+        int var2 = 0;
+        u_aoa_a[41].um_b_129(14);
+        u_aoa_a[41].um_c_146(14);
+        int var3 = 0;
+        var1 = var3 + 0;
+        var3 = (byte)3;
+        int var4 = var3 + 0;
+        switch (um_d_159(2)) {
+            case 1:
+                var3 = (byte)1;
+                var1 = var3 + 0;
+                break;
+            case 2:
+                if (u_i_E_g > 0) {
+                    var3 = (byte)2;
+                    var1 = var3 + 0;
+                }
+        }
+
+        switch (um_d_159(3)) {
+            case 1:
+                var3 = (byte)4;
+                var4 = var3 + 0;
+                break;
+            case 2:
+                if (u_i_E_g < ((Object[])null).length / 2 - 1 && um_f_174_d(6)) {
+                    var3 = (byte)5;
+                    var4 = var3 + 0;
+                }
+        }
+
+        ;
+        if (((int[])null)[0] != -1) {
+            UCls_a var5 = u_aoa_a[33];
+            int var6 = 1;
+            if (u_i_a_g != 87 || u_i_cG != 0) {
+                int var7 = 0 + u_i_E_g * 20;
+                int var8 = 19;
+                var8 = (byte)19;
+                var8 = (short)174;
+                var8 = var7;
+                var3 = 2251907;
+                u_graphics_a.setColor(var3);
+                um_e_170(var8, 174, 20, 19);
+                var3 = 7136511;
+                u_graphics_a.setColor(var3);
+                um_g_182(var8, 174, var8 + 19 - 1, 174);
+                um_g_182(var8, 174, var8, 192);
+                um_g_182(var8 + 19, 174, var8 + 19, 192);
+                um_g_182(var8, 192, var8 + 19, 192);
+            }
+
+            for (byte var9 = 0; var9 < ((Object[])null).length; var6++) {
+                int var10 = ((int[])null)[var9];
+                int var11 = var2 + (20 - var5.um_b_129(var10) >> 1);
+                var3 = 175 + (18 - var5.um_c_146(var10) >> 1);
+                int var12 = 0 + (20 - var5.um_b_129(var10) >> 1);
+                if (um_f_174_d(var6)) {
+                    var5.um_a_40(0);
+                } else {
+                    var5.um_a_40(1);
+                }
+
+                if (var10 == 0) {
+                }
+
+                var5.um_a_94(u_graphics_a, var10, var11, var3, 0);
+                if (var10 == 0) {
+                }
+
+                var9 += 2;
+                var2 += 20;
+            }
+
+            ;
+            if (u_z_P) {
+                return;
+            }
+        } else {
+            ;
+        }
+    }
+
+    private static void um_i_189(int var0, int var1) {
+        um_a_58(17, var1 + 10, 1, true);
+        um_a_58(191, var1 + 10, 0, false);
+    }
+
+    private static boolean um_f_172() {
+        if (u_i_dm == 0) {
+            if (um_d_159(1) == 2 && um_d_159(0) == 2) {
+                if (u_z_R) {
+                    if ((u_i_dj = u_i_dj - u_i_di) <= UCls_b.um_a_37(2)) {
+                        u_i_dj = UCls_b.um_a_37(2);
+                        u_i_di = -1;
+                        u_z_R = false;
+                    }
+                } else {
+                    u_i_di = UCls_b.um_b_129(u_i_di);
+                    if ((u_i_dj = u_i_dj + u_i_di) >= UCls_b.um_a_37(12)) {
+                        u_i_dj = UCls_b.um_a_37(12);
+                        u_i_di = 1;
+                        u_z_R = true;
+                    }
+                }
+            }
+
+            if (u_ab_a_g[13] <= 0 && u_ab_a_g[5] <= 0) {
+                if (u_ab_a_g[14] <= 0 && u_ab_a_g[7] <= 0) {
+                    if (u_i_a_g == 69 || (!u_z_u || !um_c_147_d(u_i_dg)) && (u_i_b_g != 1 || u_ai_af == null || !um_e_168(u_ai_ag[u_ai_af[u_i_dg] + 2]))) {
+                        return um_g_178();
+                    } else if (u_ab_a_g[11] > 0 || u_ab_a_g[3] > 0) {
+                        u_z_N = true;
+                        return true;
+                    } else if (u_ab_a_g[12] > 0 || u_ab_a_g[9] > 0) {
+                        u_z_N = true;
+                        return true;
+                    } else {
+                        return um_g_178();
+                    }
+                } else {
+                    if (u_i_dg < u_i_dh - 1) {
+                        u_i_dg++;
+                    } else {
+                        u_i_dg = 0;
+                    }
+
+                    u_i_dM = 203;
+                    u_i_dk = 0;
+                    um_q_206(1);
+                    u_z_N = true;
+                    return true;
+                }
+            } else {
+                if (u_i_dg > 0) {
+                    u_i_dg--;
+                } else {
+                    u_i_dg = u_i_dh - 1;
+                }
+
+                u_i_dM = 203;
+                u_i_dk = 0;
+                um_q_206(0);
+                u_z_N = true;
+                return true;
+            }
+        } else {
+            return um_g_178();
+        }
+    }
+
+    private static boolean um_g_178() {
+        if (u_i_de != -1) {
+            u_j_n = u_j_n + u_i_H_g;
+            u_ai_an[u_i_de] = 2;
+            u_i_de = -1;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static void um_q_206(int var0) {
+        if (var0 < u_ai_an.length && var0 >= 0) {
+            if (var0 != u_i_de) {
+                if (u_i_de != -1) {
+                    u_ai_an[u_i_de] = 2;
+                }
+
+                u_i_de = var0;
+                u_ai_an[u_i_de] = 1;
+                u_j_n = 0L;
+            }
+        }
+    }
+
+    private static int um_d_159(int var0) {
+        return var0 < u_ai_an.length && var0 >= 0 ? u_ai_an[var0] : 0;
+    }
+
+    private static void um_c_153(int var0, boolean var1) {
+        if (var0 < u_ai_an.length && var0 >= 0) {
+            u_ai_an[var0] = var1 ? 2 : 0;
+        }
+    }
+
+    private static void um_a_58(int var0, int var1, int var2, boolean var3) {
+        var0 += var3 ? -UCls_b.um_b_129(u_i_dj) : UCls_b.um_b_129(u_i_dj);
+        u_oa_d.um_a_94(u_graphics_a, var2, var0, var1, 0);
+    }
+
+    private static void um_r_209(int var0) {
+        if (u_astr_c_g != null && u_astr_c_g.length == 1) {
+            u_astr_c_g[0] = UCls_b.um_a_38(var0);
+        }
+    }
+
+    private static void um_e_171(boolean var0) {
+        if (u_aoa_a[37] != null) {
+            int[] ints = new int[4];
+            u_aoa_a[37].um_a_123(ints, 0, 0, 0, 0);
+            u_aoa_a[37].um_a_94(u_graphics_a, 0, 0 - ints[0], 0 - ints[1], 0);
+            if (u_i_a_g == 61) {
+                int var2 = 30 > u_aoa_b[0].um_a_33() ? 30 : u_aoa_b[0].um_a_33();
+                int var3 = u_aoa_a[59].um_c_146(6);
+                int var4 = u_aoa_a[59].um_b_129(6);
+                u_aoa_a[59].um_a_94(u_graphics_a, 6, 208 - var4 - 2, 208 - var3 - var2 - 2, 0);
+            }
+        }
+
+        u_graphics_a.setColor(0);
+        u_graphics_a.fillRect(0, 0, 208, 11);
+        u_graphics_a.setColor(16711680);
+        u_graphics_a.drawLine(0, 7, 207, 7);
+        u_graphics_a.drawLine(0, 9, 207, 9);
+        u_graphics_a.fillRect(0, 11, 208, 7);
+        u_aoa_b[0].um_a_40(1);
+        u_aoa_b[0].um_a_99(u_graphics_a, u_str_j_g, 104, 4, 17);
+        if (var0) {
+            int var5 = 60;
+            if (66 == u_i_a_g) {
+                var5 -= 10;
+            }
+
+            if (u_aoa_a[59] != null) {
+                if (u_i_a_g == 66 && u_i_b_g == 1) {
+                    var5 = 40;
+                }
+
+                u_aoa_a[59].um_a_94(u_graphics_a, 1, 0, var5, 0);
+            }
+
+            if (u_i_a_g == 67) {
+                int var6;
+                u_str_k = UCls_b.um_a_38(var6 = 323 + UCls_b.um_b_133(0, 1000) % 6);
+            }
+
+            int[] ints2 = new int[4];
+            u_aoa_a[59].um_a_123(ints2, 1, 0, 0, 0);
+            u_aoa_b[0].um_a_82(u_astr_c_g[u_i_cE], 0, -1);
+            int var8;
+            if ((var8 = UCls_a.um_b_124()) > ints2[2] - ints2[0] - 25 && --u_i_dk < -var8) {
+                u_i_dk = ints2[2] - ints2[0] - 25;
+            }
+
+            u_graphics_a.setClip(0, 0, ints2[2] - ints2[0] - 20, 208);
+            if (u_i_b_g == 1 && u_i_a_g == 66 && u_i_dg == 0) {
+                u_astr_c_g[u_i_cE] = UCls_b.um_a_38(128);
+            }
+
+            u_aoa_b[0].um_a_99(u_graphics_a, u_astr_c_g[u_i_cE], u_i_dk + 5, var5 + 3, 20);
+            u_graphics_a.setClip(0, 0, 208, 208);
+        }
+    }
+
+    private static void um_s_211(int var0) {
+        if (u_i_b_g == 1) {
+            um_E_10(u_i_cn - 2);
+        } else {
+            um_E_10(u_i_cn);
+        }
+
+        if (u_z_o) {
+            u_i_dm = 0;
+            um_B_4(u_ai_ax[1]);
+            um_B_4_d(u_ai_ax[2]);
+            if (u_i_dz != -1 && um_c_148(u_i_dz)) {
+                u_i_dg = u_i_dz;
+            } else {
+                u_i_dg = 0;
+            }
+
+            u_i_E_g = u_i_dg;
+            int var1 = 0;
+            u_i_df = 0;
+            um_a_58(2, 0, true);
+            u_i_cz = -1;
+            var1 = 5 * u_i_dg;
+            um_a_48(6, 27, u_ai_am[var1]);
+            um_t_213(u_ai_am[var1 + 3]);
+            if (u_i_b_g == 1) {
+                um_h_185(u_i_dg, u_ai_az.length / 3);
+                u_i_dl = u_ai_aK[u_i_dg];
+            } else {
+                um_h_185(u_i_dg, u_ai_am.length / 5);
+            }
+
+            um_c_154(true);
+            u_z_N = true;
+            u_z_u = true;
+            u_i_dM = 203;
+            u_i_dk = 0;
+        }
+
+        um_a_107(false, 0);
+        int var2 = 0;
+        if (um_f_172()) {
+            u_z_N = true;
+            if (u_i_b_g == 1) {
+                um_r_209(u_ai_aK[u_i_dg]);
+                um_t_213(u_ai_aK[u_i_dg]);
+            } else {
+                var2 = 5 * u_i_dg;
+                um_r_209(u_ai_am[var2]);
+                um_t_213(u_ai_am[var2 + 3]);
+            }
+
+            boolean var3 = true;
+            u_i_df = 1;
+        } else if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            try {
+                if (!UCls_b.um_a_41(0) && um_c_148(u_i_bY)) {
+                    UCls_b.um_a_49(6, 0, 1);
+                }
+            } catch (Exception e) {
+            }
+
+            if (u_i_b_g == 1) {
+                u_i_dl = u_ai_aK[u_i_dg];
+            }
+
+            var2 = 5 * u_i_dg;
+            if (!um_c_148(u_i_bY = u_ai_am[var2 + 4])) {
+                u_z_U = true;
+                um_U_30_d();
+                return;
+            }
+
+            u_i_cC = 0;
+            u_i_v_g = 13097;
+            if (u_i_b_g == 1) {
+                u_b_c_g = (byte)u_i_dg;
+            }
+
+            u_i_cz = 40;
+            u_i_dm = 0;
+        } else if (u_ab_a_g[19] > 0) {
+            u_i_cz = 67;
+            u_i_dm = 0;
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        } else {
+            int var5;
+            if ((var5 = ((u_z_N | u_z_n_g) ? 1 : 0)) != 0) {
+                var5 = 5 * u_i_dg;
+                int var6 = u_ai_am[var5 + 4];
+                um_e_171(true);
+                int var7 = 128;
+                if (u_i_b_g == 1) {
+                    int[] ints = new int[4];
+                    u_aoa_a[40].um_a_123(ints, 0, 0, 0, 0);
+                    var7 = 95 - (ints[3] - ints[1]) - 2;
+                    um_i_189(35, 63);
+                    int var9 = 5 * u_ai_az[u_i_dg * 3];
+                    var9 = u_ai_am[var9 + 1];
+                    um_a_102(u_aimage_b_g[var9], (208 - (u_aimage_b_g[var9].getWidth() << 1)) / 3, 84, 20);
+                    var9 = 5 * u_ai_az[u_i_dg * 3 + 1];
+                    var9 = u_ai_am[var9 + 1];
+                    um_a_102(u_aimage_b_g[var9], 208 - (208 - (u_aimage_b_g[var9].getWidth() << 1)) / 3, 84, 24);
+                    var9 = 5 * u_ai_az[u_i_dg * 3 + 2];
+                    var9 = u_ai_am[var9 + 1];
+                    um_a_102(u_aimage_b_g[var9], 104 - u_aimage_b_g[var9].getWidth() / 2, 99, 20);
+                } else {
+                    if (u_i_b_g == 0) {
+                        um_i_189(35, 108 + u_i_dm * u_aimage_b_g[u_ai_am[var5 + 1]].getHeight());
+                        if (u_ab_a_g[12] > 0 || u_ab_a_g[11] > 0 || u_ab_a_g[3] > 0 || u_ab_a_g[9] > 0) {
+                            if (u_i_dm == 0) {
+                                u_i_dm = 1;
+                            } else {
+                                u_i_dm = 0;
+                            }
+                        }
+
+                        if (u_i_dm == 1) {
+                            if (u_ab_a_g[13] > 0 || u_ab_a_g[5] > 0) {
+                                if (u_i_dn > 0) {
+                                    u_i_dn--;
+                                }
+
+                                if (u_i_dn == 0) {
+                                    u_i_dn = 5;
+                                }
+                            }
+
+                            if (u_ab_a_g[14] > 0 || u_ab_a_g[7] > 0) {
+                                if (u_i_dn < 6) {
+                                    u_i_dn++;
+                                }
+
+                                if (u_i_dn == 6) {
+                                    u_i_dn = 1;
+                                }
+                            }
+                        }
+
+                        um_a_86(UCls_b.um_a_38(43) + "  " + u_i_dn, 0, 104, 108 + u_aimage_b_g[u_ai_am[var5 + 1]].getHeight() + 7, 65, true);
+                    } else {
+                        um_i_189(35, 108);
+                    }
+
+                    switch (u_i_df) {
+                        case 0:
+                            um_a_102(u_aimage_b_g[u_ai_am[var5 + 1]], 104 - u_aimage_b_g[u_ai_am[var5 + 1]].getWidth() / 2, 100, 20);
+                            break;
+                        case 1:
+                            um_a_102(u_aimage_b_g[u_ai_am[var5 + 1]], 104 - u_aimage_b_g[u_ai_am[var5 + 1]].getWidth() / 2, 100, 20);
+                    }
+                }
+
+                if (u_i_b_g == 3) {
+                    u_aoa_b[0].um_a_99(u_graphics_a, "" + um_a_38(u_ai_ay[u_i_dg]), 104, 140 + u_aimage_b_g[u_ai_am[var5 + 1]].getHeight() / 2, 17);
+                }
+
+                if (!um_c_148(var6)) {
+                    u_aoa_a[40].um_a_94(u_graphics_a, 0, 104, var7, 1);
+                    um_a_58(2, -1, true);
+                    u_z_U = true;
+                    um_U_30_d();
+                    return;
+                }
+
+                if (u_i_b_g == 1) {
+                    switch (u_i_bS) {
+                        case 0:
+                            if (u_az_d[u_i_dg]) {
+                                u_graphics_a.setColor(16769024);
+                                u_graphics_a.drawArc(89, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(90, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 + 1, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 - 1, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(87, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15 - 2, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(87, var7 - 15 - 2, 34, 34, 0, 360);
+                            }
+                            break;
+                        case 1:
+                            if (u_az_e[u_i_dg]) {
+                                u_graphics_a.setColor(16769024);
+                                u_graphics_a.drawArc(89, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(90, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 + 1, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 - 1, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(87, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15 - 2, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(87, var7 - 15 - 2, 34, 34, 0, 360);
+                            }
+                            break;
+                        case 2:
+                            if (u_az_f[u_i_dg]) {
+                                u_graphics_a.setColor(16769024);
+                                u_graphics_a.drawArc(89, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(90, var7 - 15, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 + 1, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 - 1, 30, 30, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(87, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(89, var7 - 15 - 1, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(88, var7 - 15 - 2, 32, 32, 0, 360);
+                                u_graphics_a.drawArc(87, var7 - 15 - 2, 34, 34, 0, 360);
+                            }
+                    }
+                }
+
+                um_a_58(2, 0, true);
+                u_z_U = false;
+            }
+        }
+    }
+
+    private static void um_t_213(int var0) {
+        byte var1 = 8;
+        boolean var2 = true;
+        byte var3 = 30;
+        u_str_l = UCls_b.um_a_38(var0);
+        u_i_do = 1;
+        u_aoa_b[0].um_a_82(u_str_l, 0, u_str_l.length());
+    }
+
+    private static void um_u_214(int var0) {
+        switch (var0) {
+            case 0:
+                u_i_cH = 0;
+                u_i_cJ = u_i_cR;
+                break;
+            case 1:
+                u_i_cH = 10;
+        }
+
+        u_i_cI = var0;
+    }
+
+    private static int um_b_124() {
+        if (u_ai_af == null) {
+            return 0;
+        }
+
+        int var0 = u_ai_af[u_i_dg];
+        return u_ai_ag[var0];
+    }
+
+    private static int um_c_142() {
+        if (u_ai_af == null) {
+            return 0;
+        }
+
+        int var0 = u_ai_af[u_i_dg];
+        return u_ai_ag[var0 + 1];
+    }
+
+    private static void um_v_217(int var0) throws Exception { boolean var9 = false;
+        if (u_z_I && !u_z_J && !u_z_K) {
+            um_C_6(3);
+        } else if (u_z_I && u_z_J && !u_z_K) {
+            um_C_6(4);
+        } else if (u_z_I && u_z_J && u_z_K) {
+            um_C_6(5);
+        } else if (!u_z_I && u_z_J && u_z_K) {
+            um_B_4_d(4);
+            um_B_4_d(5);
+            u_i_dx = 55;
+        } else if (!u_z_I && u_z_J && !u_z_K) {
+            um_B_4_d(4);
+            u_i_dx = 23;
+        } else if (!u_z_I && !u_z_J && !u_z_K) {
+            um_C_6(2);
+        }
+
+        if (u_z_o) {
+            if (u_i_dA != -1 && um_c_147_d(u_i_dA)) {
+                u_i_dg = u_i_dA;
+            } else {
+                u_i_dg = 0;
+            }
+
+            int var1 = u_ai_s[8];
+            boolean var2 = true;
+            int var3 = 1;
+            int var4 = 0;
+            var3 = var1;
+            u_i_cG = -1;
+            int var5 = 0;
+            u_ai_af = new int[u_ai_ag.length / 10];
+            UCls_b.um_a_78("/5");
+
+            for (byte var6 = 0; var6 < u_ai_ag.length; var6 += 10) {
+                int var7;
+                var4 = var7 = u_ai_ag[var6 + 2];
+                int var8 = 0;
+
+                while (true) {
+                    if (var8 >= u_ai_ax.length) {
+                        var9 = false;
+                        break;
+                    }
+
+                    if (var4 == u_ai_ax[var8 + 2]) {
+                        var9 = true;
+                        break;
+                    }
+
+                    var8 += 3;
+                }
+
+                if (var9) {
+                    u_ai_af[var5++] = var6;
+                    int var10 = u_ai_ag[var6 + 3];
+                    if (u_aoa_a[var10] == null) {
+                        um_a_67(var10, false);
+                    }
+                }
+            }
+
+            UCls_b.um_a_34();
+            um_h_185(var3, var5);
+            um_u_214(0);
+            um_a_48(4, 38, um_b_124());
+            um_a_58(2, 0, true);
+            u_ai_s[17] = 1;
+            um_t_213(um_c_142());
+            boolean var11 = false;
+            if (u_i_cG == 0) {
+                boolean var12 = false;
+            } else {
+                u_i_cG = 0;
+                if (true) {
+                    um_c_154(true);
+                    um_d_163(false);
+                } else if (u_i_cG == 1) {
+                    um_c_154(false);
+                    um_d_163(true);
+                }
+
+                boolean var13 = true;
+            }
+
+            u_i_cz = -1;
+            u_z_N = true;
+            u_i_dM = 203;
+            u_i_dk = 0;
+        }
+
+        um_a_107(false, 0);
+        var0 = u_i_H_g;
+        int var14;
+        if (u_i_cI == 1) {
+            var14 = 1;
+        } else {
+            u_i_cJ -= var0;
+            switch (u_i_cI) {
+                case 0:
+                    if ((u_i_cH = 0 + 10 * (u_i_cR - u_i_cJ) / u_i_cR) >= 10) {
+                        u_i_cH = 10;
+                        um_u_214(u_i_cI + 1);
+                    }
+
+                    u_z_N = true;
+                default:
+                    var14 = 0;
+            }
+        }
+
+        if (((var14) != 0)) {
+            if (um_f_172()) {
+                um_t_213(um_c_142());
+                um_r_209(um_b_124());
+                u_z_N = true;
+            }
+
+            if (u_ab_a_g[18] <= 0 && u_ab_a_g[15] <= 0 && u_ab_a_g[6] <= 0) {
+                if (u_ab_a_g[19] > 0) {
+                    if (u_i_I_g == 60) {
+                        u_i_cz = 60;
+                    } else if (u_i_b_g != 0 && u_i_b_g != 1) {
+                        u_i_cz = 61;
+                    } else {
+                        u_i_cz = 62;
+                    }
+                }
+            } else {
+                if (u_ai_af == null) {
+                    var14 = 0;
+                } else {
+                    var0 = u_ai_af[u_i_dg];
+                    var14 = (u_ai_ag[var0 + 2]);
+                }
+
+                u_i_w_g = var14;
+                if (!um_c_147_d(var14)) {
+                    u_z_U = true;
+                    u_i_dL = u_ai_aI[u_i_w_g - 3];
+                    return;
+                }
+
+                u_i_cz = 66;
+
+                try {
+                    if (!UCls_b.um_a_41(0)) {
+                        UCls_b.um_a_49(6, 0, 1);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+
+            if (u_i_cz != -1) {
+                um_d_160(u_i_cz);
+            } else {
+                if (u_z_N | u_z_n_g) {
+                    um_e_171(true);
+                    u_i_dw = u_ai_af[u_i_dg];
+                    var0 = u_ai_ag[u_i_dw + 2];
+                    int var16 = u_ai_ag[u_i_dw + 3];
+                    int var17 = u_aoa_a[35].um_b_129(0);
+                    int var18 = u_aoa_a[35].um_c_146(0);
+                    int var19 = u_aoa_a[35].um_b_129(6 + u_i_dg);
+                    int var20 = 208 - var17 * 6 >> 1;
+                    int var21 = u_aoa_a[40].um_b_129(0);
+
+                    for (u_i_dp = 0; u_i_dp < 6; u_i_dp++) {
+                        if (u_i_dp != u_i_dg) {
+                            u_aoa_a[35].um_a_94(u_graphics_a, u_i_dp, var20 + u_i_dp * var17, 24, 0);
+                            int var22 = u_ai_af[u_i_dp];
+                            if (!um_c_147_d(var22 = u_ai_ag[var22 + 2])) {
+                                u_aoa_a[40].um_a_94(u_graphics_a, 0, var20 + u_i_dp * var17 + (var17 >> 2), 24 + var18 + var21, 0);
+                            }
+                        }
+                    }
+
+                    u_aoa_a[35].um_a_94(u_graphics_a, 6 + u_i_dg, var20 + u_i_dg * var17 - (var19 - var17) / 2, 18, 0);
+                    if (!um_c_147_d(var0)) {
+                        u_aoa_a[40].um_a_94(u_graphics_a, 0, var20 + u_i_dg * var17 + (var19 >> 2) - (var21 >> 1), 24 + (var19 - 2), 0);
+                    }
+
+                    u_aoa_a[var16].um_a_94(u_graphics_a, 0, 5, 100, 0);
+                    if (!um_c_147_d(var0)) {
+                        u_aoa_a[40].um_a_94(u_graphics_a, 0, 5 + u_aoa_a[var16].um_b_129(0) >> 1, 100 + u_aoa_a[var16].um_c_146(0) - 10, 1);
+                        um_a_58(2, -1, true);
+                        u_z_U = true;
+                        u_i_dL = u_ai_aI[var0 - 3];
+                    } else {
+                        um_a_58(2, 0, true);
+                        u_z_U = false;
+                    }
+
+                    int[] ints = new int[]{2, 4, 1};
+                    var0 = 99;
+                    var16 = u_aoa_b[0].um_a_33();
+
+                    for (u_i_dp = 0; u_i_dp < u_ai_ao.length; u_i_dp++) {
+                        label185: {
+                            int var24 = var0 + 3;
+                            u_aoa_b[0].um_a_99(u_graphics_a, UCls_b.um_a_38(u_ai_ao[u_i_dp]), 99, var24, 0);
+                            var0 = var24 + var16 + 3;
+                            var19 = u_i_dg;
+                            var18 = var0;
+                            int var25 = 119;
+                            var25 = 16737792;
+                            switch (var19) {
+                                case 0:
+                                    u_graphics_a.setColor(65280);
+                                    if (u_ai_ao[u_i_dp] == 123) {
+                                        u_graphics_a.fillRect(119, var18, 6 * u_i_dq, 6);
+                                    } else if (u_ai_ao[u_i_dp] == 121) {
+                                        u_graphics_a.fillRect(119, var18, 6 * u_i_dq, 6);
+                                    } else {
+                                        u_graphics_a.fillRect(119, var18, u_i_dq << 3, 6);
+                                    }
+                                    break label185;
+                                case 1:
+                                    if (u_ai_ao[u_i_dp] == 123) {
+                                        u_graphics_a.setColor(var25);
+                                        u_graphics_a.fillRect(119, var18, u_i_dq * 3, 6);
+                                    } else if (u_ai_ao[u_i_dp] == 121) {
+                                        u_graphics_a.setColor(65280);
+                                        u_graphics_a.fillRect(119, var18, u_i_dq << 3, 6);
+                                    } else {
+                                        u_graphics_a.setColor(var25);
+                                        u_graphics_a.fillRect(119, var18, u_i_dq << 1, 6);
+                                    }
+                                    break label185;
+                                case 2:
+                                    u_graphics_a.setColor(65280);
+                                    if (u_ai_ao[u_i_dp] == 123) {
+                                        u_graphics_a.fillRect(119, var18, u_i_dq * 5, 6);
+                                    } else if (u_ai_ao[u_i_dp] == 121) {
+                                        u_graphics_a.fillRect(119, var18, u_i_dq * 5, 6);
+                                    } else {
+                                        u_graphics_a.fillRect(119, var18, u_i_dq * 7, 6);
+                                    }
+                                    break label185;
+                                case 3:
+                                    if (u_ai_ao[u_i_dp] != 123) {
+                                        if (u_ai_ao[u_i_dp] == 121) {
+                                            u_graphics_a.setColor(var25);
+                                            u_graphics_a.fillRect(119, var18, u_i_dq * 3, 6);
+                                        } else {
+                                            u_graphics_a.setColor(65280);
+                                            u_graphics_a.fillRect(119, var18, u_i_dq * 9, 6);
+                                        }
+                                        break label185;
+                                    }
+                                    break;
+                                case 4:
+                                    if (u_ai_ao[u_i_dp] == 123) {
+                                        u_graphics_a.setColor(var25);
+                                        u_graphics_a.fillRect(119, var18, u_i_dq * 3, 6);
+                                    } else if (u_ai_ao[u_i_dp] == 121) {
+                                        u_graphics_a.setColor(65280);
+                                        u_graphics_a.fillRect(119, var18, u_i_dq * 5, 6);
+                                    } else {
+                                        u_graphics_a.setColor(var25);
+                                        u_graphics_a.fillRect(119, var18, u_i_dq << 2, 6);
+                                    }
+                                    break label185;
+                                case 5:
+                                    if (u_ai_ao[u_i_dp] != 123) {
+                                        if (u_ai_ao[u_i_dp] == 121) {
+                                            u_graphics_a.setColor(var25);
+                                            u_graphics_a.fillRect(119, var18, u_i_dq, 6);
+                                            break label185;
+                                        }
+                                        break;
+                                    } else {
+                                        u_graphics_a.setColor(65280);
+                                        u_graphics_a.fillRect(119, var18, u_i_dq << 3, 6);
+                                    }
+                                default:
+                                    break label185;
+                            }
+
+                            u_graphics_a.setColor(65280);
+                            u_graphics_a.fillRect(119, var18, u_i_dq * 6, 6);
+                        }
+
+                        var0 += 6;
+                    }
+
+                    u_z_N = true;
+                }
+            }
+        }
+    }
+
+    private static void um_w_219(int var0) {
+        if (var0 >= 0 && var0 < u_astr_c_g.length) {
+            u_i_cE = var0;
+        }
+    }
+
+    private static boolean um_h_184() {
+        if (!u_z_P) {
+            return false;
+        }
+
+        if (u_ab_a_g[13] <= 0 && u_ab_a_g[5] <= 0) {
+            if (u_ab_a_g[14] > 0 || u_ab_a_g[7] > 0) {
+                for (int var0 = u_i_E_g + 1; var0 < 6; var0++) {
+                    if (um_f_174_d(var0 + 1)) {
+                        u_i_E_g = var0;
+                        um_q_206(3);
+                        return true;
+                    }
+                }
+            }
+        } else {
+            for (int var1 = u_i_E_g - 1; var1 >= 0; var1--) {
+                if (um_f_174_d(var1 + 1)) {
+                    u_i_E_g = var1;
+                    um_q_206(2);
+                    return true;
+                }
+            }
+        }
+
+        return um_g_178();
+    }
+
+    private static void um_x_221(int var0) {
+        if (u_z_o) {
+            var0 = u_ai_s[11];
+            u_i_E_g = 0;
+            um_a_58(2, 0, true);
+            um_w_219(var0);
+            var0 = u_i_du;
+            int var1 = -1;
+            u_i_dt = var0 << 1;
+            u_z_S = true;
+            u_i_ds = var0;
+            um_d_163(true);
+            int[] ints = new int[var0 = u_ai_ag.length / 10];
+            int var3 = 0;
+            int var4 = 0;
+
+            for (byte var5 = 0; var5 < u_ai_ag.length; var5 += 10) {
+                int var6;
+                if ((var6 = u_ai_ag[var5 + 8]) > 0 && var6 != var4) {
+                    ints[var3++] = var6;
+                    var4 = var6;
+                }
+            }
+
+            int[] ints2 = new int[var0];
+            var3 = 0;
+
+            for (byte var8 = 0; var8 < u_ai_ag.length; var8 += 10) {
+                var4 = u_ai_ag[var8 + 2];
+                int var9 = u_ai_ag[var8 + 8];
+                if (!um_e_168(var4) && var9 > 0) {
+                    ints2[var3++] = var8;
+                }
+            }
+
+            Vector list = new Vector();
+
+            for (int var11 = 0; var11 < ints.length; var11++) {
+                for (int var12 = 0; var12 < var3; var12++) {
+                    int var13 = ints2[var12];
+                    int var14;
+                    if ((var14 = u_ai_ag[var13 + 8]) == ints[var11]) {
+                        list.addElement(new Integer(var13));
+                    }
+                }
+            }
+
+            for (int i = 0; i < list.size(); i++) {
+                list.elementAt(i);
+            }
+
+            u_ai_av = new int[UCls_b.um_c_149(list.size(), 10)];
+            var1 = 0;
+
+            for (int i2 = 0; i2 < u_ai_av.length && list.size() != 0; i2++) {
+                int var17 = var1;
+                int var18 = ((Integer)list.elementAt(var1)).intValue();
+                int var19 = u_ai_ag[var18 + 8];
+
+                while (var1 < list.size()) {
+                    var18 = ((Integer)list.elementAt(var1)).intValue();
+                    if (u_ai_ag[var18 + 8] != var19) {
+                        break;
+                    }
+
+                    var1++;
+                }
+
+                int var20 = UCls_b.um_b_133(var17, var1);
+                var3 = ((Integer)list.elementAt(var20)).intValue();
+                u_ai_av[i2] = var3;
+                list.removeElementAt(var20);
+                if (var1 >= list.size() - 1) {
+                    var1 = 0;
+                }
+            }
+
+            if (u_i_cM == 2 && !um_f_174_d(6)) {
+                um_I_18(6);
+            }
+
+            u_z_N = true;
+            u_str_m = null;
+        }
+
+        var0 = um_a_37(u_i_H_g);
+        if (um_h_184()) {
+            u_z_N = true;
+            um_w_219(u_i_E_g);
+        }
+
+        label140: {
+            int var21 = var0;
+            if ((u_i_dt -= var21) < 0) {
+                if (!u_z_S) {
+                    u_i_dt = 0;
+                    boolean var22 = true;
+                    break label140;
+                }
+
+                u_i_dt = u_i_dt + (u_i_ds << 1);
+            }
+
+            boolean var23 = false;
+        }
+
+        um_a_107(false, 7);
+        if (u_ab_a_g[u_ai_ad[u_i_bm]] > 0) {
+            if (++u_i_bm == u_ai_ad.length) {
+                u_i_bm = 0;
+                u_z_z = true;
+            }
+        } else if (um_a_35()) {
+            u_i_bm = 0;
+            u_z_z = false;
+        }
+
+        if (u_z_z) {
+            if (u_ab_a_g[2] > 0) {
+                u_z_O = true;
+                if (u_i_cM == 2) {
+                    u_i_cK = 2;
+                }
+
+                um_b_135(1, 1, 0);
+                u_str_m = "Cheat: Win - Date: " + u_stringBuffer_a.toString();
+                u_i_bm = 0;
+                u_z_N = true;
+            } else if (u_ab_a_g[3] > 0) {
+                u_z_O = false;
+                um_b_135(1, 1, 0);
+                u_str_m = "Cheat: Loose - Date: " + u_stringBuffer_a.toString();
+                u_i_bm = 0;
+                u_z_N = true;
+            } else if (u_ab_a_g[4] > 0) {
+                u_i_cM = 4;
+                u_i_bm = 0;
+                u_z_N = true;
+            } else if (u_ab_a_g[5] > 0) {
+                u_i_cQ++;
+                u_i_cM = 4;
+                u_i_bm = 0;
+                u_z_N = true;
+            } else if (u_ab_a_g[6] > 0) {
+                u_i_cO++;
+                u_i_cM = 4;
+                u_i_bm = 0;
+                u_z_N = true;
+            } else if (u_ab_a_g[7] > 0) {
+                u_i_cN++;
+                u_i_cM = 4;
+                u_i_bm = 0;
+                u_z_N = true;
+            } else if (u_ab_a_g[7] > 0) {
+                u_i_cP++;
+                u_i_cM = 4;
+                u_i_bm = 0;
+                u_z_N = true;
+            } else if (um_a_35()) {
+                u_i_bm = 0;
+            }
+        }
+
+        if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            switch (((int[])null)[u_i_E_g << 1]) {
+                case 0:
+                    um_d_160(81);
+                    break;
+                case 1:
+                    um_d_160(80);
+                    u_i_cz = 80;
+                    break;
+                case 2:
+                    um_d_160(85);
+                    break;
+                case 3:
+                    um_d_160(79);
+                case 4:
+                default:
+                    break;
+                case 5:
+                    um_d_160(82);
+                    break;
+                case 6:
+                    um_d_160(87);
+            }
+        } else if (u_ab_a_g[19] > 0) {
+            um_d_160(18);
+        }
+
+        u_z_N = true;
+        int var24;
+        if ((var24 = ((true | u_z_n_g) ? 1 : 0)) != 0) {
+            u_aoa_a[51].um_a_94(u_graphics_a, 0, 104, 146, 0);
+            var24 = u_i_E_g * 3;
+            u_aoa_a[41].um_a_94(u_graphics_a, u_ai_ap[var24], u_ai_ap[var24 + 1], u_ai_ap[var24 + 2], 0);
+            u_aoa_a[34].um_a_94(u_graphics_a, 2, 0, 179, 0);
+            um_e_171(true);
+            um_b_138(175, false);
+            u_z_N = false;
+        }
+
+        if (u_str_m != null) {
+            u_aoa_b[0].um_a_99(u_graphics_a, u_str_m, 104, 4, 17);
+        }
+    }
+
+    private static void um_L_21_d() {
+        if (u_z_o) {
+            u_z_N = true;
+        }
+
+        um_a_107(false, 1);
+        um_a_37(u_i_H_g);
+        if (u_ab_a_g[19] > 0) {
+            u_i_cz = 65;
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        } else {
+            if (u_z_N | u_z_n_g) {
+                um_e_171(true);
+                u_z_N = true;
+            }
+
+            u_aoa_a[34].um_a_94(u_graphics_a, 2, 0, 179, 0);
+        }
+    }
+
+    private static void um_b_135(int var0, int var1, int var2) {
+        u_stringBuffer_a.delete(0, u_stringBuffer_a.length());
+        if (var0 < 10) {
+            u_stringBuffer_a.append("0");
+        }
+
+        u_stringBuffer_a.append(var0);
+        u_stringBuffer_a.append("/");
+        if (var1 < 10) {
+            u_stringBuffer_a.append("0");
+        }
+
+        u_stringBuffer_a.append(var1);
+        u_stringBuffer_a.append("/");
+        if (var2 < 10) {
+            u_stringBuffer_a.append("0");
+        }
+
+        u_stringBuffer_a.append(var2);
+    }
+
+    private static void um_N_23() {
+        switch (u_i_dv) {
+            case 0:
+                u_i_E_g = 0;
+                return;
+            case 1:
+                u_i_E_g = 0;
+                return;
+            case 2:
+                u_i_E_g = 0;
+        }
+    }
+
+    private static void um_y_223(int var0) {
+        if (u_z_o) {
+            u_z_N = true;
+        }
+
+        if (u_z_N | u_z_n_g) {
+            var0 = u_i_E_g * 10;
+            um_e_171(true);
+            u_aoa_a[34].um_c_146(0);
+            u_aoa_a[47].um_a_94(u_graphics_a, 0 + u_i_dv, 84, 140, 0);
+            if (u_i_dv != 0) {
+                u_stringBuffer_a.delete(0, u_stringBuffer_a.length());
+                if ((var0 = u_ai_aq[var0 + 6]) != -1) {
+                    u_stringBuffer_a.append(UCls_b.um_a_38(var0));
+                }
+            }
+
+            u_aoa_a[34].um_a_94(u_graphics_a, 2, 0, 179, 0);
+            byte var1 = 8;
+            byte var2 = 11;
+            switch (um_d_159(2)) {
+                case 1:
+                    var1 = 9;
+                    break;
+                case 2:
+                    var1 = 10;
+            }
+
+            switch (um_d_159(3)) {
+                case 1:
+                    var2 = 12;
+                    break;
+                case 2:
+                    var2 = 13;
+            }
+
+            if (u_i_E_g > 0) {
+                u_aoa_a[41].um_a_94(u_graphics_a, var1, 25, 179, 0);
+            }
+
+            if (u_i_E_g < -1) {
+                u_aoa_a[41].um_a_94(u_graphics_a, var2, 182, 179, 0);
+            }
+        }
+
+        um_a_37(u_i_H_g);
+        if (u_ab_a_g[13] <= 0 && u_ab_a_g[5] <= 0 && u_ab_a_g[14] <= 0 && u_ab_a_g[7] <= 0) {
+            if (u_ab_a_g[11] <= 0 && u_ab_a_g[3] <= 0) {
+                if (u_ab_a_g[12] <= 0 && u_ab_a_g[9] <= 0) {
+                    if (u_ab_a_g[19] > 0) {
+                        u_i_cz = 65;
+                    }
+                } else if (u_i_dv < 2) {
+                    u_i_dv++;
+                    um_N_23();
+                    u_z_N = true;
+                }
+            } else if (u_i_dv > 0) {
+                u_i_dv--;
+                um_N_23();
+                u_z_N = true;
+            }
+        } else {
+            boolean var3;
+            if (u_ab_a_g[13] <= 0 && u_ab_a_g[5] <= 0) {
+                if (u_ab_a_g[14] <= 0 && u_ab_a_g[7] <= 0) {
+                    var3 = false;
+                } else {
+                    if (u_i_E_g < -1) {
+                        u_i_E_g++;
+                    }
+
+                    um_q_206(3);
+                    var3 = true;
+                }
+            } else {
+                if (u_i_E_g > 0) {
+                    u_i_E_g--;
+                }
+
+                um_q_206(2);
+                var3 = true;
+            }
+
+            if (var3) {
+                if (u_i_E_g >= 0) {
+                    u_i_dv = 2;
+                } else if (u_i_E_g >= 0) {
+                    u_i_dv = 1;
+                } else {
+                    u_i_dv = 0;
+                }
+
+                u_z_N = true;
+            }
+        }
+
+        if (um_g_178()) {
+            u_z_N = true;
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        }
+    }
+
+    private static void um_z_224(int var0) throws Exception {
+        UCls_b.um_a_78("/8");
+        UCls_b.um_a_40(0);
+        UCls_b.um_b_125();
+        UCls_b.um_b_125();
+        int var1;
+        if ((var1 = UCls_b.um_b_125()) > 0) {
+            u_ai_ar = new int[var1];
+
+            for (byte var2 = 0; var2 < var1; var2 += 3) {
+                u_ai_ar[var2] = UCls_b.um_b_125();
+                u_ai_ar[var2 + 1] = UCls_b.um_b_125();
+                u_ai_ar[var2 + 2] = UCls_b.um_b_125();
+            }
+        }
+
+        if ((var1 = UCls_b.um_b_125()) > 0) {
+            u_ai_as = new int[var1];
+
+            for (int var3 = 0; var3 < var1; var3++) {
+                u_ai_as[var3] = UCls_b.um_b_125();
+            }
+        }
+
+        if ((var1 = UCls_b.um_b_125()) > 0) {
+            u_ai_at = new int[var1];
+
+            for (byte var4 = 0; var4 < var1; var4 += 3) {
+                u_ai_at[var4] = UCls_b.um_b_125();
+                u_ai_at[var4 + 1] = UCls_b.um_b_125();
+                u_ai_at[var4 + 2] = UCls_b.um_b_125();
+            }
+        }
+
+        if ((var1 = UCls_b.um_b_125()) > 0) {
+            u_ai_au = new int[var1];
+
+            for (int var5 = 0; var5 < var1; var5++) {
+                u_ai_au[var5] = UCls_b.um_b_125();
+            }
+        }
+
+        UCls_b.um_a_34();
+    }
+
+    private static void um_a_102(Image image, int var1, int var2, int var3) {
+        try {
+            u_graphics_a.drawImage(image, var1, var2, var3);
+        } catch (Exception e) {
+        }
+    }
+
+    static final void um_b_130(int var0) {
+        u_graphics_a.setColor(var0);
+    }
+
+    private static void um_e_170(int var0, int var1, int var2, int var3) {
+        u_graphics_a.fillRect(var0, var1, var2, var3);
+    }
+
+    private static void um_f_177(int var0, int var1, int var2, int var3) {
+        u_graphics_a.setClip(var0, var1, var2, var3);
+    }
+
+    private static void um_g_182(int var0, int var1, int var2, int var3) {
+        u_graphics_a.drawLine(var0, var1, var2, var3);
+    }
+
+    private static void um_O_24() {
+        if (u_z_o) {
+            u_z_N = true;
+            um_a_58(2, 1, true);
+            um_a_120(u_ai_aw);
+            u_i_cz = -1;
+        }
+
+        um_a_68(u_i_H_g, true, 1);
+        if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            try {
+                if (!UCls_b.um_a_41(0)) {
+                    UCls_b.um_a_49(6, 0, 1);
+                }
+            } catch (Exception e) {
+            }
+
+            if ((u_ai_aj[u_i_cY] & 268435455) == 7) {
+                u_i_cz = 68;
+            } else if ((u_ai_aj[u_i_cY] & 268435455) == 6) {
+                u_i_dy = 0;
+                um_E_10(2);
+                u_i_cn = 2;
+                u_z_I = false;
+                u_z_J = false;
+                u_z_K = false;
+                u_az_d[0] = false;
+                u_az_d[1] = false;
+                u_az_d[2] = false;
+                u_az_d[3] = false;
+                u_az_e[0] = false;
+                u_az_e[1] = false;
+                u_az_e[2] = false;
+                u_az_e[3] = false;
+                u_az_f[0] = false;
+                u_az_f[1] = false;
+                u_az_f[2] = false;
+                u_az_f[3] = false;
+                u_az_c[0] = true;
+                u_az_c[1] = true;
+                u_az_c[2] = false;
+                u_ai_ay = new int[]{150000, 150000, 150000, 150000, 150000, 150000};
+                u_ai_aD = new int[]{5, 5, 5, 5, 5, 5, 5};
+                u_ai_aE = new int[]{200, 200, 200, 200, 200, 200};
+                u_ai_aF = new int[]{240000, 240000, 240000, 240000, 240000, 240000};
+                u_ai_aG = new int[]{100, 200, 300, 400, 500, 600};
+                um_i_187();
+                u_i_cz = 68;
+                um_R_27();
+            }
+        } else if (u_ab_a_g[19] > 0) {
+            u_i_cz = 68;
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        } else {
+            boolean var1;
+            if (var1 = u_z_N | u_z_n_g) {
+                um_P_25();
+                um_e_171(false);
+                if (u_i_cY == 0) {
+                    u_i_cW = 7829367;
+                    u_i_cX = 2236962;
+                } else {
+                    u_i_cX = 7829367;
+                    u_i_cW = 2236962;
+                }
+
+                um_c_150(3, 68, 72);
+                um_A_2(21);
+            }
+        }
+    }
+
+    private static void um_c_150(int var0, int var1, int var2) {
+        u_graphics_a.setColor(0);
+        um_a_51(3, 68, 202, 12);
+        u_graphics_a.setColor(16711680);
+        um_a_51(3, 80, 202, 12);
+        u_graphics_a.setColor(u_i_cW);
+        um_a_51(3, 92, 202, 48);
+        u_graphics_a.setColor(u_i_cX);
+        um_a_51(3, 116, 202, 24);
+        u_graphics_a.setColor(0);
+        u_graphics_a.drawRect(2, 67, 203, 73);
+    }
+
+    private static void um_A_2(int var0) {
+        String text = um_a_81(UCls_b.um_a_38(21), 0, 204);
+        u_aoa_b[0].um_a_99(u_graphics_a, text, 104, 80, 3);
+        um_g_181(104, 104);
+    }
+
+    private static void um_P_25() {
+        boolean var0 = u_z_N | u_z_n_g;
+        u_aoa_a[34].um_c_146(0);
+        if (var0) {
+            int[] ints = new int[4];
+            u_aoa_a[37].um_a_123(ints, 0, 0, 0, 0);
+            u_aoa_a[37].um_a_94(u_graphics_a, 0, 0 - ints[0], 0 - ints[1], 0);
+            u_graphics_a.setColor(0);
+            u_graphics_a.fillRect(0, 0, 208, 7);
+            u_graphics_a.setColor(16711680);
+            u_graphics_a.fillRect(0, 7, 208, 7);
+            u_aoa_b[0].um_a_40(1);
+            UCls_a var2 = u_aoa_b[0];
+            byte var3 = 23;
+            var2.um_a_99(u_graphics_a, UCls_b.um_a_38(23), 104, 3, 17);
+            int var4 = 30 > u_aoa_b[0].um_a_33() ? 30 : u_aoa_b[0].um_a_33();
+            int var5 = u_aoa_a[59].um_c_146(6);
+            int var6 = u_aoa_a[59].um_b_129(6);
+            u_aoa_a[59].um_a_94(u_graphics_a, 6, 208 - var6 - 2, 208 - var5 - var4 - 2, 0);
+            if (u_z_z) {
+                u_aoa_b[0].um_a_99(u_graphics_a, "CHEAT ENABLED", 100, 16, 20);
+            }
+
+            u_z_N = false;
+        }
+
+        if (u_i_a_g != 99 && u_i_a_g != 52 && u_i_a_g != 98) {
+            um_b_141(var0);
+        }
+    }
+
+    private static void um_P_25_d() {
+        if (u_z_o) {
+            u_z_N = true;
+            um_a_48(-1, 20, 0);
+            um_a_58(2, 1, true);
+            um_a_120(u_ai_aw);
+            u_i_cz = -1;
+        }
+
+        um_a_68(u_i_H_g, true, 1);
+        if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            try {
+                if (!UCls_b.um_a_41(0)) {
+                    UCls_b.um_a_49(6, 0, 1);
+                }
+            } catch (Exception e) {
+            }
+
+            if ((u_ai_aj[u_i_cY] & 268435455) == 7) {
+                u_i_cz = 18;
+            } else if ((u_ai_aj[u_i_cY] & 268435455) == 6) {
+                UCls_b.um_c_144();
+                GloftSORA.u_gloftSORA_a.destroyApp(true);
+            }
+        } else if (u_ab_a_g[19] > 0) {
+            u_i_cz = 18;
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        } else {
+            boolean var1;
+            if (var1 = u_z_N | u_z_n_g) {
+                um_P_25();
+                um_e_171(false);
+                if (u_i_cY == 0) {
+                    u_i_cW = 7829367;
+                    u_i_cX = 2236962;
+                } else {
+                    u_i_cX = 7829367;
+                    u_i_cW = 2236962;
+                }
+
+                um_c_150(3, 68, 72);
+                um_A_2(21);
+            }
+        }
+    }
+
+    private static void um_R_27() {
+        for (int var0 = 0; var0 < 3; var0++) {
+            um_B_4_d(u_ai_ax[var0 * 3 + 2]);
+            um_B_4(u_ai_ax[var0 * 3 + 1]);
+        }
+    }
+
+    private static void um_B_4_d(int var0) {
+        u_i_dx |= 1 << var0;
+    }
+
+    private static boolean um_c_147_d(int var0) {
+        return (u_i_dx & 1 << var0) != 0;
+    }
+
+    private static void um_C_6(int var0) {
+        u_i_dx = 0;
+
+        for (int var1 = 0; var1 <= var0; var1++) {
+            um_B_4_d(var1);
+        }
+    }
+
+    private static void um_B_4(int var0) {
+        u_i_dy |= 1 << var0;
+    }
+
+    private static void um_E_10(int var0) {
+        u_i_dy = 0;
+
+        for (int var1 = 0; var1 <= var0; var1++) {
+            um_B_4(var1);
+        }
+    }
+
+    private static boolean um_c_148(int var0) {
+        return (u_i_dy & 1 << var0) != 0;
+    }
+
+    private static void um_j_191(int var0, int var1) {
+        u_i_dB = var0;
+        u_i_dC = var1;
+    }
+
+    private static void um_F_12(int var0) throws Exception {
+        if (var0 == 1 || var0 == 2) {
+            if (u_i_dB < 0) {
+                var0 = 3;
+            } else if (u_i_dD != 1) {
+                for (byte var1 = 0; var1 < u_ai_am.length; var1 += 5) {
+                    int var2 = u_ai_am[var1 + 4];
+                    int var3 = u_ai_am[var1 + 1];
+                    if (u_i_dB == var2) {
+                        var2 = u_ai_am[var1];
+                        String[] strings = new String[]{UCls_b.um_a_38(var2)};
+                        u_str_n = um_a_81(u_str_n = um_a_92(UCls_b.um_a_38(36), strings), 0, 208);
+                        UCls_b.um_a_78("/4");
+                        u_image_f_g = UCls_b.um_a_39(var3);
+                        UCls_b.um_a_34();
+                    }
+                }
+            }
+        }
+
+        if (var0 == 3 || var0 == 4) {
+            if (u_i_dC < 0) {
+                var0 = 5;
+            } else if (u_i_dD != 3) {
+                for (byte var5 = 0; var5 < u_ai_ag.length; var5 += 10) {
+                    int var6 = u_ai_ag[var5 + 2];
+                    if (u_i_dC == var6) {
+                        int var7 = u_ai_ag[var5];
+                        var6 = u_ai_ag[var5 + 3];
+                        String[] strings2 = new String[]{UCls_b.um_a_38(var7)};
+                        u_str_n = um_a_81(u_str_n = um_a_92(UCls_b.um_a_38(35), strings2), 0, 208);
+                        UCls_b.um_a_78("/5");
+                        um_a_69(var6, true, 0, -1);
+                        UCls_b.um_a_34();
+                    }
+                }
+            }
+        }
+
+        u_i_dE = 1000;
+        u_i_dD = var0;
+    }
+
+    private static void um_S_28() {
+        u_str_n = null;
+        u_image_f_g = null;
+    }
+
+    private static void um_G_14(int var0) throws Exception {
+        if (u_z_o) {
+            um_a_58(-1, 1, true);
+            u_z_N = true;
+            um_F_12(1);
+            u_i_cz = -1;
+        }
+
+        um_a_107(false, 7);
+        if ((u_i_dE = u_i_dE - u_i_H_g) <= 0 && u_i_dD != 5 && u_i_dD != 2) {
+            um_F_12(u_i_dD + 1);
+            u_z_N = true;
+        }
+
+        if (u_i_dD == 1 || u_i_dD == 3) {
+            u_z_N = true;
+        }
+
+        if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            switch (u_i_dD) {
+                case 1:
+                    um_F_12(u_i_dD + 1);
+                    break;
+                case 2:
+                case 3:
+                    if (u_i_dC < 0) {
+                        if (u_i_bY >= 0) {
+                            u_i_cz = 77;
+                        } else {
+                            u_i_bY = 0;
+                            u_i_cz = 18;
+                        }
+                    } else {
+                        um_F_12(u_i_dD + 1);
+                    }
+                    break;
+                case 4:
+                case 5:
+                    if (u_i_bY >= 0) {
+                        u_i_cz = 77;
+                    } else {
+                        u_i_bY = 0;
+                        u_i_cz = 18;
+                    }
+            }
+        }
+
+        if (u_i_cz != -1) {
+            um_d_160(u_i_cz);
+        }
+
+        if (u_z_N | u_z_n_g) {
+            byte var1 = 0;
+            u_graphics_a.setColor(var1);
+            um_e_170(0, 0, 208, 208);
+            if (u_i_dD == 1 || u_i_dD == 2) {
+                u_graphics_a.drawImage(u_image_f_g, 208 - u_image_f_g.getWidth() >> 1, 208 - u_image_f_g.getHeight() >> 2, 20);
+            }
+
+            if (u_i_dD == 2 || u_i_dD == 4 || u_i_dD == 5) {
+                int var2 = 0;
+                u_aoa_b[0].um_a_40(2);
+                u_aoa_b[0].um_a_99(u_graphics_a, UCls_b.um_a_38(77), 104, 159, 17);
+                var2 = 159 + (u_aoa_b[0].um_a_33() << 1);
+                u_aoa_b[0].um_a_40(1);
+                u_aoa_b[0].um_a_99(u_graphics_a, u_str_n, 104, var2, 17);
+            }
+
+            u_z_N = false;
+        }
+
+        um_d_160(77);
+    }
+
+    private static void um_H_16(int var0) {
+        if (u_z_o) {
+            um_a_58(-1, 1, false);
+        }
+
+        if (u_z_n_g) {
+            u_i_cY = 0;
+        }
+
+        u_z_b_g = true;
+        boolean var1 = false;
+        int var2 = 0;
+        if (u_z_b_g) {
+            int[] ints = new int[4];
+            u_aoa_a[37].um_a_123(ints, 0, 0, 0, 0);
+            u_aoa_a[37].um_a_94(u_graphics_a, 0, 0 - ints[0], 0 - ints[1], 0);
+            if (!u_z_O) {
+                u_graphics_a.setColor(0);
+                u_graphics_a.fillRect(3, 68, 202, 12);
+                u_graphics_a.setColor(16711680);
+                u_graphics_a.fillRect(3, 80, 202, 13);
+                u_graphics_a.setColor(0);
+                u_graphics_a.drawRect(2, 68 + u_graphics_a.getTranslateY(), 203, 72);
+                u_graphics_a.setColor(2236962);
+                um_a_51(3, 92, 202, 48);
+                u_graphics_a.setColor(7829367);
+                um_a_51(3, 68 + 72 * (1 + u_ai_x[0]) / 3, 202, 24);
+            } else {
+                u_graphics_a.setColor(0);
+                u_graphics_a.fillRect(3, 68, 202, 9);
+                u_graphics_a.setColor(16711680);
+                u_graphics_a.fillRect(3, 77, 202, 10);
+                u_graphics_a.setColor(0);
+                u_graphics_a.drawRect(2, 68 + u_graphics_a.getTranslateY(), 203, 72);
+                u_graphics_a.setColor(2236962);
+                um_a_51(3, 86, 202, 54);
+                u_graphics_a.setColor(7829367);
+                um_a_51(3, 68 + 72 * (1 + u_ai_x[0]) / 4, 202, 18);
+            }
+
+            if (u_z_o || u_z_p) {
+                u_ai_x[0] = u_ai_x[1] = 0;
+            }
+
+            u_az_a_g[0] = true;
+        }
+
+        label96: {
+            if (u_z_b_g) {
+                u_aoa_b[0].um_a_40(1);
+                var2 = (var2 = 0 + 72 / (u_z_O ? 8 : 6)) + 68;
+                u_aoa_b[0].um_a_99(u_graphics_a, u_z_O ? UCls_b.um_a_38(344) : UCls_b.um_a_38(343), 104, var2, 3);
+                var2 += 72 / (u_z_O ? 4 : 3);
+
+                for (int i = 0; i < (u_z_O ? 3 : 2); i++) {
+                    um_k_195(var2, i);
+                    var2 += 72 / (u_z_O ? 4 : 3);
+                }
+
+                u_z_b_g = false;
+            } else {
+                if (!u_az_a_g[0]) {
+                    break label96;
+                }
+
+                um_k_195(0 + u_ai_x[0] * 72 / (u_z_O ? 4 : 3), u_ai_x[0]);
+                if (u_ai_x[0] != u_ai_x[1]) {
+                    um_k_195(0 + u_ai_x[1] * 72 / (u_z_O ? 4 : 3), u_ai_x[1]);
+                }
+            }
+
+            u_az_a_g[0] = false;
+        }
+
+        u_ai_x[1] = u_ai_x[0];
+        if (u_z_O) {
+            if (um_a_57(0, u_ai_q.length, 11, 12, true)) {
+                switch (u_ai_x[0]) {
+                    case 0:
+                        um_d_160(40);
+                        break;
+                    case 1:
+                        u_i_bY--;
+                        String text = UCls_b.um_a_38(u_ai_am[u_i_bY * 5]);
+                        u_astr_c_g[0] = text;
+                        um_d_160(40);
+                        break;
+                    case 2:
+                        um_a_44(12, 18);
+                }
+
+                um_S_28();
+                return;
+            }
+        } else if (um_a_57(0, u_ai_r.length, 11, 12, true)) {
+            switch (u_ai_x[0]) {
+                case 0:
+                    um_d_160(40);
+                    break;
+                case 1:
+                    um_a_44(12, 18);
+            }
+
+            um_S_28();
+        }
+    }
+
+    private static void um_k_195(int var0, int var1) {
+        if (u_ai_x[0] == var1) {
+            u_graphics_a.setColor(61440);
+            u_graphics_a.fillTriangle(5, var0 + 2 - 7, 5, var0 + 2 + 1, 11, var0 + 2 - 3);
+            u_aoa_b[0].um_a_40(2);
+        } else {
+            u_aoa_b[0].um_a_40(1);
+        }
+
+        if (!u_z_O) {
+            um_a_53(u_ai_r[var1], 0, 104, var0, 3);
+        } else {
+            um_a_53(u_ai_q[var1], 0, 104, var0, 3);
+        }
+    }
+
+    private static boolean um_e_168(int var0) {
+        return (0 & 1 << var0) != 0;
+    }
+
+    private static void um_I_18(int var0) {
+        u_i_cL |= 1 << var0;
+    }
+
+    private static boolean um_f_174_d(int var0) {
+        return (u_i_cL & 1 << var0) != 0;
+    }
+
+    private static void um_S_28_d() {
+        um_U_30();
+    }
+
+    private static void um_U_30() {
+        u_z_G = true;
+        if (u_z_o) {
+            u_i_E_g = 0;
+            u_b_c_g = 0;
+            u_b_d_g = 0;
+            u_ai_aA = new int[6];
+            u_ai_aB = new int[6];
+            u_ai_aC = new int[5];
+            um_a_48(-1, 94, 0);
+            if (u_i_a_g == 61) {
+                um_a_69(1, u_ai_w, 5);
+            } else if (u_i_a_g == 60) {
+                um_a_69(2, u_ai_ai, 5);
+            }
+
+            um_d_162(2, 45, 18, 2);
+            um_a_58(2, 0, true);
+            u_i_cz = -1;
+            um_o_202(-16777216);
+            u_z_N = true;
+        }
+
+        if (u_i_E_g < 0 || u_i_E_g >= u_ai_w.length) {
+            u_i_E_g = 0;
+        }
+
+        if (u_i_a_g == 61) {
+            u_ai_s[1] = u_i_E_g;
+        } else if (u_i_a_g == 60) {
+            u_ai_s[2] = u_i_E_g;
+        }
+
+        um_a_107(true, 6);
+        if (u_ab_a_g[18] > 0 || u_ab_a_g[15] > 0 || u_ab_a_g[6] > 0) {
+            u_i_cT = 2;
+
+            try {
+                if (!UCls_b.um_a_41(0)) {
+                    UCls_b.um_a_49(6, 0, 1);
+                }
+            } catch (Exception e) {
+            }
+
+            if ((u_ai_ae[u_i_E_g] & 268435455) == 26
+                || (u_ai_ae[u_i_E_g] & 268435455) == 229
+                || (u_ai_ae[u_i_E_g] & 268435455) == 96
+                || u_i_a_g == 60
+                    && (
+                        (u_ai_ai[u_i_E_g] & 268435455) == 97
+                            || (u_ai_ai[u_i_E_g] & 268435455) == 98
+                            || (u_ai_ai[u_i_E_g] & 268435455) == 99
+                            || (u_ai_ai[u_i_E_g] & 268435455) == 101
+                    )) {
+                if ((u_ai_ae[u_i_E_g] & 268435455) == 26) {
+                    u_i_b_g = 0;
+                }
+
+                if ((u_ai_ae[u_i_E_g] & 268435455) == 229) {
+                    u_i_b_g = 1;
+                    u_b_c_g = 0;
+                    u_b_d_g = 0;
+                    u_ai_aA = new int[6];
+                    u_ai_aB = new int[6];
+                    u_ai_aC = new int[5];
+                }
+
+                if ((u_ai_ae[u_i_E_g] & 268435455) == 96) {
+                    u_i_b_g = 3;
+                }
+
+                if (u_i_a_g == 60) {
+                    if ((u_ai_ai[u_i_E_g] & 268435455) == 97) {
+                        u_i_b_g = 4;
+                    }
+
+                    if ((u_ai_ai[u_i_E_g] & 268435455) == 98) {
+                        u_i_b_g = 2;
+                        u_i_y_g = 0;
+                        u_i_z_g = 0;
+                    }
+
+                    if ((u_ai_ai[u_i_E_g] & 268435455) == 99) {
+                        u_i_b_g = 5;
+                        u_i_A_g = 0;
+                        u_i_dJ = 0;
+                    }
+
+                    if ((u_ai_ai[u_i_E_g] & 268435455) == 101) {
+                        u_i_b_g = 6;
+                        u_i_dK = 0;
+                    }
+                }
+
+                u_z_u = true;
+                u_i_bT = -1;
+                u_i_dz = -1;
+                u_i_dA = -1;
+                u_i_cz = 67;
+                if (u_i_b_g == 0 || u_i_b_g == 1) {
+                    u_i_cz = 62;
+                }
+            } else if ((u_ai_ae[u_i_E_g] & 268435455) == 126) {
+                u_z_u = true;
+                u_i_bT = -1;
+                u_i_dz = -1;
+                u_i_dA = -1;
+                u_i_cz = 60;
+            }
+        } else if (u_ab_a_g[19] > 0) {
+            if (u_i_a_g == 60) {
+                u_z_T = true;
+                u_i_cz = 61;
+            } else {
+                u_i_cz = 18;
+            }
+        }
+
+        if (u_i_cz != -1 && u_i_cT == 0) {
+            um_d_160(u_i_cz);
+        } else {
+            if (u_z_n_g) {
+                u_z_N = true;
+            }
+
+            if (u_z_N) {
+                um_e_171(false);
+            }
+
+            um_b_141(u_z_N);
+            u_z_N = false;
+        }
+    }
+
+    private static void um_U_30_d() {
+        if (u_i_b_g == 1) {
+            u_i_dL = u_ai_aJ[u_i_dg - 1];
+        } else {
+            u_i_dL = u_ai_aJ[u_i_dg - 3];
+        }
+    }
+
+    private static void um_W_32() {
+        for (int var0 = 0; var0 < 55; var0++) {
+            u_aai_d[var0][0] = UCls_b.um_b_133(0, 2048);
+            u_aai_d[var0][1] = UCls_b.um_b_133(0, 50);
+        }
+    }
+
+    public final void playerUpdate(Player player, String text, Object obj) {
+        try {
+            if (!text.equals("endOfMedia") && !text.equals("error")) {
+                if (text.equals("stopped")) {
+                    UCls_b.um_c_144();
+                }
+
+                return;
+            }
+
+            UCls_b.um_c_144();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    static {
+        int[] ints = new int[]{26, 25, -1, 13, 17, 143, 20};
+        ints = new int[]{94, -1, 12, 17, 143, 20};
+        ints = new int[]{94, 12, 17, 143, 20};
+        System.currentTimeMillis();
+        short var1 = 200;
+        u_i_bE = u_z_v ? var1 : UCls_b.um_a_37(var1) * 10 / 36;
+        ints = new int[]{1, 2, 3, 4, 5, 6, 7};
+        ints = new int[]{8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+        ints = new int[]{-15, -20, 15, 16, -20, 5, -9, -24, 2, 10, -24, 2, -4, -24, 2, 5, -24, 2, 0, -24, 2, -13, -20, 5, 14, -20, 15};
+        int[][] ints2 = new int[][]{{2, 5, 7, 8}, {3, 4}, {0, 6}, {5, 8}, {1, 2}, {0, 8}, {4, 5, 7, 8}, {0, 1, 2, 3, 6}};
+        char[][] chars = new char[][]{
+            {'.', ',', '-'},
+            {'A', 'B', 'C'},
+            {'D', 'E', 'F'},
+            {'G', 'H', 'I'},
+            {'J', 'K', 'L'},
+            {'M', 'N', 'O'},
+            {'P', 'Q', 'R', 'S'},
+            {'T', 'U', 'V'},
+            {'W', 'X', 'Y', 'Z'}
+        };
+        ints = new int[]{870, 900, 960};
+        ints = new int[]{480, 540, 600};
+        int[][] ints3 = new int[][]{{5399}, {5999}, {5899}, {4899}, {5499}, {5599}};
+        int[][] ints4 = new int[][]{{0, 2, 2, 2, 0, 0}, {2, 0, 3, 3, 0, 0}, {2, 2, 0, 2, 0, 0}, {2, 3, 2, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}};
+        ints = new int[]{10, 8, 4, 2, 16};
+        ints = new int[]{0, 0, 0, 0, 3};
+        ints = new int[]{0, 0, 0, 0, 2976};
+        ints = new int[]{2705603, 745514, 3415742, 2167994, 0};
+        ints = new int[]{-753, -800, 1157, -300, 0};
+        ints = new int[]{12};
+        ints = new int[]{10, 11};
+        ints = new int[]{6, 7};
+        ints = new int[]{0, 45, 1, 47, 2, 48, 3, 46, 4, 44};
+        ints = new int[]{
+            2004,
+            1350,
+            315,
+            4307,
+            40,
+            6,
+            1984,
+            1506,
+            290,
+            4943,
+            58,
+            6,
+            2002,
+            1255,
+            360,
+            5998,
+            36,
+            6,
+            1987,
+            1100,
+            324,
+            2936,
+            41,
+            6,
+            1994,
+            1350,
+            295,
+            3495,
+            47,
+            6,
+            2006,
+            1580,
+            330,
+            5999,
+            37,
+            6,
+            1985,
+            1263,
+            263,
+            3185,
+            64,
+            6,
+            1962,
+            880,
+            260,
+            2953,
+            33,
+            6
+        };
+        ints = new int[]{
+            16711680, 12582912, 10687295, 7210536, 7210536, 16776960, 13948486, 13553358, 15197155, 4802375, 12437181, 9419151, 16711680, 25344, 2179617
+        };
+        ints = new int[]{1, 4, 3};
+        char[][] chars2 = new char[][]{
+            {'.', ',', '-'},
+            {'a', 'b', 'c'},
+            {'d', 'e', 'f'},
+            {'g', 'h', 'i'},
+            {'j', 'k', 'l'},
+            {'m', 'n', 'o'},
+            {'p', 'q', 'r', 's'},
+            {'t', 'u', 'v'},
+            {'w', 'x', 'y', 'z'}
+        };
+        ints = new int[]{
+            2,
+            0,
+            0,
+            2,
+            -1,
+            2,
+            0,
+            1,
+            1,
+            -1,
+            3,
+            0,
+            0,
+            5,
+            -1,
+            3,
+            0,
+            1,
+            5,
+            -1,
+            3,
+            1,
+            0,
+            4,
+            -1,
+            3,
+            1,
+            3,
+            1,
+            -1,
+            3,
+            1,
+            1,
+            2,
+            -1,
+            3,
+            2,
+            0,
+            3,
+            -1,
+            3,
+            2,
+            1,
+            6,
+            -1,
+            3,
+            3,
+            3,
+            2,
+            -1,
+            3,
+            3,
+            1,
+            3,
+            -1,
+            3,
+            4,
+            1,
+            7,
+            -1,
+            3,
+            5,
+            3,
+            3,
+            -1,
+            3,
+            5,
+            1,
+            4,
+            -1,
+            3,
+            6,
+            1,
+            8,
+            -1
+        };
+    }
+}

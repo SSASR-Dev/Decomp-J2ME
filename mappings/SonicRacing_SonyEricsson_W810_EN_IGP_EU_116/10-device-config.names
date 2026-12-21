@@ -1,0 +1,10 @@
+# DeviceConfig (temp name Cls_e): values in the W810 build. Screen size is confirmed by the 176x220 SEMC screen.
+F Cls_e i_a screenWidth       | LCD width in pixels (176 on W810)
+F Cls_e i_b screenHeight      | LCD height in pixels (220 on W810)
+F Cls_e i_h keySoftLeft       | -6, standard MIDP soft key 1 code
+F Cls_e i_i keySoftRight      | -7, standard MIDP soft key 2 code
+F Cls_e i_j keyFire           | -5, fire / d-pad centre
+F Cls_e i_k keyUp             | -1
+F Cls_e i_l keyDown           | -2
+F Cls_e i_m keyLeft           | -3
+F Cls_e i_n keyRight          | -4

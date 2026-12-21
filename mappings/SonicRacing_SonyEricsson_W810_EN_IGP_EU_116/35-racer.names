@@ -1,0 +1,395 @@
+# RaceEntity (Cls_u) + RacerTuning (Ifc_ac) + ItemTables (Ifc_aa) + unit helpers of RacingGame (Cls_i).
+# See docs/architecture/racer.md for the physics model, units and item system.
+#
+# UNITS (all fixed point = 12 fractional bits, GameEngine.FIXED_ONE = 4096)
+#   speed            fixed metres per second (km/h value -> Cls_i.m_q_665 = kmh * 4096 * 10 / 36)
+#   time / dt        fixed seconds (4096 = 1 s); RacingGame.m_p_660(ms) = ms * 4096 / 1000. Frame dt is capped at 0.1 s.
+#   track position   segment index + progress 0..1023 inside the segment (1024 units = one 10 m road segment)
+#   lateral position signed offset from the road centre in the same 1024-per-segment units (road half width = Cls_i.i_dE)
+#   angles           2048 units per full circle (GameEngine.ANGLE_FULL_CIRCLE); constants written as n * i_fp / 360
+
+# ---------------------------------------------------------------- RacingGame unit helpers
+M Cls_i m_p_660 milliToFixed              | (thousandths) -> fixed point: v * 4096 / 1000. Used for milliseconds -> fixed seconds AND millimetres -> fixed metres
+M Cls_i m_q_665 kmhToFixedMetersPerSecond | (km/h) -> fixed-point m/s: kmh * 4096 * 10 / 36 (= kmh / 3.6)
+M Cls_i m_b_411 lerpFixed                 | (a, b, t) = a + (b - a) * clamp(t, 0..FIXED_ONE) in fixed point
+
+# ---------------------------------------------------------------- class
+C Cls_u RaceEntity | One dynamic race object living on the road: the player kart (entityKind 0), an AI kart (1) or a pooled item projectile (2). Holds the road position (segment/progress/lateral), speed/gear physics, drift, jumps, hit reactions, item inventory/effects and the sprite projection/drawing code. Player = Cls_i.ou_a, all racers = Cls_i.aou_a, projectile pool of 10 = Cls_i.aou_b.
+
+# ---------------------------------------------------------------- RaceEntity: identity
+F Cls_u i_a racerId                   | Index of the racer in the race (0..n-2 AI, player gets n-1 on the grid); projectiles do not use it
+F Cls_u i_b entityKind                | 0 = player kart, 1 = AI kart, 2 = item projectile, -1 = unused (default ctor)
+F Cls_u z_a isActive                  | Racer takes part in the race / projectile is alive (free pool slot when false)
+F Cls_u i_aq statsIndex               | Index into RacingGame vehicle stats table (gear speeds, gear accel, mass, hitbox...) chosen for this driver
+F Cls_u i_aX characterType            | 0..5 driver type derived from the sprite id (38->0, 40->1, 44->2, 48->3, 46->4, 42->5); indexes ItemTables per-character data
+F Cls_u i_aY spriteId                 | AnimatedSprite pack id of the driver's kart sprite (38..48); 33/34/35 for projectiles
+F Cls_u i_aZ maybeSecondarySpriteId   | Second id read from the driver table (field 2); TODO(verify) what it selects (portrait/sound?)
+F Cls_u str_a driverName              | Localised driver name (text pack entry from the driver table)
+F Cls_u i_ba paletteIndex             | Palette used when drawing the kart (0 = normal; 3 while slowed)
+F Cls_u i_bb allStarAnimFrameCount    | Frames in animation 3 of the kart sprite (All-Star pose)
+F Cls_u i_bc allStarLoopFrames        | Modulus used to loop the All-Star animation in the middle phase (always 1)
+F Cls_u i_ap racePosition             | Current rank, 0 = first place
+F Cls_u ai_a hitboxWidths             | 12 entries: lateral hitbox size per steering-lean sprite frame (index 5 = straight on, mirrored around it), [11] = hitbox depth. Copied from the driver table; fixed values for projectiles
+
+# ---------------------------------------------------------------- RaceEntity: track position
+F Cls_u i_x segmentIndex              | Road segment the entity is in (0..Cls_i.i_dI-1)
+F Cls_u i_y previousSegmentIndex      | Segment at the start of the frame
+F Cls_u i_B segmentProgress           | Position inside the segment, 0..1023 (1024 units = 10 m)
+F Cls_u i_C previousSegmentProgress   | segmentProgress at the start of the frame
+F Cls_u i_z lateralPosition           | Signed offset from the road centre (left negative); clamped to the road edges
+F Cls_u i_A previousLateralPosition   | lateralPosition at the start of the frame
+F Cls_u i_G lap                       | Lap counter (0 = still before the start line)
+F Cls_u i_H previousLap               | lap at the start of the frame
+F Cls_u i_aO maybeTrackSectionIndex   | Index of the track section (lookup of the segment in Cls_i.as_s); TODO(verify)
+F Cls_u i_M visibleSlot               | Index of this segment in the visible-road projection arrays (0..16, 18.. for the second road), -1 = not visible
+F Cls_u z_b maybeIsOnSecondBranch     | Compared between two racers to decide if they share the same road branch; never set true in this build; TODO(verify)
+
+# ---------------------------------------------------------------- RaceEntity: physics (speed, gears)
+F Cls_u i_k speed                     | Forward speed, fixed-point m/s (Cls_i.m_q_665(kmh))
+F Cls_u i_l previousSpeed             | speed at the start of the frame
+F Cls_u i_n targetSpeed               | Speed the entity accelerates/decelerates towards (0 = coast/brake)
+F Cls_u i_o lastDecelStep             | Last deceleration amount applied this frame (negative when braking to a stop)
+F Cls_u i_p distanceThisFrame         | Distance travelled this frame in track units (1024 per 10 m)
+F Cls_u i_i currentGear               | 1-based gear; gear g covers gearTopSpeeds[g-1]..gearTopSpeeds[g]
+F Cls_u ai_b gearTopSpeeds            | Per-gear top speed (fixed m/s); [0] = 0, last entry = vehicle top speed
+F Cls_u ai_c gearAccelResistance      | Per-gear acceleration time constant: larger = slower climb through that gear (5000 when 0 in the table); TODO(verify) exact unit
+F Cls_u i_c baseDeceleration          | Vehicle coasting/braking deceleration (driver table field 7)
+F Cls_u i_d baseSteeringRate          | Vehicle steering rate (driver table field 9)
+F Cls_u i_e mass                      | Vehicle weight (driver table field 10): the heavier racer pushes the lighter one in a collision
+F Cls_u i_f driftMinSpeed             | Minimum speed to start a drift (RacerTuning.DRIFT_MIN_SPEED)
+F Cls_u i_g maybeBoostSpeedLimit      | Top speed + 10%; set at vehicle setup, not read in this class; TODO(verify)
+F Cls_u i_j throttleMode              | 0/3 = coast, 1 = braking (brake key held), 2/4 = accelerate to target speed (default 2)
+F Cls_u i_aH boostTimer               | Remaining boost time (boost pad, speed item, ring boost); >0 quadruples deceleration limits and acceleration
+F Cls_u i_ar aiTopSpeedPercent        | AI skill: percent of the computed target speed (row of Cls_i.ai_U)
+F Cls_u i_as aiDecelPercent           | AI skill: percent of deceleration
+F Cls_u i_at aiAccelPercent           | AI skill: percent of acceleration
+F Cls_u i_bo aiPaceMode               | AI rubber banding mode: 1 normal, 2 slow down (ahead of player), 3 catch up (far behind), 4 fast; chosen by updateAiRubberBand
+F Cls_u i_by aiTargetLateral          | AI lane command (lateral position to steer to), -1 = none
+F Cls_u z_w maybeIsCuttingCorner      | AI randomly (10%) hugs the inside/outside line in a curve; TODO(verify)
+F Cls_u z_x maybeIsBlockedByPlayer    | AI has the player directly ahead and brakes 50 km/h; TODO(verify)
+F Cls_u i_U avoidUntilSegment         | AI avoidance: segment until which the current avoid direction is kept (-1 none)
+F Cls_u i_V avoidDirection            | AI avoidance: 0 = move left, 1 = right, 2 = brake, 3 = stay, -1 none
+F Cls_u z_d isSlipstreaming           | Player: racer ahead is within SLIPSTREAM_RANGE and lateral hitbox -> +1/16 acceleration and top speed
+
+# ---------------------------------------------------------------- RaceEntity: steering, heading, drift
+F Cls_u i_q headingAngle              | Direction of travel relative to the road direction, angle units, clamped to +-25 degrees (Cls_i.i_az)
+F Cls_u i_r bodyAngle                 | Direction the kart body points relative to the road; differs from headingAngle while drifting (selects the visual frame)
+F Cls_u i_s steerInput                | -1 left, 0 straight, 1 right
+F Cls_u i_t driftDirection            | 0 = not drifting, -1 = left drift, 1 = right drift
+F Cls_u i_u steerHeldTime             | Time the steer key has been held without release; a drift can start once it exceeds driftStartDelay
+F Cls_u i_v steeringSmoothed          | Smoothed steering value, eased towards +-Cls_i.i_cD while steering (visual/analog steering)
+F Cls_u z_e isDriftEntering           | First phase of a drift (slip angle growing)
+F Cls_u z_f isDriftEndRequested       | Drift should end (speed too low, crashed, curve ended)
+F Cls_u z_g isDriftRecovering         | After a drift: body angle eases back to the road direction
+F Cls_u i_W controlLockTimer          | >0 blocks steering/brake input (set to LANDING_CONTROL_LOCK_TIME after landing from a jump)
+F Cls_u i_N homingLateralRate         | Projectile: lateral speed used to home in on the target
+F Cls_u i_Q offRoadState              | 0 on road, 1 partly off, 2 fully off the road edge, 3 on the road border strip
+F Cls_u i_R offRoadSide               | 1 = left of the road, 2 = right (valid while offRoadState != 0)
+
+# ---------------------------------------------------------------- RaceEntity: jumps, falling, respawn
+F Cls_u i_E heightAboveGround         | Jump height above the road (0 = on the ground), also used as a screen-y lift for effects
+F Cls_u i_F peakJumpHeight            | Highest value of heightAboveGround in the current jump
+F Cls_u i_P verticalVelocity          | Vertical speed (fixed) while airborne; gravity is subtracted every frame
+F Cls_u i_O slopeAfterMove            | Road slope (Cls_i.m_n_647) at the new segment
+F Cls_u i_bz jumpType                 | 0 none; 1/2 = jump before surface type 5/6 (gap/pit), 3 ramp, 4 hill crest launch, 5 hop key, 6 hit by bump (short hop), 7 marker jump
+F Cls_u z_y isInJump                  | A jump started (set from jumpType != 0), cleared at touchdown
+F Cls_u z_h hasJustLanded             | True for the frame the kart touches the ground again
+F Cls_u z_l isFallingOffTrack         | Fell off the road (pit/void surface 6): shrinking sprite animation, then respawn
+F Cls_u z_z isFallRequested           | Set from outside to force the fall-off-track sequence
+F Cls_u i_ad fallFrameCounter         | Frames since falling began; respawn at 20, also divisor that shrinks the sprite
+F Cls_u z_r isRespawning              | Being put back on the road after a fall (rescue sprite 28 shown)
+F Cls_u i_aV respawnValue             | After a fall: lateral position to restore (1.2x road half width, signed); then reused as screen Y of the rescue sprite flying away
+
+# ---------------------------------------------------------------- RaceEntity: hits, crashes, power states
+F Cls_u i_T hitState                  | Active hit reaction: 256 stunned/frozen, 512, 1024, 2048, 4096, 16384 spin-out; 0 none (see racer.md)
+F Cls_u i_S hitStateTimer             | Remaining time of hitState / crash (fixed seconds)
+F Cls_u z_i isInHitState              | A hit reaction is currently playing
+F Cls_u z_j isWallCrashed             | Hard crash into the wall/side (flag 16): spins, speed forced to 0, plays crashSpinAnim
+F Cls_u z_k crashedOnLeftSide         | Wall crash happened on the left half of the road (picks animation mirroring)
+F Cls_u i_D lateralBump               | Sideways nudge left after a bump (+-10, decays 5 per frame, moves lateralPosition)
+F Cls_u i_aI powerState               | 0 none, 1 invulnerable, 4 ghost, 32 All-Star, 64 slowed, 128 about to be slowed, 256 stunned, 1024 bubble shield, 2048 boost; set by setPowerState
+F Cls_u i_aJ powerStateTimer          | Remaining time of powerState; when it runs out powerState is cleared
+F Cls_u i_ab animFrame                | Frame counter of the current kart animation (flicker, spin, All-Star)
+F Cls_u i_ac allStarAnimPhase         | All-Star animation phase 0 start, 1 loop, 2 end
+F Cls_u i_aS shieldBubbleRadius       | Shield bubble animation: current ring size
+F Cls_u i_aT shieldBubbleRingCount    | Shield bubble animation: number of concentric rings drawn (1..10)
+F Cls_u i_aU shieldBubbleCycle        | Shield bubble animation: which of the 2 grow/shrink cycles
+F Cls_u z_q isShieldFlashing          | Shield just absorbed something: bubble drawn with a white outline
+F Cls_u z_p isLockedOnByHoming        | A homing projectile targets this racer ('target lock' marker drawn)
+F Cls_u z_v isIssuingAreaAttack       | Set while this racer applies an area attack, so the attacker itself is skipped
+
+# ---------------------------------------------------------------- RaceEntity: rings, items
+F Cls_u i_aE ringCount                | Collected rings (max 10, or Cls_i.i_ch in the ring-limited mode); used for the ring boost; lost on a hit
+F Cls_u i_ay heldItem                 | Current item index 0..8 (see racer.md), -1 = none; cycles through 0..8 while the roulette spins
+F Cls_u i_az forcedNextItem           | Item preset by the item box on the track (0..8), -1 = random weighted pick
+F Cls_u i_aF itemUsesLeft             | Remaining uses of heldItem
+F Cls_u i_aG itemRouletteTimer        | Racer: item roulette time left (set to 2 s on an item box). Projectile: remaining lifetime (5 s / 10 s)
+F Cls_u i_aK itemUseDelay             | Delay before the (AI) racer may use the item / next use is allowed; counts down in updateItemRoulette
+F Cls_u i_aA trailingItemKind         | Armed trailing items: 3 = straight projectiles, 4 = homing, 5 = bouncing; -1 none
+F Cls_u i_aB trailingItemCount        | Number of armed items trailing behind the kart (fired one by one)
+F Cls_u i_aC lastUsedItem             | Item shown fading on the HUD after use (-1 none)
+F Cls_u i_aD lastUsedItemTimer        | Display time of lastUsedItem (ItemTables.LAST_ITEM_DISPLAY_TIME)
+F Cls_u i_aL projectileDirection      | Projectile: 0 fired forward, 1 fired backward (rear shot at the racer behind)
+F Cls_u i_aM projectileTargetId       | Projectile: racerId of the homing target, -1 none
+F Cls_u i_aN projectileOwnerId        | Projectile: racerId of the shooter
+F Cls_u z_n isAimingBackward          | Player is in rear-aim mode (rear view; the racer behind is centered); TODO(verify)
+F Cls_u z_o maybeRearAimFlag          | Second rear-aim flag; reset when rear aim starts; TODO(verify)
+F Cls_u i_au maybeRearAimTimer        | Rear-aim related counter, 100<<12 after a rear hit, 0 when ready; TODO(verify)
+F Cls_u i_av rearAimTargetId          | racerId of the racer behind that the rear shot aims at, -1 none
+
+# ---------------------------------------------------------------- RaceEntity: effects/animators
+F Cls_u or_b maybeStunEffect          | AlphaSpriteAnimator drawn while powerState 256 (stunned); TODO(verify)
+F Cls_u or_c itemEffect               | AlphaSpriteAnimator for the self item effects (sprite 30/31 animations); when it finishes it triggers the follow-up (ghost state / area attack)
+F Cls_u or_d incomingAttackEffect     | AlphaSpriteAnimator for an area attack hitting this racer; a bubble shield absorbs it
+F Cls_u or_e ringLossEffect           | AlphaSpriteAnimator played when the rings are lost
+F Cls_u or_f maybeAuxEffect           | AlphaSpriteAnimator updated/drawn with the others; TODO(verify)
+F Cls_u or_g itemUsedEffect           | AlphaSpriteAnimator played when a trailing item is consumed
+F Cls_u ob_a lockOnMarker             | SpriteAnimator of the target-lock marker on this racer (see isLockedOnByHoming)
+F Cls_u i_I screenX                   | Projected screen x of the kart (set by projectToScreen)
+F Cls_u i_J screenY                   | Projected screen y of the kart (with jump height)
+F Cls_u i_K shadowScreenY             | Projected screen y of the ground shadow
+F Cls_u i_L spriteScale               | Sprite scale, fixed point (4096 = 1.0), shrinks with distance (750 / projectedDepth)
+
+# ---------------------------------------------------------------- RaceEntity: statics
+F Cls_u i_h previousGear              | Static: gear before the last gear change (used by Cls_i for the engine sound/rpm)
+F Cls_u i_m speedDelta                | Static: player speed change of this frame (speed - previousSpeed)
+F Cls_u i_w steerHoldTime             | Static: signed steer hold time, negative = left, positive = right
+F Cls_u i_X maybeDriftTimeBudget      | Static: drift time budget (2..3 s from drift start speed); decreased while drifting; never checked in this class; TODO(verify)
+F Cls_u i_Y steerLean                 | Static: visual steering lean -4..4 of the player kart; 5 + steerLean selects the sprite frame and hitbox width
+F Cls_u i_ae previousSteerLean        | Static: steerLean of the previous frame (lean changes by at most 1 per frame)
+F Cls_u i_Z hitAnimFrame              | Static: frame index in the spin/hit animation tables
+F Cls_u i_aa spinAnimFrameCount       | Static: frames in animation 2 of the player kart sprite (the spin)
+F Cls_u i_aP decelScale               | Static: per-race random factor (RacerTuning.DECEL_RANDOM_RANGE) applied to deceleration on the road
+F Cls_u i_aQ accelScale               | Static: per-race random factor (ACCEL_RANDOM_RANGE) applied to acceleration on the road
+F Cls_u i_aR topSpeedScale            | Static: per-race random factor (TOP_SPEED_RANDOM_RANGE) applied to the top gear target speed
+F Cls_u i_aW slipstreamRange         | Static: 4096 track units (40 m): max distance behind another racer for the slipstream
+F Cls_u om_a characterSprite          | Static: AnimatedSprite of the player's kart
+F Cls_u om_b screenEffectSprite       | Static: AnimatedSprite 49, drawn as a screen overlay effect (see playScreenEffect)
+F Cls_u om_c sparkSprite              | Static: AnimatedSprite 54: drift sparks and the front boost effect
+F Cls_u or_a slipstreamEffect         | Static: AlphaSpriteAnimator of the slipstream effect (anim 55)
+F Cls_u or_h crashSpinAnim            | Static: animator that plays the kart's crash spin (kart sprite animation 2)
+F Cls_u or_i crashSmokeAnim           | Static: animator of the crash smoke/stars (sprite 50)
+F Cls_u ai_d dustPuffTimeLeft         | Static [8]: remaining life of each dust puff
+F Cls_u ai_e dustPuffLifetime         | Static [8]: initial life of each dust puff (to scale/animate)
+F Cls_u ai_f dustPuffX                | Static [8]: screen x of each dust puff
+F Cls_u ai_g dustPuffY                | Static [8]: screen y of each dust puff
+F Cls_u i_aw dustSpawnTimer           | Static: time until the next dust puff may spawn
+F Cls_u i_ax nextDustPuffIndex        | Static: ring index of the next puff slot
+F Cls_u i_al screenEffectFrame        | Static: current screen-effect animation (index in om_b/om_c), -1 none
+F Cls_u i_am screenEffectElapsed      | Static: time elapsed in the screen effect
+F Cls_u i_an screenEffectDuration     | Static: total duration of the screen effect
+F Cls_u z_m isScreenEffectLooping     | Static: screen effect restarts when finished
+F Cls_u i_ao screenEffectPriority     | Static: priority of the screen effect (lower wins); >= 999 draws on top of the player
+F Cls_u z_s isItemBoxEffectActive     | Static: item-box pickup effect is playing on the player
+F Cls_u z_t isRingEffectActive        | Static: ring pickup effect is playing on the player
+F Cls_u z_u isCrashEffectActive       | Static: slow-down/dive effect (Cls_i.aor_a) is playing on the player
+F Cls_u ai_h aiHitSpinFrames       | Static: sprite frame sequence of an AI kart's spin-out
+F Cls_u ai_i playerHitSpinFrames   | Static: sprite frame sequence of the player kart's spin-out
+F Cls_u i_bd lastKnownSegment         | Static: player segmentIndex at the end of the last update
+F Cls_u i_be lastKnownLateral         | Static: player lateralPosition at the end of the last update
+F Cls_u i_bf lastKnownProgress        | Static: player segmentProgress at the end of the last update (Cls_i re-applies the movement if they changed)
+F Cls_u i_bg hoverLift                | Static: extra screen lift 0..75 of the kart with spriteId 44 (hovering kart), grows when speed <= target speed
+F Cls_u i_bh slowdownDelayCounter     | Static: frames counted while powerState is 128; at 30 it becomes 64 (slowed)
+F Cls_u i_ag skidMarkTimer            | Static: brake skid-mark timer, set to BRAKE_SKID_TIME while the brake is held
+F Cls_u i_af maybeScreenYOffset       | Static: screen y offset added when drawing the kart/effects; reset to 0; TODO(verify) who sets it
+F Cls_u i_bv aiSlowMinSpeed           | Static: AI pace mode 2 minimum speed (halved), lerp of AI_SLOW_MIN_SPEED_EASY..HARD by difficulty; set by Cls_i
+F Cls_u i_bw aiFastMinSpeed           | Static: AI pace mode 4 minimum speed, set by Cls_i
+F Cls_u i_bx aiCatchUpMinSpeed        | Static: AI pace mode 3 minimum speed; never assigned in this class (Cls_i sets its own field of the same name); TODO(verify)
+F Cls_u i_bp AI_SLOW_MIN_SPEED_EASY   | 130 km/h  (pace-mode-2 minimum speed, easiest difficulty)
+F Cls_u i_bq AI_SLOW_MIN_SPEED_HARD   | 150 km/h  (hardest difficulty)
+F Cls_u i_br AI_FAST_MIN_SPEED_EASY   | 185 km/h  (pace-mode-4 minimum speed, easiest difficulty)
+F Cls_u i_bs AI_FAST_MIN_SPEED_HARD   | 215 km/h
+F Cls_u i_bt AI_CATCH_UP_MIN_SPEED_EASY | 195 km/h  (pace-mode-3 minimum speed)
+F Cls_u i_bu AI_CATCH_UP_MIN_SPEED_HARD | 215 km/h
+F Cls_u aai_a COLLISION_HIT_FLAGS     | Pairs {hit flag for the player case, flag for the other}: 0 = bump from the right side, 1 = side wall, 2 = bump from the left side, 3 = side wall; passed to applyHit
+F Cls_u i_bC driftStartDelay          | Static: steer hold time (0.49 s) before a drift can start, set on grid placement
+F Cls_u i_bA driftSlipAngle           | Static: current slip angle (angle units) between heading and body while drifting, 0..MAX_DRIFT_SLIP_ANGLE
+F Cls_u i_bB brakeHeldTime            | Static: how long the brake key is held; ramps the deceleration (capped at BRAKE_RAMP_TIME)
+F Cls_u i_bD steerAssistAngle         | Static: extra heading angle added by the steering assist while steering is held
+F Cls_u i_bE previousSteerAssistAngle | Static: last steerAssistAngle
+F Cls_u i_bF steerAssistState         | Static: -3/-2 released, +-1 steering held in that direction (state machine of the assist)
+F Cls_u z_A isSteerAssistActive       | Static: steering assist is active; halves acceleration while true
+F Cls_u i_bH upshiftTimer             | Static: time since the last upshift (0..UPSHIFT_WINDOW_TIME), -1 when not in the window
+F Cls_u i_bI turnSpeedFactor          | Static: speed retention factor while turning (computed by updateTurnFactors, call site passes 0)
+F Cls_u i_bJ turnAccelFactor          | Static: acceleration factor while turning
+F Cls_u i_bK turnDistanceFactor       | Static: distance-per-frame factor while turning
+
+# ---------------------------------------------------------------- RaceEntity: methods
+M Cls_u m_a_243 isLateralOverlap            | (other, otherLeft, otherRight) lateral overlap test between this kart and other using the first hitbox
+M Cls_u m_a_244 isLateralOverlapWide        | (other, otherLeft, otherRight, doubleHitbox) same, optionally with doubled hitbox widths
+M Cls_u m_a_247 testRacerCollision          | (other, probeOnly) rotated-hitbox collision between two racers; unless probeOnly it separates them and calls applyHit on both
+M Cls_u m_a_251 applyTrackBoundsAndTriggers | (boundsOnly) clamps lateralPosition to the road (sets wall-hit flags) and, unless boundsOnly, processes pickups, ramps, boost pads, hazards and walls of the segment
+M Cls_u m_a_134 collectRing                 | (left, right, slot, isBigRing) checks the ring hitbox, +1 ring (+10 for a big ring) and marks it collected
+M Cls_u m_h_587 loseRings                   | Plays the ring-loss effect and resets ringCount to 0 (not in mission mode)
+M Cls_u m_a_106 collectItemBox              | (left, right, slot, presetItem) checks the item box hitbox, starts the item roulette (2 s) and optionally presets the item
+M Cls_u m_a_103 hitJumpRamp                 | (left, right, slot) ramp object: launches the kart (jumpType 3, vertical velocity 1024..)
+M Cls_u m_b_412 triggerMarkerJump           | (left, right, slot) jump marker object: sets jumpType 7 if on the ground
+M Cls_u m_c_500 hitBoostPad                 | (left, right, slot) boost pad: boostTimer = 1 s, speed at least 135 km/h
+M Cls_u m_d_532 hitHazard                   | (left, right, slot) hazard object: spin out via applyHit(16384)
+M Cls_u m_a_139 applyHit                    | (hitFlags, impactSpeed, other) applies a hit/collision reaction chosen from the hit flags (1/2/4/8 car bumps, 16 wall crash, 32/64/128 wall bump, 256.. stun, 16384 spin-out)
+M Cls_u m_a_91 updateTimers                 | (dt) counts down hit/crash timers, lateral bump and effect animators
+M Cls_u m_i_599 stopAfterCrash              | Clears speed, steering and hit state at the end of a wall crash
+M Cls_u m_f_564 updateAvoidance             | (strength) AI steers sideways away from the racer ahead (or follows the scripted avoid direction)
+M Cls_u m_e_543 getScriptedAvoidDirection   | Stub returning -1 (no scripted avoid direction)
+M Cls_u m_f_560 findAvoidDirection          | Looks at the racer one place ahead and returns 0 left, 1 right, 2 brake, -1 none
+M Cls_u m_b_444 getPassingSide              | (other) which side to pass other on (0 left / 1 right) or -1 if not blocking
+M Cls_u m_a_107 rangesOverlap               | (aStart, aEnd, bStart, bEnd) static 1-D interval overlap test
+M Cls_u m_a_92 projectToScreen              | (slot) projects the entity into screen space (screenX/Y, shadowScreenY, spriteScale) using the visible-segment tables; false if behind the camera
+M Cls_u m_a_82 draw                         | Draws the entity by kind: player / AI kart / projectile
+M Cls_u m_b_400 applyPowerStateToAcceleration | (accel) applies the power-state effects (All-Star/boost speed, slowed) and updates the effect animators; returns the modified acceleration
+M Cls_u m_j_611 drawEffects                 | Draws the kart overlays (stun effect, item effects, wheels of boost, shield bubble, lock-on marker)
+M Cls_u m_k_623 initShieldBubble            | Resets the bubble shield animation
+M Cls_u m_l_632 updateShieldBubble          | Steps the bubble shield animation; ends powerState when it has run twice
+M Cls_u m_a_99 drawShieldBubble             | (x, y) draws the concentric translucent circles of the bubble shield
+M Cls_u m_a_239 drawTimedAnimationFrame     | (sprite, anim, x, y, elapsed, duration) static; draws the frame proportional to elapsed/duration, returns true on the last frame
+M Cls_u m_b_415 drawRankLabel               | (x, y, scale, offset) draws the rank number above a racer that is ahead of or equal to the player
+M Cls_u m_e_553 drawAiKart                  | (x, y, scale) draws an AI kart: pick sprite frame from the view angle, spin/boost/All-Star variants, rank label
+M Cls_u m_m_639 updateRespawn               | Respawn animation after a fall: rises, then moves back to the road centre
+M Cls_u m_b_409 drawPlayerKart              | (x, y) draws the player kart with overlay effects, dust, skid marks and sparks
+M Cls_u m_c_491 getShadowFrameOffset        | (frame) per-character offset for the shadow frame
+M Cls_u m_c_501 drawKartSprite              | (x, y, frame, flip) draws the player kart sprite incl. All-Star, ghost and boost variants
+M Cls_u m_c_497 drawCrashSpin               | (x, y) draws the crash spin and smoke animators
+M Cls_u m_b_397 resetDustPuffs              | Static: clears the 8 dust puffs
+M Cls_u m_a_140 updateDustPuffs             | (dt, spread, spawn) ages the dust puffs and optionally spawns a new one behind the kart
+M Cls_u m_d_529 drawDustAndSkidEffects      | (flags, yOffset) flags: 1 dust puffs, 2 skid marks, 4 drift sparks
+M Cls_u m_a_83 isSpriteScaled               | True if spriteScale differs from 1.0 by more than 1/32
+M Cls_u m_a_142 playScreenEffect            | (effectFrame, duration, loops, priority) static; starts a screen effect unless a higher-priority one is playing
+M Cls_u m_e_550 drawScreenEffect            | (x, y) static; draws the screen effect of priority < 999
+M Cls_u m_f_567 drawFrontScreenEffect       | (x, y) static; draws the screen effect of priority >= 999 (front boost effect)
+M Cls_u m_g_578 updateScreenEffect          | (dt) static; advances the screen effect and ends or loops it
+M Cls_u m_c_489 clearScreenEffect           | Static: stops the screen effect
+M Cls_u m_a_80 getTopSpeed                  | Vehicle top speed = gearTopSpeeds[last] * engine class percent (Cls_i.i_C) / 100
+M Cls_u m_b_403 initAsAiRacer               | (index) makes this entity an AI kart: loads vehicle stats and the AI skill percents (Cls_i.ai_U)
+M Cls_u m_d_521 placeRacersOnStartGrid      | Static: puts all racers on the start grid (2 per row), resets drift/steering state and per-race random scales
+M Cls_u m_a_110 placeAt                     | (lap, segment, progress, lateral, advance) resets the entity at a track position
+M Cls_u m_a_112 resetAt                     | (lap, segment, progress, lateral, advance, heading) resets all per-race state of the entity
+M Cls_u m_g_574 getRoadLeftLimit            | Left road edge (lateral) at the current segment
+M Cls_u m_h_586 getRoadRightLimit           | Right road edge (lateral) at the current segment
+M Cls_u m_n_646 updateOffRoadState          | Computes offRoadState/offRoadSide from the hitbox edges and the road width
+M Cls_u m_i_598 computeAcceleration         | Acceleration for the current gear, surface traction, slope, off-road state and per-race random scale
+M Cls_u m_j_610 computeDeceleration         | Coasting/braking deceleration for the current surface and slope
+M Cls_u m_k_622 computeSurfaceTopSpeed      | Target top speed in the current gear after off-road/surface penalties and the surface speed cap
+M Cls_u m_d_523 computeSteeringRate         | (dt) steering rate this frame, reduced on rough surfaces
+M Cls_u m_l_631 getRoughSurfaceLevel        | Off-road roughness at the current position (non-zero triggers the rumble sound)
+M Cls_u m_c_494 update                      | (dt) per-frame update of one entity: input/AI, physics, collisions with the player and the racer ahead, bounds
+M Cls_u m_h_590 updatePhysics               | (dt) speed, gear, boost, jump/gravity, fall-off detection, item activation and effect timers
+M Cls_u m_a_155 setBoostTimer               | (time, flag) boostTimer = time
+M Cls_u m_b_398 fireTrailingItem            | Fires one armed trailing item as a projectile (spawnProjectile) and consumes it; false if none armed
+M Cls_u m_i_602 armTrailingItem             | (item) item 0/3/6: arms the item so the next use fires it (trailingItemKind 3/4/5)
+M Cls_u m_o_653 drawTrailingItems           | Draws every armed item trailing behind the player kart
+M Cls_u m_c_490 canUseItem                  | Not jumping, not All-Star, not falling and not a replay
+M Cls_u m_p_659 resetPowerUps               | After a fall: lose rings, clear powerState, drop trailing items
+M Cls_u m_q_664 drawTrailingItemAi          | Draws the single trailing item of an AI kart
+M Cls_u m_d_522 useItem                     | Uses heldItem: arm/fire projectiles, boost, shield, ghost, area attack or All-Star; returns true if something happened
+M Cls_u m_g_581 setPowerState               | (state, duration) sets powerState/powerStateTimer unless a protective state blocks it
+M Cls_u m_a_102 triangleWave                | (x, amplitude, period) static; triangle profile 0 -> amplitude at period/2 -> 0
+M Cls_u m_e_546 rollItemForSelf             | (rank) weighted item roll for this racer (player or AI table)
+M Cls_u m_b_407 rollItemByRank              | (isAi, rank) picks an item index 0..8 with the weights in ItemTables.ITEM_ROLL_WEIGHTS
+M Cls_u m_j_614 updateItemRoulette          | (dt) runs the roulette: cycles heldItem, picks the final item, handles item use delay
+M Cls_u m_r_668 absorbIncomingProjectiles   | Bubble shield: absorbs area attacks and projectiles aimed at the racer and turns them into held items
+M Cls_u m_b_445 consumeTrailingItem         | (playEffect) one trailing item used up; clears trailing state when none are left
+M Cls_u m_f_570 drawProjectile              | (x, y, scale) draws an item projectile
+M Cls_u m_e_544 deactivate                  | Removes a projectile (or deactivates an entity), releasing its effects
+M Cls_u m_s_672 savePreviousState           | Copies segment/lateral/progress/lap/speed to the previous* fields
+M Cls_u m_f_561 deactivateAllProjectiles    | Static: deactivates every projectile of the pool
+M Cls_u m_d_526 updateProjectile            | (dt) counts the projectile lifetime down and moves it
+M Cls_u m_k_626 moveProjectile              | (dt) moves a projectile along the track (straight / homing / bouncing)
+M Cls_u m_a_153 spawnProjectile             | (type 0/3/6, owner, direction, flag) static; takes a pool entity and starts a projectile of that type at the owner
+M Cls_u m_a_81 allocateProjectile           | Static: first inactive entity of Cls_i.aou_b (or the first one)
+M Cls_u m_t_676 updateAiRubberBand          | Chooses aiPaceMode and the target speed from the distance to the player and difficulty
+M Cls_u m_a_240 getTrackDistanceTo          | (other) signed distance in 1/1024 segments (positive = this is ahead of other)
+M Cls_u m_a_111 getTrackDistance            | (lapA, segA, progA, lapB, segB, progB) static signed distance in 1/1024 segments between two track positions
+M Cls_u m_a_90 getRacerAtPosition           | (rank) static: racer with that racePosition or null
+M Cls_u m_a_241 findHomingTarget            | (projectile) static: nearest racer ahead of the owner for a homing shot
+M Cls_u m_b_396 getRankAhead                | racePosition - 1 or -1 for the leader
+M Cls_u m_c_488 getRankBehind               | racePosition + 1 or -1 past the last
+M Cls_u m_e_545 isBehindPlayer              | racePosition > the player's racePosition
+M Cls_u m_u_680 takeLaneCommand             | Reads the next pending AI lane command (Cls_i.ai_R) into aiTargetLateral
+M Cls_u m_l_634 updateAi                    | (dt) AI racer step: gears, target speed, rubber banding, avoidance, lane commands, falling
+M Cls_u m_f_562 isOnGround                  | heightAboveGround == 0
+M Cls_u m_v_684 updateGear                  | Re-derives currentGear from speed and records previousGear / upshiftTimer
+M Cls_u m_g_575 updateSteerLean             | Computes the visual lean steerLean (-4..4) of the player from the relative angle to the road, plus hit animation frame counter
+M Cls_u m_m_641 startDrift                  | (direction) begins a drift: sets driftDirection, isDriftEntering, slip angle and drift time budget
+M Cls_u m_w_688 computeDriftTimeBudget      | Interpolates the drift time budget (2..3 s) from the current speed
+M Cls_u m_n_648 readInput                   | (dt) player input: steer left/right, brake, hop/shift, rear aim, drift candidate
+M Cls_u m_o_655 checkDriftStart             | (dt) starts a drift when the steer key was held long enough on a sharp curve at drift speed
+M Cls_u m_p_661 updatePlayer                | (dt) player step: input, speed targets, steering and drift, dust, landing lock
+M Cls_u m_a_154 getSurfaceType              | (segment, useOffRoadProfile) surface type of the segment (Cls_i.ab_t), optionally the off-road edge profile
+M Cls_u m_c_496 decrementClamped            | (value, dt) static: max(value - dt, 0) for positive values
+M Cls_u m_d_528 applySteeringAssistGain     | (angle, speed) static: angle * 0.4 (speed table with constant values); the counter-steer assist
+M Cls_u m_e_549 applySteeringGain           | (angle, speed) static: angle * 1.5 (speed table with constant values); the main steering gain
+M Cls_u m_q_666 updateSteeringAndDrift      | (dt) applies steering to headingAngle/bodyAngle: normal steering with assist, or the drift model with slip angle
+M Cls_u m_a_109 lerpByRange                 | (v, lo, hi, atLo, atHi) static; linear interpolation of atLo..atHi for v in lo..hi, clamped
+M Cls_u m_r_670 updateTurnFactors           | (angleDiff) computes turnSpeedFactor/turnAccelFactor/turnDistanceFactor; scrubs speed in turns (called with 0)
+M Cls_u m_e_547 updateDustEmission          | (dt) decides whether to spawn dust puffs depending on surface, speed, braking, drifting
+M Cls_u m_a_100 setHeading                  | (angle, limit) sets headingAngle clamped to +-limit; false if clamped
+M Cls_u m_b_410 setBodyAngle                | (angle, limit) sets bodyAngle clamped to +-limit; false if clamped
+M Cls_u m_b_426 getGearShiftSpeed           | (gear, useLowerThreshold) speed inside the gear range at the percentage from RacerTuning.GEAR_SHIFT_WINDOW_PERCENT
+M Cls_u m_a_86 trackUnitsToMeters           | (units) static: units * 10 >> 10 (1024 units = 10 m)
+M Cls_u m_a_97 distanceInTrackUnits         | (speed, dt) static: distance covered in track units (1024 per 10 m); speed and dt are fixed point
+M Cls_u m_b_414 computeCosineFactor         | (value, lo, hi, range) static; clamps value to lo..hi and returns a factor between FIXED_ONE - range and FIXED_ONE along a half cosine
+M Cls_u m_m_638 getCrashSpinAngle           | Crash spin rate in angle units, interpolated 2..3 degrees by speed
+M Cls_u m_s_674 advanceAlongTrack           | (distance) moves along the track by distance from the previous segment (ghost flag for All-Star)
+M Cls_u m_a_144 moveAlongTrack              | (fromSegment, distance, snap, ghost) moves along the track in the heading direction (player) or by progress only (others), handles lap wrap, curve heading correction and drift lateral push
+M Cls_u m_b_416 correctPosition             | (segment, lateral, progress, lateralDelta, progressDelta) re-applies a position shift and corrects heading for the curve difference
+M Cls_u m_a_105 getSegmentDistance          | (segA, progA, segB, progB) static signed distance in 1/1024 segments with wrap-around
+M Cls_u m_n_645 getTrackBranch              | -1/1/0 which of the two road branches the racer is on
+M Cls_u m_d_520 getRoadCenterLateral        | Static: lateral offset of the road centre at segment 0
+M Cls_u m_o_652 getSteeringOverlayFrame     | Frame (43..48) of the steering overlay, 23 when braking straight; -1 none
+
+# ---------------------------------------------------------------- RacerTuning (Ifc_ac)
+C Ifc_ac RacerTuning | Constants of the racer physics: speeds as fixed m/s (km/h via m_q_665), times as fixed seconds (ms via m_p_660), angles as n * 2048 / 360, factors as fixed point (4096 = 1.0)
+F Ifc_ac i_a SPRITE_STRAIGHT_VIEW_ANGLE      | 12 deg: a racer whose view angle is within this uses the straight-on sprite
+F Ifc_ac i_b LANDING_CONTROL_LOCK_TIME       | 0.15 s: input blocked after landing from a jump
+F Ifc_ac i_c WALL_CRASH_TIME                 | 1.0 s: duration of the wall crash (and its animations)
+F Ifc_ac i_d HIT_RECOVERY_TIME               | 0.8 s: default hit recovery time (car bump, wall bump, spin-out); half of it is the effect length
+F Ifc_ac i_e STUN_TIME                       | 8 s: hit state timer of the stun (256); 1 s for states 512/1024
+F Ifc_ac i_f BOOST_HIT_STATE_TIME            | 4 s: hit state timer for states 2048 and 4096
+F Ifc_ac i_g UNUSED_TIME_300MS               | 0.3 s, not referenced
+F Ifc_ac i_h OVERLAY_ANIM_TIME               | 0.4 s: duration of the overlay animation drawn by drawPlayerKart
+F Ifc_ac i_i BRAKE_SKID_TIME                 | 0.8 s: skidMarkTimer after the brake was pressed
+F Ifc_ac i_j BRAKE_SKID_FRESH_WINDOW         | 0.1 s: skid marks emit dust only in the first 0.1 s of the braking
+F Ifc_ac i_k DUST_PUFF_INTERVAL              | 0.1 s between two dust puffs
+F Ifc_ac i_l DUST_PUFF_LIFETIME              | 0.45 s life of a dust puff (normal)
+F Ifc_ac i_m DRIFT_DUST_PUFF_LIFETIME        | 0.8 s life of a dust puff while drifting
+F Ifc_ac i_n DUST_PUFF_START_SCALE           | 0.8 (fixed): sprite scale of a fresh puff
+F Ifc_ac i_o DUST_PUFF_END_SCALE             | 1.5 (fixed): sprite scale of an old puff
+F Ifc_ac i_p HARD_CRASH_MIN_SPEED            | 200 km/h: above this a steep wall hit becomes a hard crash (flag 16)
+F Ifc_ac i_q HARD_CRASH_MIN_ANGLE            | 30 deg: heading angle needed for the hard crash
+F Ifc_ac i_r TOP_SPEED_RANDOM_RANGE          | 0.10: per-race top speed factor lies in 0.90..1.0
+F Ifc_ac i_s ACCEL_RANDOM_RANGE              | 0.25: per-race acceleration factor lies in 0.75..1.0
+F Ifc_ac i_t DECEL_RANDOM_RANGE              | 0.25: per-race deceleration factor lies in 0.75..1.0
+F Ifc_ac i_u CRASH_SLIDE_ANGLE               | 30 deg: direction in which a crashed kart slides
+F Ifc_ac i_v DRIFT_MIN_SPEED                 | 120 km/h
+F Ifc_ac i_w UNUSED_SPEED_150                | 150 km/h, not referenced
+F Ifc_ac i_x DRIFT_TIME_AT_LOW_SPEED         | 2 s drift time budget at DRIFT_TIME_LOW_SPEED or below
+F Ifc_ac i_y DRIFT_TIME_AT_HIGH_SPEED        | 3 s drift time budget at DRIFT_TIME_HIGH_SPEED or above
+F Ifc_ac i_z DRIFT_TIME_HIGH_SPEED           | 280 km/h
+F Ifc_ac i_A DRIFT_TIME_LOW_SPEED            | 100 km/h
+F Ifc_ac i_B DRIFT_STEER_GAIN_AT_LOW_SPEED   | 1.2: steering effect on the drift angle at DRIFT_STEER_GAIN_LOW_SPEED_KMH or below
+F Ifc_ac i_C DRIFT_STEER_GAIN_AT_HIGH_SPEED  | 0.4: ... at DRIFT_STEER_GAIN_HIGH_SPEED_KMH or above
+F Ifc_ac i_D DRIFT_SLIP_GAIN_NEUTRAL_OR_COUNTER | 1.4: slip angle gain when not steering into the drift
+F Ifc_ac i_E DRIFT_SLIP_GAIN_STEER_INTO      | 1.5: slip angle gain when steering into the drift direction
+F Ifc_ac i_F DRIFT_STEER_GAIN_LOW_SPEED_KMH  | 100 km/h
+F Ifc_ac i_G DRIFT_STEER_GAIN_HIGH_SPEED_KMH | 240 km/h
+F Ifc_ac i_H DRIFT_YAW_GAIN_AT_LOW_SPEED     | 2.0: turn rate multiplier after the drift entry, at SLIP_SPEED_RANGE_LOW
+F Ifc_ac i_I DRIFT_YAW_GAIN_AT_HIGH_SPEED    | 1.0: ... at SLIP_SPEED_RANGE_HIGH
+F Ifc_ac i_J SLIP_SPEED_RANGE_LOW            | 100 km/h
+F Ifc_ac i_K SLIP_SPEED_RANGE_HIGH           | 280 km/h
+F Ifc_ac i_L DRIFT_ENTRY_YAW_GAIN_AT_HIGH_SPEED | 5.0: slip growth multiplier at SLIP_SPEED_RANGE_HIGH while entering the drift
+F Ifc_ac i_M MAX_DRIFT_SLIP_ANGLE            | 50 deg
+F Ifc_ac i_N HILL_CREST_LAUNCH_ANGLE         | 9 deg: slope drop between two segments that launches the kart
+F Ifc_ac ai_a GEAR_SHIFT_WINDOW_PERCENT      | Pairs per gear: {lower %, upper %} of the gear's speed range (gear 1 = {0,0}, 2 = {50,60}, 3 = {30,45}, ... 8 = {0,0}); lower value used by getGearShiftSpeed
+F Ifc_ac i_O TOP_GEAR_STEER_SPEED_FACTOR     | 9.9 in fixed (40550): target speed = speed * this while steering in top gear. Probably meant to be 0.99; TODO(verify)
+F Ifc_ac i_P BRAKE_RAMP_TIME                 | 3 s: brake hold time at which the deceleration boost saturates
+F Ifc_ac i_Q BRAKE_RAMP_EXTRA_DECEL          | 0.6: extra deceleration fraction at full brake ramp
+F Ifc_ac ai_b DUST_ANCHOR_POINTS             | Sprite anchor point ids {2,3,4,5} on the kart frames where dust puffs spawn (selected by steer lean)
+F Ifc_ac i_R UPSHIFT_WINDOW_TIME             | 1.2 s after an upshift (upshiftTimer window)
+F Ifc_ac i_S MIN_STEER_SPEED                 | 8 km/h: steering has no effect below this speed
+
+# ---------------------------------------------------------------- ItemTables (Ifc_aa)
+C Ifc_aa ItemTables | Per-character item parameters, the All-Star HUD icons and the rank-dependent item roll weights
+F Ifc_aa i_a LAST_ITEM_DISPLAY_TIME          | 0.5 s fade time of the last used item on the HUD
+F Ifc_aa aaai_a ITEM_PARAMS                  | [characterType 0..9][item 0..10][3]: {use count (always 1 here), effect duration multiplier (2, 3 for some), delay before the AI/next use in fixed seconds (4096 = 1 s ... 16384)}
+F Ifc_aa ai_a ALL_STAR_ICON_FRAMES           | HUD icon frame of the All-Star item (item 8) per characterType {8,13,12,9,16,15}
+F Ifc_aa aaab_a ITEM_ROLL_WEIGHTS            | [0 player / 1 AI][rank bucket 0..3 (first..4th or lower)][9 items]: percent weights, each row sums to 100; the back of the pack gets boost, homing and All-Star

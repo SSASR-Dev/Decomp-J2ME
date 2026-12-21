@@ -1,0 +1,155 @@
+# GameEngine (Cls_p): general helpers - key queries, trigonometry/geometry, pack typed arrays, text tables, RMS, drawing wrappers,
+# software image effects. Fixed point 4096 = 1.0, angles 2048 per circle. Android-less CLDC1.0 / MIDP2 code.
+
+# ---- keys (the bit-mask / array dual implementation is selected by DeviceConfig.z_w; W810 uses the array variant)
+F Cls_p i_ff heldKeyMask                 | Bit-mask variant: snapshot of heldMask taken per frame (bit = logical key)
+F Cls_p i_fk maybeKeyBlockTimeMs         | If > 0, updateKeyStates counts it down by frameDeltaMs and calls clearKeyStates; never set elsewhere (input lock timer); TODO(verify)
+M Cls_p m_c_495 isKeyHeld                | (logicalKey) true while the key is down (frame counter > 0)
+M Cls_p m_b_396 getJustPressedKey        | Highest logical key (0..23) pressed this frame, or -1
+M Cls_p m_c_488 getJustReleasedKey       | Highest logical key (0..23) released this frame, or -1
+
+# ---- trigonometry (fixed point 4096, angles 2048 per circle)
+F Cls_p ai_b cosTable                    | Quarter-circle cosine table, indexed by angle 0..ANGLE_90 (values 4096..0), loaded from pack "/1" entry 0
+F Cls_p ai_c atanTable                   | atan lookup: index = ratio * 4096 (0..4096) -> angle 0..ANGLE_90; built lazily from atan2Search
+M Cls_p m_a_195 loadTrigTables           | (packName, cosEntry, otherEntry) opens the pack, reads the cosine table into cosTable and also reads (discards) a second entry
+M Cls_p m_y_697 cos                      | (angle) fixed-point cosine; any angle, quadrant folding on the quarter table. sin(a) = cos(ANGLE_90 - a)
+M Cls_p m_z_701 tan                      | (angle) fixed-point tangent = sin<<12 / cos; Integer.MAX_VALUE when cos == 0
+M Cls_p m_a_102 findAngleForTan          | (fromAngle, toAngle, tanValue) linear search for the angle whose tan interval contains tanValue
+M Cls_p m_d_528 atan2Search              | (x, y) angle of the vector (x, y) in [0, 2048), slow variant using findAngleForTan
+M Cls_p m_e_549 atan2                    | (x, y) angle of the vector (x, y) in [0, 2048); table based (atanTable) when DeviceConfig.z_B, else atan2Search
+
+# ---- fixed point / integer math
+M Cls_p m_f_566 addInt                   | (a, b) a + b computed in long and cast back to int
+M Cls_p m_g_580 subtractInt              | (a, b) a - b computed in long and cast back to int
+M Cls_p m_h_592 fixedMultiply            | (a, b) = a * b / 4096, rounded (long intermediate)
+
+# ---- 2D geometry
+F Cls_p i_fn intersectionX               | X of the intersection found by intersectSegments
+F Cls_p i_fo intersectionY               | Y of the intersection found by intersectSegments
+F Cls_p aai_z clippedLinePoints          | [2][2] result of intersectLineWithRect: two (x, y) end points
+M Cls_p m_a_114 intersectSegments        | (ax1, ay1, ax2, ay2, bx1, by1, bx2, by2) segment/segment test: 0 = none, 1 = single point (in intersectionX/Y), -1 = parallel overlapping
+M Cls_p m_b_419 intersectLineWithRect    | (x1, y1, x2, y2, rectX, rectY, rectW, rectH) clips the line through two points to the rectangle; end points in clippedLinePoints; returns 0 = outside, 2 = single point, 4 = segment; TODO(verify result meaning)
+
+# ---- typed arrays stored in pack entries
+F Cls_p i_g typedReadByteCount           | Bytes consumed by the counted stream readers (readTypedArray / readByteCounted ...) since the last readPackEntryAsArray
+F Cls_p ab_a skipBuffer                  | Scratch buffer (DeviceConfig.i_v bytes) used by skipPackBytes when stream.skip is not used
+M Cls_p m_a_87 readPackEntryAsArray      | (entryIndex) opens a pack entry and deserialises it with readTypedArray (decompressing when flagged)
+M Cls_p m_a_177 readTypedArray           | (stream) header byte: bits 0-2 element type (0 byte, 1 short, 2 int, 3+ nested array), bit 3 = 16-bit length, bits 4-7 element size/depth; returns byte[]/short[]/int[]/nested arrays
+M Cls_p m_a_176 readByteCounted          | (stream) next byte, counted in typedReadByteCount
+M Cls_p m_b_430 readShortLECounted       | (stream) little-endian unsigned 16 bit
+M Cls_p m_c_509 readIntLECounted         | (stream) little-endian 32 bit
+M Cls_p m_a_179 readFullyCounted         | (stream, buffer, offset, length) reads exactly length bytes
+M Cls_p m_d_526 skipPackBytes            | (count) skips bytes of the pack stream (stream.skip, or reads into skipBuffer)
+M Cls_p m_a_186 copyArray                | (src, srcPos, dst, dstPos, length) System.arraycopy
+
+# ---- LZMA internals not named earlier
+M Cls_p m_a_132 lzmaDecode               | (probabilityBytes, lc, lp, pb, input, uncompressedSize) main LZMA loop writing to decompressedEntry
+M Cls_p m_a_95 lzmaDecodeMatchedLiteral  | (probBase, matchByte) literal decoded with the match byte as context
+
+# ---- sound mime types
+F Cls_p aab_f mimeTypeTable              | Byte strings loaded from "/0": the audio content types handed to Manager.createPlayer
+M Cls_p m_b_435 loadMimeTypeTable        | (path) reads count, then (length, bytes) records once
+M Cls_p m_a_88 getMimeType               | (index) mime string of the entry ("" if out of range)
+
+# ---- string tables (text pack, docs/architecture/text-format.md)
+F Cls_p i_fz stringCount                 | Number of strings in the loaded table (single table mode)
+F Cls_p ai_e stringOffsets               | [stringCount + 1] offsets into stringData (index 0 is implicit 0)
+F Cls_p ab_b stringData                  | Raw UTF-8 text bytes of the table
+F Cls_p astr_a stringCache               | Decoded String[] copy (DeviceConfig.z_C)
+F Cls_p ai_f tableSlotByEntry            | Multi table mode (DeviceConfig.z_E, off on W810): entry index -> table slot, -1 = free
+F Cls_p aab_b tableData                  | Multi table mode: text bytes per slot
+F Cls_p aai_a tableOffsets               | Multi table mode: offsets per slot
+F Cls_p ai_a tableStringCount            | Multi table mode: string count per slot
+F Cls_p aastr_a tableStringCache         | Multi table mode: decoded strings per slot
+M Cls_p m_a_192 loadStringTable          | (packName, entryIndex) frees the old table, opens the pack entry and reads the strings, optionally converting to String[]
+M Cls_p m_d_537 readStringTable          | (stream) reads count, offsets and text bytes of one table; returns slot (multi mode) or byte size
+M Cls_p m_a_266 decodeUtf8               | (bytes, offset, length) hand written UTF-8 decoder; "" on malformed input
+M Cls_p m_b_401 getString                | (textId) the string of the loaded table (null if empty); the game's localisation lookup
+M Cls_p m_n_646 cacheAllStrings          | Decodes the table into stringCache (String[]) and releases the raw bytes
+M Cls_p m_f_564 cacheStringTable         | (slot) multi table mode variant of cacheAllStrings
+M Cls_p m_o_653 unloadAllStrings         | Releases the string table(s)
+M Cls_p m_g_578 unloadStringTable        | (entryIndex) multi table mode: releases one table
+
+# ---- RMS persistence (stores Sonic_Racing, Sonic_Racing_Mode_Record, Sonic_Racing_Time_Attack)
+F Cls_p recordStore_a currentRecordStore | Store opened by openRecordStore, closed after every operation
+F Cls_p ab_c rmsPackData                 | Bytes of an RMS store served as a "pack" stream (DeviceConfig.z_U)
+F Cls_p str_b rmsAuthorizationMode       | Vendor argument of RecordStore.openRecordStore(name, vendor, suite) when DeviceConfig.z_V; never assigned on this build
+F Cls_p str_c rmsSuiteName               | Suite argument of the same call
+M Cls_p m_e_544 closeRecordStore         | Closes currentRecordStore
+M Cls_p m_c_512 openRecordStore          | (name) opens/creates the store
+M Cls_p m_a_190 loadRms                  | (name) returns the data of store "name"; when DeviceConfig.i_w > 0 the data is split over stores name0, name1 ... of at most i_w bytes
+M Cls_p m_b_436 readRmsSingleRecord      | (name) record 1 of the store or null
+M Cls_p m_a_202 saveRms                  | (name, data) saves data (split into chunks stores name0.. when i_w > 0)
+M Cls_p m_a_203 writeRmsRecord           | (name, data, offset, length) sets/adds record 1 and closes the store
+M Cls_p m_c_510 openRmsAsStream          | (name) loadRms wrapped in a ByteArrayInputStream (pack paths without leading "/")
+
+# ---- device feedback
+F Cls_p j_c vibrationBlockedUntilMs      | Time stamp (frameStartTimeMs based): vibration/backlight flash is ignored before this
+M Cls_p m_e_547 vibrate                  | (durationMs) display.vibrate (or flashBacklight on DeviceConfig.z_A); at most once per 200 ms
+
+# ---- drawing wrappers (all route to the optional software target Cls_m.softwareFrameBuffer when DeviceConfig.z_ca)
+F Cls_p graphics_c screenGraphics        | Graphics of the actual screen for the current frame (compared with the target by drawRgbClipped)
+F Cls_p z_Y isBackBufferEnabled          | Back buffer is used when DeviceConfig.z_h && this flag
+M Cls_p m_a_103 setColorRgb              | (r, g, b) sets the current color of the shared graphics to opaque r/g/b (0xFF alpha)
+M Cls_p m_b_412 setColorRgbPlain         | (r, g, b) sets the current color without alpha byte
+M Cls_p m_a_205 getClipX                 | (g) clip x (software target aware)
+M Cls_p m_b_438 getClipY                 | (g)
+M Cls_p m_c_513 getClipWidth             | (g)
+M Cls_p m_d_538 getClipHeight            | (g)
+M Cls_p m_a_209 clipRect                 | (g, x, y, w, h) intersects the clip with the rectangle
+M Cls_p m_b_441 setClip                  | (g, x, y, w, h) sets the clip rectangle (scaled when DeviceConfig.z_bE)
+M Cls_p m_a_207 hasDrawTarget            | (g) true if there is a software target or g is not null
+M Cls_p m_c_501 drawLine                 | (x1, y1, x2, y2) line in the current colour on the shared graphics
+M Cls_p m_c_516 fillRect                 | (g, x, y, w, h) filled rectangle in g's colour
+M Cls_p m_d_533 drawRect                 | (x, y, w, h) rectangle outline on the shared graphics
+M Cls_p m_a_112 drawArc                  | (x, y, w, h, startAngle, arcAngle) on the shared graphics
+M Cls_p m_a_221 drawImage                | (g, image, x, y, anchor) Graphics.drawImage with software target fallback
+M Cls_p m_a_231 drawRegion               | (image, srcX, srcY, w, h, transform, destX, destY, anchor) Graphics.drawRegion on the shared graphics (clamps to the source image first)
+M Cls_p m_a_291 createRgbImage           | (argb, w, h, hasAlpha) Image.createRGBImage (forces alpha when DeviceConfig.z_am)
+M Cls_p m_a_225 drawRgb                  | (g, argb, offset, scanlength, x, y, w, h, hasAlpha, translucencyFlag, transform) draws an int[] ARGB block, optionally rotated/flipped first
+M Cls_p m_a_216 drawRgbClipped           | (g, screenW, screenH, argb, scanlength, srcX, srcY, x, y, w, h, hasAlpha) drawRGB after manual clipping to the screen
+M Cls_p m_a_224 drawRgbSimple            | (g, argb, offset, scanlength, x, y, w, h, hasAlpha) drawRgb without transform
+M Cls_p m_d_541 fillRectTranslucent      | (g, x, y, w, h) fills the area clipped to g with the colour set by setTranslucentFillColor (tiled drawRgb/Image of fillBuffer)
+M Cls_p m_h_590 setTranslucentFillColor  | (argb) fills fillBuffer with the colour (built once; e.g. 0xBB000000 shade) and creates fillImage when DeviceConfig.z_u
+F Cls_p i_h translucentFillColor         | ARGB colour currently in fillBuffer
+F Cls_p ai_g fillBuffer                  | int[DeviceConfig.i_g squared] uniformly filled with translucentFillColor
+F Cls_p image_b fillImage                | Image version of fillBuffer (DeviceConfig.z_u)
+M Cls_p m_a_267 createImage              | (bytes, offset, length) Image.createImage from PNG bytes (colour-key fixed when DeviceConfig.z_ap)
+M Cls_p m_a_230 normalizeColorKey        | (image) redraws the image on magenta and returns an RGB image with exact magenta (0xFF00FF) pixels transparent-keyed
+M Cls_p m_b_443 getRgb                   | (image, argb, offset, scanlength, x, y, w, h) Image.getRGB, normalising near-magenta to 0xFF00FF when DeviceConfig.z_ao
+M Cls_p m_a_213 drawAlphaLine            | (g, x1, y1, x2, y2, rgb, alphaStart, alphaEnd) anti-aliased 2-pixel-wide line whose alpha is interpolated from alphaStart to alphaEnd
+M Cls_p m_a_211 drawAlphaRect            | (g, x, y, w, h, argb) rectangle outline built from four drawAlphaLine calls, alpha taken from the colour's top byte
+M Cls_p m_a_113 fillGradientRect         | (x, y, w, h, rgbStart, rgbEnd, direction) opaque colour gradient with 1 px lines; direction 4/8 = horizontal (right-left / left-right), 16/32 = vertical
+M Cls_p m_b_418 fillGradientRectAlpha    | (x, y, w, h, argbStart, argbEnd, direction) like fillGradientRect but interpolates alpha too (via drawRgb)
+
+# ---- software image effects (DeviceConfig z_cg..z_cr, all off on W810; Cls_m calls these when drawing sprites)
+F Cls_p z_Z hasScreenCaptureEffects      | DeviceConfig effects that need a screen capture are compiled in
+F Cls_p z_aa hasPixelEffects             | Pixel level effects (z_cm..z_cr) compiled in
+F Cls_p z_ab maybeIsEffectFrameActive    | Checked after updateAndRender to blit image_c to the screen; TODO(verify)
+F Cls_p image_c effectFrameImage         | Off-screen image that receives the frame when screen capture effects are active (never created on W810)
+F Cls_p graphics_b effectFrameGraphics   | Graphics of effectFrameImage
+F Cls_p i_fA enabledEffectMask           | Bit per effect id (see enableImageEffect): 5/6 blend add/modulate, 7 grayscale, 8 band highlight, 10 constant alpha, 11 scale+alpha
+F Cls_p aai_A effectParams               | [12][..] parameter rows of the effects, initial values set by resetImageEffectParams
+F Cls_p i_fD pendingEffectMask           | Effects asked to redraw (requestEffectRedraw)
+F Cls_p i_fE maybeEffectFrameCounter     | Reset to 0 after the effect frame is drawn; never set in this class; TODO(verify)
+F Cls_p z_ac resultHasAlpha              | Set by applyImageEffects: the returned pixel buffer contains alpha
+F Cls_p i_fB resultWidth                 | Width of the pixel buffer returned by applyImageEffects (swapped when rotated)
+F Cls_p i_fC resultHeight                | Height of that buffer
+M Cls_p m_a_155 enableImageEffect        | (effectId, resetParams) sets bit effectId in enabledEffectMask, optionally restoring default parameters
+M Cls_p m_f_565 isImageEffectEnabled     | (effectId)
+M Cls_p m_i_602 resetImageEffectParams   | (effectId) initial parameters of aai_A[effectId]
+M Cls_p m_j_614 requestEffectRedraw      | (effectId) sets bit in pendingEffectMask
+M Cls_p m_a_83 hasPendingEffectRedraw    | True if pendingEffectMask or i_fE is non-zero
+M Cls_p m_a_253 resolveTriState          | (default, mode) mode 1 = false, 2 = true, else default
+M Cls_p m_a_223 applyImageEffectsToImage | (g, image, x, y, w, h, transform, hasAlpha, flag) getRgb then applyImageEffects
+M Cls_p m_a_226 applyImageEffects        | (g, argb, x, y, w, h, transform, hasAlpha, flag) applies the enabled effect to the pixels; returns the new buffer or null
+M Cls_p m_a_228 blendWithBackground      | (g, argb, outBuffer, x, y, w, h, transform, isAdditive, isModulate, captureBackground) captures the screen under the sprite, transforms and blends
+M Cls_p m_a_290 blendAdditive            | (src, srcPos, ..., dstBuffer ...) per channel saturated add of src over the captured background
+M Cls_p m_b_449 blendModulate            | (src, srcPos, ..., dstBuffer ...) per channel dst + (src * dst >> 6) saturated
+M Cls_p m_a_285 captureScreenRegion      | (argb, offset, scanlength, x, y, w, h) reads the background pixels from the software target or effectFrameImage
+M Cls_p m_a_294 applyGrayscale           | (src, dst, count, mix, alpha, hasColorKey, hasAlpha) red-channel grayscale, optionally blended with the original (mix 0..255)
+M Cls_p m_a_295 applyConstantAlpha       | (src, dst, count, alpha, hasColorKey, hasAlpha) multiplies/sets alpha of every pixel (magenta key -> transparent)
+M Cls_p m_a_227 applyScaleAndAlpha       | (g, src, dst, x, y, w, h, scalePercent, alpha, hasColorKey, hasAlpha) nearest-neighbour scaled draw with alpha
+M Cls_p m_a_229 applyHighlightBand       | (g, src, dst, x, y, w, h, hasAlpha) vertical highlight stripe (parameters of effect 8) as alpha mask
+M Cls_p m_a_286 applyAlphaGradient       | (argb, w, h, direction, alphaStart, alphaEnd, marginStart, marginEnd) rewrites the alpha byte of non-transparent pixels along an axis (negative margin = percent)
+M Cls_p m_B_6 grayscaleFromRed           | (argb) returns the colour with R=G=B=red, alpha kept

@@ -1,0 +1,155 @@
+//#if CFG_supportsLiteralRunRleSpriteFormat
+interface KIfc_m {
+//#if DEV_GS290 || DEV_GTM8800 || DEV_KP500
+    int k_i_a = 40 * DeviceConfig.screenHeight / 320;
+    int k_i_b = 120 * DeviceConfig.screenWidth / 240;
+    int k_i_c = 110 * DeviceConfig.screenHeight / 320;
+    int k_i_d = 15 * DeviceConfig.screenWidth / 240;
+    int k_i_e = 225 * DeviceConfig.screenWidth / 240;
+    int k_i_f = 100 * DeviceConfig.screenHeight / 320;
+    int u_i_g = 140 * DeviceConfig.screenHeight / 320 - 70;
+    int u_i_h = 50 * DeviceConfig.screenWidth / 240;
+    int u_i_i = 160 * DeviceConfig.screenWidth / 240;
+    int u_i_j = 180 * DeviceConfig.screenHeight / 320;
+    int u_i_k = 15 * DeviceConfig.screenWidth / 240;
+    int u_i_l = 208 * DeviceConfig.screenHeight / 320;
+    int u_i_m = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_n = DeviceConfig.screenWidth - 192 - 20 >> 1;
+    int k_i_p = -346 + DeviceConfig.screenWidth / 2;
+    int k_i_q = k_i_p + DeviceConfig.screenWidth / 2;
+    int k_i_r = k_i_q + DeviceConfig.screenWidth / 2;
+    int k_i_s = k_i_r + DeviceConfig.screenWidth / 2;
+//#elif DEV_KM900
+    int k_i_a = 40 * DeviceConfig.screenHeight / 320;
+    int k_i_b = 120 * DeviceConfig.screenWidth / 240;
+    int k_i_c = 110 * DeviceConfig.screenHeight / 320;
+    int k_i_d = 15 * DeviceConfig.screenWidth / 240;
+    int k_i_e = 225 * DeviceConfig.screenWidth / 240;
+    int k_i_f = 100 * DeviceConfig.screenHeight / 320;
+    int u_i_g = 55 * DeviceConfig.screenHeight / 320;
+    int u_i_h = 140 * DeviceConfig.screenHeight / 320 - 64;
+    int u_i_i = 120 * DeviceConfig.screenWidth / 240 + 40;
+    int u_i_j = 50 * DeviceConfig.screenWidth / 240;
+    int u_i_k = 160 * DeviceConfig.screenWidth / 240;
+    int u_i_l = 180 * DeviceConfig.screenHeight / 320;
+    int u_i_m = 15 * DeviceConfig.screenWidth / 240;
+    int u_i_n = 208 * DeviceConfig.screenHeight / 320;
+    int u_i_o = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_p = DeviceConfig.screenWidth - 192 - 20 >> 1;
+    int k_i_p = -346 + DeviceConfig.screenWidth / 2;
+    int k_i_q = k_i_p + DeviceConfig.screenWidth / 2;
+    int k_i_r = k_i_q + DeviceConfig.screenWidth / 2;
+    int k_i_s = k_i_r + DeviceConfig.screenWidth / 2;
+//#elif DEV_SGHI900
+    int k_i_a = 40 * DeviceConfig.screenHeight / 320;
+    int k_i_b = 120 * DeviceConfig.screenWidth / 240;
+    int k_i_c = 110 * DeviceConfig.screenHeight / 320;
+    int k_i_d = 15 * DeviceConfig.screenWidth / 240;
+    int k_i_e = 225 * DeviceConfig.screenWidth / 240;
+    int k_i_f = 100 * DeviceConfig.screenHeight / 320 + 10;
+    int u_i_g = 140 * DeviceConfig.screenHeight / 320 - 70 + 20;
+    int u_i_h = 50 * DeviceConfig.screenWidth / 240;
+    int u_i_i = 160 * DeviceConfig.screenWidth / 240;
+    int u_i_j = 180 * DeviceConfig.screenHeight / 320;
+    int u_i_k = 15 * DeviceConfig.screenWidth / 240;
+    int u_i_l = 208 * DeviceConfig.screenHeight / 320;
+    int u_i_m = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_n = DeviceConfig.screenWidth - 192 - 20 >> 1;
+    int k_i_p = -346 + DeviceConfig.screenWidth / 2;
+    int k_i_q = k_i_p + DeviceConfig.screenWidth / 2;
+    int k_i_r = k_i_q + DeviceConfig.screenWidth / 2;
+    int k_i_s = k_i_r + DeviceConfig.screenWidth / 2;
+//#elif DEV_S8000
+    int k_i_a = 40 * DeviceConfig.screenHeight / 320;
+    int k_i_b = 120 * DeviceConfig.screenWidth / 240;
+    int k_i_c = 110 * DeviceConfig.screenHeight / 320 - 15;
+    int k_i_d = 15 * DeviceConfig.screenWidth / 240;
+    int k_i_e = 225 * DeviceConfig.screenWidth / 240;
+    int k_i_f = 100 * DeviceConfig.screenHeight / 320;
+    int u_i_g = 55 * DeviceConfig.screenHeight / 320;
+    int u_i_h = 140 * DeviceConfig.screenHeight / 320 + 70 - 200;
+    int u_i_i = 50 * DeviceConfig.screenWidth / 240;
+    int u_i_j = 160 * DeviceConfig.screenWidth / 240;
+    int u_i_k = 180 * DeviceConfig.screenHeight / 320;
+    int u_i_l = 15 * DeviceConfig.screenWidth / 240;
+    int u_i_m = 208 * DeviceConfig.screenHeight / 320;
+    int u_i_n = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_o = 190 * DeviceConfig.screenHeight / 320;
+    int u_i_p = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_q = 5 * DeviceConfig.screenWidth / 240;
+    int k_i_p = -616 + DeviceConfig.screenWidth / 2;
+    int k_i_q = k_i_p + DeviceConfig.screenWidth / 2;
+    int k_i_r = k_i_q + DeviceConfig.screenWidth / 2;
+    int k_i_s = k_i_r + DeviceConfig.screenWidth / 2;
+//#elif DEV_F480
+    int k_i_p = -304 + DeviceConfig.screenWidth / 2;
+    int k_i_q = k_i_p + DeviceConfig.screenWidth / 2;
+    int k_i_r = k_i_q + DeviceConfig.screenWidth / 2;
+    int k_i_s = k_i_r + DeviceConfig.screenWidth / 2;
+//#elif CFG_screenHeight_360
+    int u_i_a = 40 * DeviceConfig.screenHeight / 320;
+    int u_i_b = 120 * DeviceConfig.screenWidth / 240;
+    int k_i_d = 15 * DeviceConfig.screenWidth / 240;
+    int k_i_e = 225 * DeviceConfig.screenWidth / 240;
+    int k_i_f = 105 * DeviceConfig.screenHeight / 320;
+    int u_i_f = 55 * DeviceConfig.screenHeight / 320;
+    int u_i_g = 140 * DeviceConfig.screenHeight / 320 - 100;
+    int u_i_h = 120 * DeviceConfig.screenWidth / 240 + 40;
+    int u_i_i = 50 * DeviceConfig.screenWidth / 240;
+    int u_i_j = 160 * DeviceConfig.screenWidth / 240;
+    int u_i_k = 180 * DeviceConfig.screenHeight / 320;
+    int u_i_l = 15 * DeviceConfig.screenWidth / 240;
+    int u_i_m = 208 * DeviceConfig.screenHeight / 320;
+    int u_i_n = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_o = 190 * DeviceConfig.screenHeight / 320;
+    int u_i_p = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_q = -541 + DeviceConfig.screenWidth / 2;
+    int u_i_r = u_i_q + DeviceConfig.screenWidth / 2;
+    int u_i_s = u_i_r + DeviceConfig.screenWidth / 2;
+    int u_i_t = u_i_s + DeviceConfig.screenWidth / 2;
+//#elif DEV_X1
+    int k_i_a = 40 * DeviceConfig.screenHeight / 320;
+    int k_i_b = 120 * DeviceConfig.screenWidth / 240;
+    int k_i_c = 110 * DeviceConfig.screenHeight / 320 - 15;
+    int k_i_d = 15 * DeviceConfig.screenWidth / 240;
+    int k_i_e = 225 * DeviceConfig.screenWidth / 240;
+    int k_i_f = 100 * DeviceConfig.screenHeight / 320;
+    int u_i_g = 55 * DeviceConfig.screenHeight / 320;
+    int u_i_h = 140 * DeviceConfig.screenHeight / 320 + 70 - 200;
+    int u_i_i = 50 * DeviceConfig.screenWidth / 240;
+    int u_i_j = 160 * DeviceConfig.screenWidth / 240;
+    int u_i_k = 180 * DeviceConfig.screenHeight / 320;
+    int u_i_l = 15 * DeviceConfig.screenWidth / 240;
+    int u_i_m = 208 * DeviceConfig.screenHeight / 320;
+    int u_i_n = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_o = 190 * DeviceConfig.screenHeight / 320;
+    int u_i_p = 14 * DeviceConfig.screenWidth / 240;
+    int u_i_q = 5 * DeviceConfig.screenWidth / 240;
+    int u_i_r = -616 + DeviceConfig.screenWidth / 2;
+    int u_i_s = u_i_r + DeviceConfig.screenWidth / 2;
+    int u_i_t = u_i_s + DeviceConfig.screenWidth / 2;
+    int u_i_u = u_i_t + DeviceConfig.screenWidth / 2;
+//#else
+    int k_i_a = 40 * DeviceConfig.screenHeight / 320;
+    int k_i_b = 120 * DeviceConfig.screenWidth / 240;
+    int k_i_c = 110 * DeviceConfig.screenHeight / 320;
+    int SELECTOR_ARROW_LEFT_X = 15 * DeviceConfig.screenWidth / 240;
+    int SELECTOR_ARROW_RIGHT_X = 225 * DeviceConfig.screenWidth / 240;
+    int SELECTOR_ARROW_Y = 100 * DeviceConfig.screenHeight / 320;
+    int k_i_g = 55 * DeviceConfig.screenHeight / 320;
+    int k_i_h = 140 * DeviceConfig.screenHeight / 320 - 70;
+    int k_i_i = 50 * DeviceConfig.screenWidth / 240;
+    int k_i_j = 160 * DeviceConfig.screenWidth / 240;
+    int k_i_k = 180 * DeviceConfig.screenHeight / 320;
+    int k_i_l = 15 * DeviceConfig.screenWidth / 240;
+    int k_i_m = 208 * DeviceConfig.screenHeight / 320;
+    int k_i_n = 14 * DeviceConfig.screenWidth / 240;
+    int k_i_o = DeviceConfig.screenWidth - 192 - 20 >> 1;
+    int k_i_p = -346 + DeviceConfig.screenWidth / 2;
+    int k_i_q = k_i_p + DeviceConfig.screenWidth / 2;
+    int k_i_r = k_i_q + DeviceConfig.screenWidth / 2;
+    int k_i_s = k_i_r + DeviceConfig.screenWidth / 2;
+//#endif
+}
+
+//#endif

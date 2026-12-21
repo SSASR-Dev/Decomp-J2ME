@@ -1,0 +1,404 @@
+# RacingGame (Cls_i): race logic = AI pace control, race events, collisions with scenery, camera, pseudo-3D road renderer, weather, effects.
+# Documentation: docs/architecture/race-logic.md.  Complements 50 (state machine, loading, track data) and 35 (RaceEntity Cls_u).
+# Units: fixed point 4096 = 1.0 (Cls_p.FIXED_ONE), angles 2048 per circle, time fixed seconds (4096 = 1 s), speed fixed m/s,
+# road segment = 1024 progress units = 10 m, lateral +-2048 = road edges (roadHalfWidth).
+
+C Ifc_a RainConstants | Layout constants of the rain weather (weatherType 2) and the data of the sun glare (weatherType 1)
+F Ifc_a ai_a RAIN_DROP_COUNTS | Number of screen drops (sprite 56) per intensity level 0..2
+F Ifc_a i_a RAIN_EDGE_BAND_Y | Screen height / 4: drops closer than this to the top/bottom use the vertical-edge variant
+F Ifc_a i_b RAIN_EDGE_BAND_X | Screen width / 3: drops inside this band left/right use the middle variant
+F Ifc_a i_c RAIN_SPLASH_COLUMN_SPACING | Screen width / 14: x distance of the 14 ground splashes of a row
+F Ifc_a ai_b RAIN_SPLASH_ROW_X_OFFSETS | Per row parity: x shift of the splash rows {0, 2/3 column}
+F Ifc_a ai_c RAIN_SPLASH_ROWS | Rows of ground splashes per intensity level {1, 3, 5}
+F Ifc_a ai_d RAIN_SPLASH_COUNTS | Total splashes per intensity level = rows * 14
+F Ifc_a ai_e UNUSED_RAIN_TABLE | {5, 4, 3}, not referenced
+F Ifc_a ai_f RAIN_SPLASH_FRAME_TABLE | [speedStep 0..7][14 columns] animation id (0..7) of the ground splash (sprite 57) that is restarted after a splash ended
+F Ifc_a ai_g SUN_GLARE_OFFSETS | Distances {0, 25, 55, 100} of the four lens flare images (sprite 58) along the line from the sun to the screen centre
+
+# ---------------------------------------------------------------- constants (angles in angle units, speeds as fixed m/s)
+F Cls_i i_s BOTTOM_ROW_Y | Alias of ScreenLayout.BOTTOM_ROW_Y (text row at the bottom of the screen)
+F Cls_i i_C engineClassPercent | 70 / 85 / 100 for 50 / 125 / 250 cc (70 + 15 * class); top speed of every racer is gearTopSpeed * this / 100
+F Cls_i i_av SHARP_CURVE_ANGLE | 40 deg: a curve run beyond this is a sharp curve (blocks drifting, camera yaw limit while drifting, steering caps apply below)
+F Cls_i i_aw DRIFT_CAMERA_YAW_MIN | 5 deg: lower clamp of driftCameraYaw
+F Cls_i i_ax DRIFT_CAMERA_YAW_MAX | 15 deg: upper clamp of driftCameraYaw
+F Cls_i i_ay DRIFT_CAMERA_YAW_DEFAULT | 10 deg: driftCameraYaw while drifting starts here
+F Cls_i i_az MAX_HEADING_ANGLE | 25 deg: heading limit of a racer and camera yaw limit when not drifting
+F Cls_i i_aA UNUSED_ANGLE_20 | 20 deg, not referenced
+F Cls_i i_aB CRASH_SPIN_ANGLE_AT_HIGH_SPEED | 3 deg per step of the crash spin at CRASH_SPIN_HIGH_SPEED or faster (see RaceEntity.getCrashSpinAngle)
+F Cls_i i_aC CRASH_SPIN_ANGLE_AT_LOW_SPEED | 2 deg per step of the crash spin at CRASH_SPIN_LOW_SPEED or slower
+F Cls_i i_aD CRASH_SPIN_HIGH_SPEED | 300 km/h
+F Cls_i i_aE CRASH_SPIN_LOW_SPEED | 80 km/h
+F Cls_i i_aF ANGLE_UNITS_PER_RADIAN | angle units (2048 / circle) per radian as fixed point = FIXED_ONE * 2048 / (2 pi)
+F Cls_i i_aG STEERING_ASSIST_GAIN | 0.4 (fixed): factor of applySteeringAssistGain
+F Cls_i i_aH STEERING_GAIN | 1.5 (fixed): factor of applySteeringGain
+F Cls_i i_aI UNUSED_FIXED_0_1 | 0.1 (fixed), not referenced
+F Cls_i i_aJ STEER_GAIN_HIGH_SPEED | 320 km/h: end of the speed range of the steering gain interpolation
+F Cls_i i_aK STEER_GAIN_MID_SPEED | 200 km/h: middle break point of the steering gain interpolation
+F Cls_i i_aL MIN_PLAYER_SPEED | 20 km/h: a player kart slower than this is kicked to twice this speed (also the lower end of the steering gain range)
+F Cls_i i_aM UNUSED_SPEED_50 | 50 km/h, not referenced
+F Cls_i i_aN STEER_ANGLE_LIMIT | 25 deg: clamp of the steering angle (RaceEntity.updateSteeringAndDrift)
+F Cls_i i_aO STRAIGHT_STEER_LIMIT_LOW_SPEED | 19 deg: steering angle cap on a straight when slower than 100 km/h
+F Cls_i i_aP STRAIGHT_STEER_LIMIT_MID_SPEED | 10 deg: ... between 100 and 200 km/h
+F Cls_i i_aQ STRAIGHT_STEER_LIMIT_HIGH_SPEED | 5 deg: ... faster than 200 km/h
+F Cls_i i_aR STRAIGHT_STEER_MIN_NUDGE | 1 deg: minimum steering nudge on a straight (keeps a tiny heading change when a key is held)
+F Cls_i i_aS CAMERA_LAG_MIN | Smallest value of cameraLag (about -94 progress units: the camera moves closer when the kart brakes)
+F Cls_i i_aT CAMERA_LAG_RELEASE_RATE | 10/55 (fixed) per frame: cameraLag returns to 0 when not accelerating
+F Cls_i i_aU CAMERA_LAG_GROW_RATE | 0.1 (fixed): approach rate of cameraLag towards its target while accelerating
+F Cls_i i_aV CAMERA_LAG_ACCEL_DIVISOR | 0.5 (fixed): deceleration is divided by this to get the camera pull-in
+F Cls_i i_aW CAMERA_LAG_PULL_SCALE | 0.25 (fixed): deceleration is multiplied by this to get the camera pull-in (max 4x, then 2x)
+F Cls_i i_aX SHAKE_DURATION_SIDE_HIT | 0.4 s: screen shake duration of a car-to-car bump (ampX 1, ampY 0, priority 2)
+F Cls_i i_aY SHAKE_DURATION_HEAVY | 0.8 s: screen shake duration of a crash (ampX 0, ampY 2, priority 1)
+F Cls_i i_aZ SHAKE_DURATION_LIGHT | 0.25 s: screen shake duration of a small bump (ampX 0, ampY 1, priority 1)
+F Cls_i i_bi FINISH_AUTO_CONTINUE_TIME | 8 s: the finish screen of a normal race continues by itself after this time
+F Cls_i i_bx stopAndGoPhaseTime1 | 6 s (mutable): length of light phase 1 of the stop-and-go event; TODO(verify) which phase is the yellow one
+F Cls_i i_by stopAndGoPhaseTime2 | 8 s: length of light phase 2 (red, standing still required) and of the following green phase
+F Cls_i i_bz STOP_AND_GO_PENALTY_COOLDOWN | 3 s: red phase is restarted with this time after the player was penalised
+F Cls_i i_bA STOP_AND_GO_PENALTY_TIME | 10 s added to the stop-and-go score each time the player moves during the red phase
+F Cls_i i_bL TUTORIAL_STEP_DONE_TIME | 500 ms (as millisecond fixed): time the "step done" message is shown before the next tutorial step
+F Cls_i i_bP LAST_EVENT10_CONTINUE_TIME | 8 s fixed constant stored in eventPhaseTimerEvent10 when event 10 succeeds; TODO(verify)
+F Cls_i i_cm START_BOOST_MAX_CHARGE | 1 s: maximum start boost charge (hold fire during GO)
+F Cls_i i_cD STEERING_SMOOTH_LIMIT | 3 s (fixed): clamp of RaceEntity.steeringSmoothed
+F Cls_i i_cQ ITEM_FLASH_LAST_TIME | 0.4 s: the last 0.4 s of a timer flash fast
+F Cls_i i_cR ITEM_FLASH_PERIOD | 0.2 s: half period of the flashing of a timer (ITEM_FLASH_LAST_TIME / 2)
+F Cls_i i_cY TRACK_OUTLINE_RADIUS_SCALE | 127 in fixed point: divisor of the stored outline radii (track select outline)
+F Cls_i i_db TRACK_OUTLINE_TILT_ANGLE | 67 deg: tilt of the rotating outline of the track selection
+F Cls_i i_dc TRACK_OUTLINE_HALF_SCALE | TRACK_OUTLINE_SCALE / 2
+
+# ---------------------------------------------------------------- tables loaded from pack 3 (per driver)
+F Cls_i aai_g driverStats | [driver][24] stats record read from pack /3: [0] top speed bonus (m/s), [1] sprite id, [2] secondary sprite id, [3] third sprite id, [5] name text id, [7] baseDeceleration (fixed), [9] baseSteeringRate (angle), [10] mass, [12..23] hitboxWidths
+F Cls_i aaai_a driverGears | [driver][0] = gear top speeds (index 0 = 0, then one entry per gear, fixed m/s), [1] = gear accel resistance per gear (0 = default 5000)
+F Cls_i ai_S PROJECTILE_SPRITE_IDS | Race sprites {33, 34, 35} of the three projectile types (straight, homing, bouncing)
+F Cls_i aai_h surfaceTypes | [surface type 0..6][9]: [0],[1] colours of the surface (even/odd particle colours), [2] particle sprite frame, [3] spawn frame of surface particles (-1 none), [4] particle height scale, [5] traction %, [6] drag %, [7] top speed %, [8] steering penalty %
+F Cls_i ai_U aiSkillTable | Rows of 7 percent values per AI racer (top speed %, decel %, accel %, ...); all 100 in the shipped data (no handicap)
+
+# ---------------------------------------------------------------- racers: creation, lookup, sorting helpers
+M Cls_i m_X_71 loadDriverStats | Reads pack /3: stats and gear tables of every driver into driverStats / driverGears
+M Cls_i m_a_152 applyDriverStats | (driverIndex, racer) copies gears, top speed bonus, deceleration, steering rate, mass and hitbox widths into the racer and resets it
+M Cls_i m_P_48 getCharacterTypeForSprite | (spriteId) kart sprite id (38, 40, 42, 44, 46, 48) -> characterType 0..5
+M Cls_i m_a_90 findRacerById | (racerId) racer of aou_a with this racerId, null when none
+M Cls_i m_b_402 getRacerById | (racerId) same lookup used by the projectile code
+M Cls_i m_d_525 findRacerByCharacterType | (characterType) first racer with this character
+M Cls_i m_c_493 findRacerByPosition | (position) racer with racePosition == position
+M Cls_i m_f_573 saveOrFreeRacers | (free) false: remember the grid order in racerGridOrder; true: drop all racers (unload)
+M Cls_i m_Y_74 allocateRacers | Creates the AI RaceEntities (player slot filled later); count = event field [16], 2 in the tutorial
+M Cls_i m_Z_77 createPlayerRacer | Creates the player RaceEntity (kind 0) for the chosen driver and copies stats, sprite ids, name and character type
+M Cls_i m_aa_340 createAiRacers | Picks a distinct random opponent for every AI slot (pickRandomOpponent), sets its sprite/name/character and initAsAiRacer
+M Cls_i m_a_245 isWithinOneSegment | (a, b) two racers are at most one segment apart
+F Cls_i ai_aZ racerGridOrder | racerIds in grid order; used to restore the order for a restart (resetRaceState)
+F Cls_i i_eo playerSpriteId | Kart sprite id of the player (race sprite index)
+F Cls_i i_ep playerSecondarySpriteId | Secondary sprite id of the player kart (shadow/overlay sprite)
+F Cls_i i_cI movingHazardObjectType | 6: low byte of a scenery object code that marks the track's moving hazard (crab, boat...)
+
+# ---------------------------------------------------------------- AI pace control (rubber banding)
+# aiPaceMode of a RaceEntity: 1 normal, 2 slow down (ahead of the player), 3 catch up (far behind), 4 fast (just behind), see race-logic.md
+M Cls_i m_aT_333 initAiDifficulty | Resets the pace phase and computes aiDifficultyPercent = 50 + 25 * (class - 1); interpolates the three AI speed floors between their EASY and HARD values
+M Cls_i m_aQ_330 updateAiPaceModes | Called every frame: derives racePhase 0..3 from the player's distance (20 units, 1/3, 2/3 of the race) and every 3.5/2.5/1.5 s hands out pace modes to AIs ahead/behind
+M Cls_i m_aR_331 assignCatchUpToRacerBehind | Walks the ranks behind the player and sets the first one that is more than 8 segments behind to pace mode 3
+M Cls_i m_aS_332 assignSlowDownToRacerAhead | Walks the ranks ahead of the player and sets the first one that is more than 8 segments ahead to pace mode 2
+M Cls_i m_aE_308 setAllAiPaceModes | (mode) sets aiPaceMode of every racer
+F Cls_i i_es aiDifficultyPercent | 50 + 25 * (class - 1): 25 / 50 / 75 for 50 / 125 / 250 cc; fixed-point fraction of the AI speed floors
+F Cls_i i_et racePhase | 0 start (first 20 segments), 1 first third, 2 second third, 3 last third (by the player's total progress)
+F Cls_i i_eu lastPlayerPosition | Player rank when the pace modes were last evaluated (-1 none)
+F Cls_i j_b paceTimerStartMs | totalElapsedMs at which the current pace evaluation started (-1: restart)
+F Cls_i j_c UNUSED_TIMESTAMP_C | Long field, never read by the race logic; TODO(verify)
+F Cls_i ai_R itemBoxLaneTargets | [lane 0..5] lateral position of the item box seen in that lane this frame (-99999 none, -9999 reserved); AI karts steer to them (takeLaneCommand)
+F Cls_i z_u hasItemBoxInView | At least one item box was drawn this frame (set by drawItemBox)
+M Cls_i m_k_629 drawItemBoxObject | (slot, objectValue) draws the animated item box of a lane (objectValue bits 16..19 = lane) unless its bit in itemBoxCollectedMask is set; records its lateral in itemBoxLaneTargets
+F Cls_i ab_p itemBoxCollectedMask | Per segment: bit per lane = the item box was collected (cleared by resetSegmentMarks)
+F Cls_i ab_q ringCollectedMask | Per segment: bit per lane = the ring was collected
+F Cls_i ai_aW segmentHazardHit | Per segment: 1 = the moving hazard was already triggered here (not drawn again)
+
+# ---------------------------------------------------------------- projectiles vs racers, dynamic road objects
+M Cls_i m_a_110 addDynamicRoadObject | (kind, segment, lateral, a, b) appends a 4-int record to dynamicRoadObjects and starts an AlphaSpriteAnimator for kinds 2..5; kind 1 = armed hazard that explodes into kind 2 when touched, 2/3 = explosions (hit by the racer), 4 = oil/slick, 5 = flame; TODO(verify) the kinds
+M Cls_i m_a_280 growIntArray | (array, count) copy of the array extended by count new entries set to -1
+M Cls_i m_a_282 removeIntRange | (array, start, count) copy without the range
+M Cls_i m_a_279 insertIntDescending | (array, value) inserts value before the first smaller element and shifts the rest (the last falls off)
+F Cls_i ai_Q dynamicRoadObjects | 4 ints per record: [0] kind << 24 | effectIndex << 16 | segment, [1] lateral, [2] and [3] extra (height / lifetime); null when empty. Racers and the renderer read them
+
+# ---------------------------------------------------------------- race events (rules per event type, see getRaceEventType)
+M Cls_i m_o_658 insertTimeAttackRecord | (rank, time) stores a new best time of the track (3 per track) shifting the lower ones
+M Cls_i m_p_663 setStopAndGoPhase | (phase, time) light phase 0 green, 1 yellow, 2 red and its duration
+M Cls_i m_f_562 isPlayerOnPodium | Player rank < 3 (medal)
+F Cls_i z_y hasNoRecordYet | Event 1/4: there is no saved best result yet (any finish counts as a record)
+F Cls_i i_br timeAttackZoneStart | Time attack: first segment of the timed zone (zoneStart, whole lap when -1)
+F Cls_i i_bs timeAttackZoneEnd | Time attack: last segment (total including laps) after which the run ends
+F Cls_i ai_Y timeAttackMedalTimes | Time attack: the 3 best times saved for the track (gold, silver, bronze)
+F Cls_i i_bo eventZoneStartEvent7 | Event 7: start segment of the timed zone
+F Cls_i i_bp eventZoneEndEvent7 | Event 7: end segment
+F Cls_i ai_X medalTimesEvent7 | Event 7: gold/silver/bronze times
+F Cls_i i_bM eventZoneStartEvent9 | Event 9: start segment of the zone
+F Cls_i i_bN eventZoneEndEvent9 | Event 9: end segment
+F Cls_i ai_ab medalTimesEvent9 | Event 9: gold/silver/bronze times
+F Cls_i i_bQ eventTimerEvent10 | Event 10: running time
+F Cls_i i_bR eventPhaseTimerEvent10 | Event 10: set to LAST_EVENT10_CONTINUE_TIME when the goal is reached
+F Cls_i i_bS eventCounterEvent10 | Event 10: counter, cleared at init; TODO(verify)
+F Cls_i ai_ac medalTimesEvent10 | Event 10: gold/silver/bronze times
+F Cls_i i_bT eventStateEvent10 | Event 10: 2 failed, 3 reached goal; set by the objects that are driven through
+F Cls_i i_bU eventZoneStartEvent11 | Event 11: start segment of the zone
+F Cls_i i_bV eventZoneEndEvent11 | Event 11: end segment, the event is won when the player is first at this segment
+F Cls_i i_bC stopAndGoPhaseTimer | Stop-and-go: time left of the light phase (fixed seconds)
+F Cls_i i_bD stopAndGoBestScore | Stop-and-go: best saved score (0 = none)
+F Cls_i i_bE stopAndGoViolationCount | Stop-and-go: how often the player moved during red
+F Cls_i z_z isStopAndGoPenaltyActive | Stop-and-go: the player was just penalised (screen flashes), also reset by initEventType
+F Cls_i j_a lastButNotLeastTickMs | Last but not least: System.currentTimeMillis() of the last scoring tick (once a second)
+F Cls_i ai_aa LAST_BUT_NOT_LEAST_POINTS_BY_POSITION | {1..6}: points per second by the player's rank (last place earns the most)
+F Cls_i i_bI tutorialRingBase | Tutorial: ring count when step 7 started
+F Cls_i i_bJ tutorialStep | Tutorial: current step 0..9 (text 69 + step); 0 steer left, 1 steer right, 2 brake, 3 key 6, 4 item box, 5/6 use items, 7 collect rings, 8/9 free
+F Cls_i z_A isTutorialRace | Set by the tutorial init: the optional (u16,u8,u8) triples of the track are read
+M Cls_i m_aF_309 drawTutorialOverlay | Draws the dark overlay with the instruction text, key hints and the pointing arrows of the current tutorial step
+
+# ---------------------------------------------------------------- cheat codes (key sequences)
+M Cls_i m_j_621 resetTimeFormatFlags | (unused param) clears useShortThousands / useColonSeparator
+F Cls_i z_I useShortThousands | formatThousands short mode flag used by the HUD counters
+F Cls_i z_J useColonSeparator | formatTime writes ':' instead of '.' before the hundredths
+
+# ---------------------------------------------------------------- finish sequence
+M Cls_i m_at_382 startFinishSequence | The race is over: silences channel 0, plays the win or lose jingle (6 / 7), clears the soft keys and creates the result picture animation (sprite 14)
+M Cls_i m_au_384 drawFinishOverlay | Draws "PRESS 5" and the result picture (medal, WIN/LOSE) of the finish sequence
+M Cls_i m_g_576 updateFinishSequence | Decides which finish picture is shown; true when the player pressed fire or the time FINISH_AUTO_CONTINUE_TIME ran out
+F Cls_i z_w isResultPictureAnimating | The result sprite animation runs
+F Cls_i z_x isResultPictureShown | The result picture is ready: "PRESS 5" is visible and a key may continue
+F Cls_i i_bj finishSequenceTimer | Time since the finish sequence started
+F Cls_i oy_a resultPictureAnimator | Animated picture (sprite 14) of the finish screen; merged class Cls_y, only the animation part is used here
+M Cls_i m_a_250 releaseResultPicture | (animator) disposes the sprite part of the animator
+
+# ---------------------------------------------------------------- screen shake and race screen helpers
+M Cls_i m_a_106 startScreenShake | (duration, ampX, ampY, priority) starts a shake unless a stronger one is running; ignored after the finish
+M Cls_i m_aX_337 resetScreenShake | Stops the shake and resets the view offset to (0, 0)
+F Cls_i z_Q isScreenOffsetApplied | setScreenOffset translates the Graphics (the flag selects between two identical branches)
+
+# ---------------------------------------------------------------- camera
+M Cls_i m_c_504 moveCameraAlongRoad | (distance, angle, copyLateral) moves the camera by distance in the direction angle through the road segments (follows fork roads), updates cameraYaw by the curves crossed
+M Cls_i m_b_415 convertToSegmentFrame | (lateral, progress, fromSegment, toSegment) re-expresses a position given in fromSegment in the coordinate frame of the earlier segment toSegment; result in convertedLateral / convertedProgress
+M Cls_i m_a_127 moveByHeading | (segment, lateral, progress, distance, angle, isCamera, clampToRoad) moves by distance along angle (dx = distance * sin, dy = distance * cos in segment space) via moveInRoadSpace; results in resultLateral/resultProgress/resultSegment
+F Cls_i i_cT resultLateral | Result of moveByHeading / moveInRoadSpace: lateral position
+F Cls_i i_cU resultProgress | Result: progress inside the segment (0..1023)
+F Cls_i i_cV resultSegment | Result: segment index
+F Cls_i i_cW convertedLateral | Result of convertToSegmentFrame: lateral
+F Cls_i i_cX convertedProgress | Result of convertToSegmentFrame: progress (can exceed 1024)
+F Cls_i i_ex driftCameraYaw | Extra camera yaw while the player drifts (angle units, DRIFT_CAMERA_YAW_MIN..MAX); RaceEntity grows it with the drift angle
+F Cls_i i_fJ cameraLagAccumulator | Time accumulated while the camera is accelerating; scales how fast cameraLag grows (private)
+F Cls_i i_dp cameraPitchOffset | Constant extra pitch of the camera (0 in all camera modes)
+F Cls_i i_dd horizonAnimFrame | Current frame of the animated horizon layer (advances every 4th frame)
+
+# ---------------------------------------------------------------- road projection (pseudo 3D), slot arrays are 36 entries: slots 0..16 first road, 18..34 second road (fork)
+M Cls_i m_a_123 walkCameraSpaceAlongRoad | (x, depth, y, heading, fromSegment, toSegment, pitchOffset, takeFirstBranch) moves a camera-space position from one segment to another along the road incl. forks; result in forkCameraX/Depth/Y, forkHeading
+M Cls_i m_j_616 getSegmentLengthAtLateral | (segment, lateral) length of the segment at that lateral offset = 1024 + lateral * tan(curve) (outer lanes are longer in a curve)
+M Cls_i m_n_647 getSlopeGradient | (segment) segmentSlope as a fraction of FIXED_ONE (pitch of the road piece)
+M Cls_i m_I_27 getBranchAStartA | (record offset) field 0 of fork table A: first segment where the fork starts
+M Cls_i m_J_30 getBranchAStartB | field 1 of fork table A
+M Cls_i m_i_601 getBranchATargetA | field 2 of fork table A: first segment of the branch road
+M Cls_i m_j_613 getBranchATargetB | field 3 of fork table A
+M Cls_i m_k_625 getBranchBStartA | field 0 of table B
+M Cls_i m_l_633 getBranchBStartB | field 1 of table B
+M Cls_i m_m_640 getBranchBTargetA | field 2 of table B
+M Cls_i m_K_33 getBranchBTargetB | field 3 of table B
+F Cls_i i_an forkSegment | Segment where the second road of a visible fork starts (camera space copy of the first road start)
+F Cls_i i_ao forkHeading | Heading of the second road at its start (angle units)
+F Cls_i i_ap forkCameraX | Camera space x of the second road start
+F Cls_i i_aq forkCameraDepth | Camera space depth of the second road start
+F Cls_i i_ar forkCameraY | Camera space y (height) of the second road start
+F Cls_i i_am forkSlot | Slot of the first road at which table B forks away (-1 none)
+F Cls_i z_t isOnFirstBranch | The camera segment is the start of the first road of the current fork (otherwise of the second)
+F Cls_i ai_aE slotDirX | Per slot: x component (-sin heading) of the road direction in camera space (fixed)
+F Cls_i ai_aF slotDirZ | Per slot: depth component (cos heading) of the road direction
+F Cls_i ai_aG slotDirY | Per slot: height component of the road direction (sin of the slope)
+F Cls_i ai_aH slotPerspectiveScale | Per slot: projection scale focal * 4096 / max(depth, 200) (fixed)
+F Cls_i ai_aJ slotViewLeft | Per slot: left edge of the drawing window in view coordinates (viewLeftX - viewOffsetX)
+F Cls_i ai_aK slotViewWidth | Per slot: width of the drawing window
+F Cls_i ai_aL slotSpriteScale | Per slot: scale used for sprites = focal * 4096 / (depth - fixed part), at least 10
+F Cls_i as_o slotEntityCount | Per slot: number of racers/projectiles in slotEntities
+F Cls_i aaou_a slotEntities | [slot][10] racers and projectiles standing in the slot sorted by progress (far first) for drawing
+F Cls_i ai_aY spriteBoundsScratch | int[4] result buffer of AnimatedSprite bounds queries (x, y, w, h)
+F Cls_i i_dv backgroundPitchAccum | Accumulated camera pitch for the background; always 0 in the shipped game
+F Cls_i i_dV horizonTopY | Top y of the horizon layer = backgroundScrollOffset + pitch part
+F Cls_i i_ea skyLayerAnimation | Animation id of the sky layer sprite (0)
+F Cls_i i_dZ skyLayerStartAnimation | Animation started for the sky layer sprite at load (0)
+F Cls_i i_eb foregroundLayerSpriteId | Sprite id of a third animated layer (-1 none)
+F Cls_i i_ec foregroundLayerAnimation | Animation of the third layer
+F Cls_i i_ej skyColor | Copy of the sky colour trackColors[5]
+F Cls_i i_dB fogColorGround | trackColors[7]: colour the road and ground fade to with distance
+F Cls_i i_dC fogColorObjects | trackColors[9]: colour that scenery, edges and flat objects fade to with distance
+F Cls_i i_dX backgroundPixelsPerDegree | Horizon sprite width * 4096 / 360: scroll of the horizon layer per degree of yaw (fixed)
+F Cls_i i_ei skyScrollFactor | Sky layer width * 4096 (fixed): scroll factor of the second layer
+F Cls_i i_eZ SLOPE_FIXED_ONE | FIXED_ONE: divisor of the slope table in getSlopeGradient
+F Cls_i i_eX maybeTrackLoadRandomValue | Increased by a random 2..5 while the track is loaded; TODO(verify) purpose
+
+# ---------------------------------------------------------------- view window (3D view rectangle) and clipping
+F Cls_i i_eE viewOffsetX | Current Graphics translate x (screen shake)
+F Cls_i i_eF viewOffsetY | Current Graphics translate y (screen shake)
+F Cls_i i_eG viewLeft | Left edge of the 3D view (0)
+F Cls_i i_eH viewTop | Top edge of the 3D view (0)
+F Cls_i i_eI viewWidth | Width of the 3D view (screen width)
+F Cls_i i_eJ viewHeight | Height of the 3D view (screen height)
+F Cls_i i_eK viewBottom | viewTop + viewHeight
+F Cls_i i_eL viewTopY | = viewTop
+F Cls_i i_eM viewLeftX | = viewLeft
+F Cls_i i_fH backdropImageWidth | Width of the last backdrop image converted by convertBackgroundToPixels
+F Cls_i i_fI backdropImageHeight | Height of that image
+F Cls_i i_fW lastLeftStripColor | Colour of the last left road strip (used for the gap between two strips)
+F Cls_i i_fX lastRightStripColor | Colour of the last right road strip
+
+# ---------------------------------------------------------------- road drawing primitives
+M Cls_i m_a_119 drawLeftRoadEdgeStrip | Draws the left kerb / wall strip of one road slot (2 triangles + fill) with the fade colours
+M Cls_i m_a_117 drawRightRoadEdgeStrip | Mirror of drawLeftRoadEdgeStrip for the right side
+M Cls_i m_a_257 drawGroundSides | (leftDone, rightDone, ...) fills the ground left and right of the road between two slots, honouring hill slope angles (ab_u) of the roadside ground
+M Cls_i m_c_491 getLeftLaneBlockEdge | (segment) -roadHalfWidth + laneWidth when the left lane is blocked (shoulder not included)
+M Cls_i m_d_523 getRightLaneBlockEdge | (segment) roadHalfWidth - laneWidth when the right lane is blocked
+M Cls_i m_c_517 drawRoadsideBackdropBands | (isFirstRoad) fills the area between the road strips and the screen edges with the perspective mapped roadside image of the segment (or a solid colour for kind 6)
+M Cls_i m_U_62 computeStripBottoms | Without drawing: finds roadTopY and the bottom y of every slot's strip (pre-pass of drawRoadScene)
+M Cls_i m_f_571 intersectClipInView | (x, y, w, h) clipRect relative to the 3D view origin
+M Cls_i m_g_583 fillRectClipped | (x, y, w, h) fillRect limited to the current clip rectangle
+M Cls_i m_h_595 drawLineSegment | (x1, y1, x2, y2) drawLine with the current colour
+M Cls_i m_b_417 fillTriangleClipped | (x1, y1, x2, y2, x3, y3) fillTriangle unless fully outside the screen or degenerate
+M Cls_i m_c_499 blendColors | (fogColor, color, fade 0..256) per-channel blend: fade 0 = color, 256 = fogColor
+M Cls_i m_d_532 drawStartLineRow | (row, slot, color) draws one row of the checkered start line of segment 0 as two triangles per square (white then red squares)
+M Cls_i m_a_116 drawSceneryPolygon | Type 2 scenery element: a triangle or textured quad of a sprite in camera space with distance fog
+M Cls_i m_j_619 drawSceneryObject | (objectCode, slot, lateralOffset, flags) draws all elements of scenery set objectCode & 0xFF at the slot: colour changes, rectangles, polygons, lines and animated sprites (also lap time boards)
+M Cls_i m_j_618 drawSceneryObjectIfVisible | (objectCode, slot, lateralOffset) drawSceneryObject unless the segment is flagged kind 6
+M Cls_i m_A_4 drawEventObject | (objectCode, slot) draws the event object (item box, ring, boost pad, scenery) described by eventExtraInts[objectCode & 0xFF] when its variant and lap match
+M Cls_i m_b_404 isEventObjectForCurrentVariant | (objectCode) the variant nibble (bits 8..11) equals the current race variant
+M Cls_i m_w_689 getEventObjectLap | (objectCode) lap in which the event object is active (current lap when bit 15 set)
+M Cls_i m_e_555 drawRing | (slot, objectValue, isBig) draws the ring or big ring of a lane unless collected (ringCollectedMask)
+M Cls_i m_d_534 drawBoostPad | (lateral, slot, isWide) perspective mapped boost pad image (frame alternates every 16 frames, wide variant 2 lanes)
+M Cls_i m_a_100 getSceneryCollisionRange | (objectCode, segment) when the scenery set is solid fills sceneryRangeMin/Max with the lateral range blocked by it; false when not solid
+F Cls_i i_de sceneryRangeMin | Result of getSceneryCollisionRange: left lateral limit of the obstacle
+F Cls_i i_df sceneryRangeMax | Result: right lateral limit of the obstacle
+M Cls_i m_ad_350 getGroundHillAngle | (value) (value & 127) * 2: hill height factor of the roadside ground
+M Cls_i m_p_662 isGroundHillFalling | (value) bit 7: the roadside ground slopes down
+
+# ---------------------------------------------------------------- scenery data (pack 13)
+F Cls_i i_dM sceneryObjectCount | Number of scenery sets of the track
+F Cls_i aaas_a sceneryElements | [set][element][4/9/12 shorts]: element type 0 colour, 1 rectangle, 2 polygon, 3 line, 6 animated sprite
+F Cls_i aas_g sceneryCollisionExtents | [set] pairs of shorts: lateral extent of a solid object (null = not solid)
+F Cls_i ai_aR sceneryElementCounts | Number of elements of each scenery set
+
+# ---------------------------------------------------------------- sky / horizon / sun / weather
+M Cls_i m_i_606 drawSkyAndHorizon | (offsetX, offsetY, height) fills the sky colour above the horizon, draws the sky sprite layer and the scrolling, animated horizon panorama (drawn up to three times to tile) and the haze gradient
+M Cls_i m_h_594 createHazeGradientImage | (raceIndex, w, h) for track 3 and 5 creates a white vertical alpha gradient (0..170) drawn on the horizon
+F Cls_i image_a hazeGradientImage | The gradient image above (null on other tracks)
+M Cls_i m_bL_461 updateSunPosition | Weather type 1: sun x from the horizon scroll, y from the track; decides whether the sun is visible (sunGlareOffset)
+M Cls_i m_o_657 getSunGlareColor | (sunOffset, x) colour used for the fog on objects near the sun (-1 left of the sun)
+M Cls_i m_f_569 getSunGlareColorFor | (sunOffset, x, color) returns -1 when x is at least 10 left of the sun, otherwise color
+F Cls_i i_fV sunScreenX | Screen x of the sun (private)
+F Cls_i i_dh sunScreenY | Screen y of the sun (maybeBackgroundYOffset + 70)
+F Cls_i i_dg sunGlareOffset | sunScreenX - screen centre: horizontal offset of the sun from the centre, decays when the sun is off-screen
+F Cls_i z_ae isSunVisible | The sun glare is drawn (not on tracks 3, and not with some roadside images)
+M Cls_i m_bw_484 drawWeatherType1 | Sun glare: four lens flare images (sprite 58) along the line sun -> screen centre
+M Cls_i m_bv_483 initWeatherType2 | Rain: allocates the drop and splash arrays and randomises them, counts by intensity level
+M Cls_i m_b_439 drawWeatherType2 | Rain: animated ground splashes (sprite 57) plus screen drops (sprite 56) whose number grows with the speed
+M Cls_i m_bx_485 enableWeather | isWeatherEnabled = true, clears the weather timer
+M Cls_i m_by_486 updateWeather | Per frame weather update (calls updateWeatherTimer)
+M Cls_i m_bz_487 updateWeatherTimer | Counts weatherTimer down to 0
+M Cls_i m_bA_450 drawWeather | Draws the weather layer for weatherType (1 sun glare, 2 rain)
+F Cls_i i_cS weatherTimer | Time counter of the weather (counts down by the frame time; RaceEntity flashes by it)
+F Cls_i i_cK rainIntensityLevel | 0..2: selects counts in RainConstants
+F Cls_i i_cL rainSplashCount | Number of ground splashes
+F Cls_i i_cM rainDropCount | Number of screen drops
+F Cls_i i_cN rainSpeedStep | Top speed / 7: speed steps used to select the splash animation row
+F Cls_i b_b activeRainDrops | Number of drops currently alive
+F Cls_i as_j rainDropX | [drop] screen x
+F Cls_i as_k rainDropY | [drop] screen y
+F Cls_i ab_i rainDropLife | [drop] frames left (17..0), < 0 = free
+F Cls_i ab_j rainDropKind | [drop] animation of sprite 56 (0/1 random when slow, 1 sides, 2 top/bottom, 3 corners)
+F Cls_i ab_k rainDropCorner | [drop] mirror flags selecting the quadrant (0..3)
+F Cls_i ai_an rainSplashLateral | [splash] random lateral offset (+-(roadHalfWidth + 300))
+F Cls_i ai_ao rainSplashDepth | [splash] random depth 0..1024
+F Cls_i as_l rainSplashSize | [splash] random size class 0..5 (rare big ones)
+F Cls_i as_m rainSplashVariant | [splash] random variant 0..2
+F Cls_i ai_ap rainSplashY | [splash] screen y of its row
+F Cls_i ai_aq rainSplashAnimation | [splash] animation id of sprite 57 currently played
+F Cls_i ai_ar rainSplashFrame | [splash] current frame of that animation
+F Cls_i ai_as rainSplashAnimationLength | [animation 0..9] number of frames of sprite 57 animations
+
+# ---------------------------------------------------------------- track hazards and effects on the road
+M Cls_i m_aN_326 initTrackHazard | (trackIndex) track specific animated road hazard / background actor: sets hazardAnimationId and the speeds, creates movingHazardAnimator (and 5 extra animators on track 3)
+M Cls_i m_d_521 releaseTrackHazard | Frees the animators of the track hazard
+F Cls_i i_cJ hazardAnimationId | Animation id of sprite 24 used for the moving hazard of the track (-1 none)
+F Cls_i i_cE movingHazardLateralA | Lateral position of the first moving hazard
+F Cls_i i_cF movingHazardLateralB | Lateral position of the second moving hazard
+F Cls_i i_cG movingHazardSpeedA | Lateral speed per frame of hazard A (+-20, halved on track 3)
+F Cls_i i_cH movingHazardSpeedB | Lateral speed per frame of hazard B (reverses at the lane borders)
+F Cls_i ob_a movingHazardAnimator | SpriteAnimator of the moving hazard
+F Cls_i aor_a hazardEffectAnimators | Track 3 only: 5 AlphaSpriteAnimators (sprite 24 animations 8..12)
+M Cls_i m_bt_481 loadBoostPadImages | Reads the images 1, 2, 0 of pack 10 (boost pad frames and wide pad)
+M Cls_i m_bu_482 convertBoostPadImages | Converts the three images to int[] pixel arrays (magenta = transparent)
+F Cls_i aimage_a boostPadImages | Boost pad Images before conversion
+F Cls_i aai_i boostPadPixels | [3] pixel arrays: [0],[1] two animation frames, [2] wide pad
+
+M Cls_i m_bG_456 resetSurfaceParticles | Clears the 4 particle slots
+M Cls_i m_a_99 spawnSurfaceParticle | (frame, heightScale) puts a particle (sprite 51 frame) at a random x for 20..40 frames
+M Cls_i m_e_544 drawSurfaceParticles | Draws the alive particles of the surface (grass/sand kicked up by the kart) and ages them while racing
+F Cls_i aas_f surfaceParticles | [4] {lifetime frames left, x, y, frame}
+
+# ---------------------------------------------------------------- perspective ribbons (translucent textured strips between road anchors; allocated but not populated by the shipped data)
+M Cls_i m_f_568 hasRibbonAnchor | (segment, anchor 0..3) anchor bit of ribbonFlags
+M Cls_i m_m_643 getRibbonLink | (segment, anchor) index of the anchor of the next segment this one connects to (-1 none)
+M Cls_i m_bC_452 projectRibbonAnchors | Projects the anchors of the 17 visible segments to the screen (width 16 units)
+M Cls_i m_bD_453 drawRibbons | Draws the translucent overlay texture between linked anchors of consecutive segments and blits the result above the horizon
+M Cls_i m_a_133 setRibbonTarget | (width, height, texW, texH, buffer, texture) selects the offscreen buffer and the texture
+M Cls_i m_c_503 drawPerspectiveQuad | (...) fills the buffer rows between two edges with texture rows ("drawXPerspective")
+F Cls_i ab_z ribbonFlags | Per segment 3 bytes: anchor present bits
+F Cls_i as_t ribbonAnchors | Per segment 8 shorts: 4 x {lateral offset, progress}
+F Cls_i ab_A ribbonLinks | Per segment 4 bytes: link of each anchor to an anchor of the next segment
+F Cls_i ai_bi ribbonScreenPoints | [17 slots][4 anchors][x, y] projected anchors
+F Cls_i ai_bj ribbonScreenHalfWidth | [17 slots][4] projected half width (0 = hidden)
+F Cls_i i_fP ribbonBufferWidth | 176
+F Cls_i i_fQ ribbonBufferHeight | Height of the ribbon buffer
+F Cls_i i_fR ribbonTextureWidth | Width of the texture
+F Cls_i i_fS ribbonTextureHeight | Height of the texture
+F Cls_i ai_bk ribbonBuffer | Offscreen int[] pixel buffer of the ribbons
+F Cls_i ai_bl ribbonTexture | Texture pixels (overlayPixels)
+F Cls_i z_ad isRibbonBufferDirty | The buffer has pixels to blit this frame
+F Cls_i ai_bm overlayPixels | Overlay image of trackColors[13] with the alpha clamped to 0x70
+F Cls_i i_fT overlayImageHeight | Height of the overlay image
+F Cls_i i_fU overlayImageWidth | Width of the overlay image
+F Cls_i ai_bb scanlineBuffer | Shared int[] buffer (Cls_m.ai_g) used by the textured strip renderer
+
+# ---------------------------------------------------------------- track outline (track select screen)
+M Cls_i m_aO_328 loadTrackOutline | (trackIndex) reads the 36 outline points {angle, radius, height} of the track from the first 144 bytes of the pack 13 entry
+M Cls_i m_bF_455 unloadTrackOutlines | Frees the outlines
+
+# ---------------------------------------------------------------- race sprites (loading/unloading of the race resources)
+M Cls_i m_ab_343 setupPlayerKartSprite | Prepares the player's kart sprite: palettes, animation banks, shared effect sprites
+M Cls_i m_ac_346 setupAiKartSprites | Prepares the sprites of the AI karts and unloads those of unselected drivers
+M Cls_i m_ad_349 setupProjectileSprites | Prepares sprites 33, 34, 35
+M Cls_i m_ae_352 releaseRaceSpritePalettes | Frees palettes and animations of the race sprites
+M Cls_i m_af_354 requireRaceSprites | Marks every sprite the race needs for the loading stage
+M Cls_i m_ag_356 unloadRaceSprites | Unloads all race only sprites
+M Cls_i m_ak_365 prepareRaceSpriteStep | (step 19..26) prepares one group of sprites (HUD, ring, item icons ...) in loading steps
+M Cls_i m_bH_457 loadRaceSpriteStep | Loads the next sprite of the race list az_c (one per frame)
+M Cls_i m_bI_458 prepareRaceSprites | Prepares all marked race sprites
+M Cls_i m_ah_358 freeSlotArrays | Releases the slot projection arrays
+M Cls_i m_ai_360 allocateSlotArrays | Allocates the 36 slot arrays (2 roads x 17 slots + guards)
+
+# ---------------------------------------------------------------- misc helpers
+M Cls_i m_d_531 clamp | (value, min, max)
+M Cls_i m_e_552 convertFixedPointBits | (value, fromBits, toBits) shifts value from one fixed point scale to another
+M Cls_i m_l_636 convertToFixedPoint | (value, fromBits) value with fromBits fractional bits -> engine fixed point (12 bits)
+M Cls_i m_a_238 drawSpriteFrameAndMeasure | (sprite, frameBase, frameOffset, y, x) draws a frame and returns the width of its bounds
+M Cls_i m_aW_336 unloadIntroCameraPaths | Frees introCameraPaths
+
+# ---------------------------------------------------------------- remaining race fields
+M Cls_i m_L_36 getDriverSpriteId | (driverIndex) kart sprite id of the driver (driverStats[..][1])
+M Cls_i m_M_39 getDriverSecondarySpriteId | (driverIndex) secondary sprite id (driverStats[..][2])
+F Cls_i i_at speedLineInnerOffset | (road width of 3 slots) / 10: how far the inner end of the speed lines is pulled in; 0 until the first frame
+F Cls_i i_ch ringLimit | Ring mode (event 2 collect): required/maximum ring count of the event (event field [1], gold threshold)
+F Cls_i i_co startCountdownRemainingMs | Time still to count after the current start phase: 4000 (phase 2) .. 0 (phase 6); used for the traffic light animation
+F Cls_i ai_ak CAMERA_YAW_EASE_TIME | Per camera mode: 0.4 s time constant of the yaw follow (updateCameraYaw)
+F Cls_i ai_al CAMERA_YAW_MAX_STEP | Per camera mode: 25 deg: largest yaw change per update
+F Cls_i aai_j roadsidePixels | [roadside image index][w*h] ARGB pixels of the background images (pack 10) used by the ground bands
+F Cls_i aimage_c roadsideImages | The same background images before conversion to pixels
+F Cls_i aaimage_a unusedImageGroups | [group][image]; only freed at unload, never filled
+F Cls_i ai_aw trackLongTableA | Pack 13 table of u32 values (0 entries in the shipped tracks); never read
+F Cls_i ai_ax trackLongPairTable | Pack 13 table of (u32, u32) pairs (0 entries in the shipped tracks); never read
+F Cls_i i_dP trackWord80 | Pack 13 u16 read after the palette indices (80 on track 0, else 0); never read
+F Cls_i i_dQ trackSmallTableCount | Pack 13: entries of the (u8, u16) table (0 in all tracks)
+F Cls_i ab_o trackSmallTableBytes | Pack 13: (u8) part of the table above
+F Cls_i as_p trackSmallTableShorts | Pack 13: (u16) part of the table above
+F Cls_i i_ek trackSkippedBlockCount | Pack 13: count of 4-byte records that are skipped (always 0)
+F Cls_i aai_y trackSkippedBlocks | Pack 13: the skipped records
+F Cls_i i_eP lapTimeBlinkTimer | Time until the lap time on the HUD toggles its visibility (TIMER_BLINK_PERIOD)
+F Cls_i z_U maybeDrawMenuBackgroundOverRace | drawRaceFrame draws the menu background pattern (drawMenuBackground(1)) when set; TODO(verify) when it is set
+F Cls_i z_V isMenuRepaintRequested | One-shot: the next drawMenuList repaints fully (public static)
+F Cls_i ai_bf maybeLayoutOffsetTable | 24 ints filled at load time (offsets {0, 21, 32, ...}); TODO(verify) purpose

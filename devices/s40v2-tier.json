@@ -1,0 +1,8 @@
+{
+  "description": "Older S40v2 code generation (5 classes) merged into src/s40v2. Names aligned with the base.",
+  "base": "S40V2",
+  "devices": [
+    "S40V2",
+    "S40V2AN6101"
+  ]
+}

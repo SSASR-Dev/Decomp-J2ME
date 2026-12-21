@@ -1,0 +1,20 @@
+[
+ {
+  "file": "RacingGame.java",
+  "old": "Math.max(var41 = var28 * 5, 1)",
+  "new": "Math.max(var28 * 5, 1)",
+  "why": "dead store to an undeclared local"
+ },
+ {
+  "file": "GameEngine.java",
+  "old": "private static int canvasWidth = ",
+  "new": "static int canvasWidth = ",
+  "why": "device layouts of other group members refer to it"
+ },
+ {
+  "file": "GameEngine.java",
+  "old": "private static int canvasHeight = ",
+  "new": "static int canvasHeight = ",
+  "why": "device layouts of other group members refer to it"
+ }
+]

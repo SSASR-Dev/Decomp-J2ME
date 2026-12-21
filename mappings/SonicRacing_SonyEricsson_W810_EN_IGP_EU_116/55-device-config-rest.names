@@ -1,0 +1,127 @@
+# DeviceConfig (Cls_e): remaining build flags (codecs, sprite layout switches, effects, resource switches). See docs/architecture/device-config-rest.md
+# ---- input / math / resources (GameEngine) ----
+F Cls_e z_w trackKeyHoldFrames                      | W810 true: per-key byte counters (24 keys): >0 frames held, 1 = just pressed, <0 just released; false: bit masks (pressed/released/held masks)
+F Cls_e z_B useAtanLookupTable                      | W810 true: atan2 through a 4097-entry table filled lazily (otherwise a binary search per call)
+F Cls_e z_S cacheResourcesInMemory                  | W810 false: openResource reads the pack index "/999" (name -> id, size) and keeps every opened resource in a byte[] cache
+F Cls_e z_U readResourcesFromRecordStore            | W810 false: resources not starting with "/" are read from RMS pack data (openRmsAsStream) instead of the jar
+F Cls_e z_ao normalizeMagentaOnGetRgb               | W810 false: GameEngine.getRgb: pixels whose RGB is 0xFF00FF are rewritten to exactly 0xFF00FF (colour key workaround)
+F Cls_e z_ap normalizeColorKeyOnCreateImage         | W810 false: createImage(byte[]): re-render through a magenta background and RGB array so transparent pixels become exact 0xFF00FF
+F Cls_e z_bR hasDrawSuppressDebugKey                | W810 false: debug: pressing internal key 6 toggles AnimatedSprite.isDrawSuppressed (module drawing on/off)
+# ---- sound (SoundManager / pause) ----
+F Cls_e z_O stopSoundsOnPause                       | W810 true: stop all sound channels when the game is paused (also in the pause menu state)
+F Cls_e z_Q createPlayersFromUrl                    | W810 false: sounds can be created from a URL (soundUrls[]) with Manager.createPlayer(url) before falling back to the byte data
+F Cls_e z_W advanceOneAnimationFramePerUpdate       | W810 false: animation timer (SoundManager.update): advance at most one frame per update instead of a while loop
+F Cls_e z_cc drawFinishedAnimation                  | W810 false: animation player keeps drawing after the animation finished (last frame)
+F Cls_e z_cd zeroDurationFrameHolds                 | W810 true: a frame with duration 0 is held (no advance, loop would never end)
+# ---- screen capture / pixel effects (GameEngine image effects 0..11) ----
+F Cls_e z_cf hasImageEffects                        | W810 true: master switch of the screen-capture effects (effects 0..6 and 9 need an off-screen effect frame)
+F Cls_e z_cg hasScreenEffect0                       | W810 false: image effect 0 enabled (parameter [0][4] reset to 250)
+F Cls_e z_ch hasScreenEffect1                       | W810 false: image effect 1 enabled (parameter [1][3] reset to 250, [1][4] = skip the redraw this frame)
+F Cls_e z_ci hasScreenEffect2                       | W810 false: image effect 2 enabled (only part of the capture-effect master check)
+F Cls_e z_cj hasScreenEffect3                       | W810 false: image effect 3 enabled (only part of the capture-effect master check)
+F Cls_e z_ck hasScreenEffect4                       | W810 false: image effect 4 enabled (only part of the capture-effect master check)
+F Cls_e z_cl hasScreenEffect9                       | W810 false: image effect 9 enabled (15 parameters reset to e.g. 172, 104, 2 ...)
+F Cls_e z_cm hasBlendEffect5                        | W810 false: effect 5 (mask 32): blendWithBackground
+F Cls_e z_cn hasBlendEffect6                        | W810 false: effect 6 (mask 64): blendWithBackground
+F Cls_e z_co hasGrayscaleEffect                     | W810 false: effect 7: applyGrayscale on drawn RGB arrays; shape colours go through grayscaleFromRed
+F Cls_e z_cp hasHighlightBandEffect                 | W810 false: effect 8: horizontal highlight band over the RGB data (applyHighlightBand)
+F Cls_e z_cq hasConstantAlphaEffect                 | W810 false: effect 10: constant alpha for sprites and animation players (applyConstantAlpha)
+F Cls_e z_cr hasScaleAlphaEffect                    | W810 false: effect 11: scale + alpha of drawn sprites (applyScaleAndAlpha); also scales BitmapFont/AnimatedSprite text through fontScale
+F Cls_e z_ca hasSoftwareFrameBuffer                 | W810 false: drawing goes to an own int[] frame buffer (AnimatedSprite.softwareFrameBuffer) with software clip, lines, rects, images and RGB blits
+# ---- sprite file layout (AnimatedSprite loader) ----
+F Cls_e z_bc useColumnarTables                      | W810 false: module/FM/frame/AF/animation tables stored column by column (read*Columnar)
+F Cls_e z_au hasPaletteSprites                      | W810 true: sprite feature bit 24: palettes + module pixel streams (readPalettesAndPixelData)
+F Cls_e z_at hasRgbImageSprites                     | W810 false: sprite feature bit 3: pre-decoded RGB image data (readRgbImages)
+F Cls_e z_bF hasShapeModules                        | W810 true: module types other than bitmap (rect, fill rect, arcs, triangles): moduleType[] and shape colours
+F Cls_e z_bG useIndexedShapeColors                  | W810 false: shape module colour is a palette index byte (setColor(index)) instead of an RGB int
+F Cls_e z_bH useFullSizeOutlineRect                 | W810 false: false: outline rect modules are drawn with width-1 / height-1
+F Cls_e z_bd useByteModuleSourceXY                  | W810 false: module source x/y stored as bytes (when the sprite feature bit 1 is set)
+F Cls_e z_bg hasModuleIdHighBitsInFlags             | W810 false: frame module flag bits 6-7 are bits 8-9 of the module id
+F Cls_e z_bh useShortModuleIdsPerSprite             | W810 false: frame module ids are shorts when the sprite feature bit 20 is set
+F Cls_e z_bi useShortModuleIds                      | W810 false: frame module ids are always shorts (overrides the per-sprite switch)
+F Cls_e z_bj useShortFrameModuleCountPerSprite      | W810 false: frame module counts are shorts when the sprite feature bit 11 is set
+F Cls_e z_bk useShortFrameModuleCount               | W810 false: frame module counts are always shorts
+F Cls_e z_bl useShortFrameModuleOffsets             | W810 true: frame module x/y offsets are shorts instead of bytes
+F Cls_e z_bm hasPerFrameModulePalette               | W810 false: frame modules carry a palette index (sprite feature bit 14)
+F Cls_e z_bn hasNestedFrames                        | W810 false: frame module flag 16 means the module id is another frame (drawn recursively)
+F Cls_e z_bo computeFrameFirstModuleIndices         | W810 false: frame first-module index is the running sum of the counts (not stored)
+F Cls_e z_bp useShortAnimationFrameOffsets          | W810 true: animation frame x/y offsets are shorts instead of bytes
+F Cls_e z_bq computeAnimationFirstFrameIndices      | W810 false: animation first-frame index is the running sum of the frame counts (not stored)
+F Cls_e z_br hasFrameIdHighBitsInFlags              | W810 false: animation frame flag bits 6-7 are bits 8-9 of the frame id
+F Cls_e z_bs useShortAnimationFrameIdsPerSprite     | W810 false: animation frame ids are shorts when the sprite feature bit 21 is set
+F Cls_e z_bt useShortAnimationFrameIds              | W810 false: animation frame ids are always shorts
+F Cls_e z_bu useShortAnimationFrameCountPerSprite   | W810 false: animation frame counts are shorts when the sprite feature bit 19 is set
+F Cls_e z_bv useShortAnimationFrameCount            | W810 false: animation frame counts are always shorts
+F Cls_e z_bI hasFrameRects                          | W810 true: sprite feature bit 15: per frame collision/rect table (frameFirstRect)
+F Cls_e z_bJ alwaysPrecomputeFrameBounds            | W810 true: frame bounds table is built at load time even without the sprite feature bit 12
+F Cls_e z_bK hasFrameExtraBytes                     | W810 false: sprite feature bit 13: extra bytes per frame (frameExtraBytes)
+F Cls_e z_aE useShortModuleDataOffsets              | W810 false: offsets of the module pixel streams are shorts (moduleDataOffsetShort) instead of ints
+F Cls_e z_ce storeModuleDataPerModule               | W810 false: each module's pixel data (or PNG bytes) is its own byte[] (moduleDataPerModule) instead of one blob + offsets
+F Cls_e z_aD keepBaseImagePerPalette                | W810 false: the PNG atlas Image passed to load is kept as baseImages[0] and used for module drawing per palette
+# ---- palette formats (the flag enables the format id) ----
+F Cls_e z_aH supportsPaletteArgb8888                | W810 true: palette format 0x8888 (id -30584): 4 bytes per colour, ARGB
+F Cls_e z_aI supportsPaletteRgb888                  | W810 false: palette format 0x8808 (id -30712): 3 bytes per colour, 0xFF00FF = transparent
+F Cls_e z_aJ supportsPaletteArgb4444                | W810 false: palette format 0x4444 (id 17476): u16 ARGB4444
+F Cls_e z_aK supportsPaletteArgb1555                | W810 true: palette format 0x5515 (id 21781): u16, bit 15 = opaque, 5 bit R/G/B
+F Cls_e z_aL supportsPaletteRgb565                  | W810 false: palette format 0x6505 (id 25861): u16 RGB565, 0xF81F = transparent
+F Cls_e z_aM supportsPaletteRgb332                  | W810 false: palette format 0x3203 (id 12803): 1 byte RGB332, 0xC0 = transparent
+# ---- module pixel codecs (pixelEncoding id) ----
+F Cls_e z_aN supportsPixelCodec1Bpp                 | W810 true: pixelEncoding 512: 1 bit per pixel
+F Cls_e z_aO supportsPixelCodec2Bpp                 | W810 true: pixelEncoding 1024: 2 bits per pixel
+F Cls_e z_aP supportsPixelCodec4Bpp                 | W810 true: pixelEncoding 5632: 4 bits per pixel
+F Cls_e z_aQ supportsPixelCodecIndexRun             | W810 true: pixelEncoding 25840: index + run length in one byte (runIndexMask/runLengthShift)
+F Cls_e z_aR supportsPixelCodecRleSingleOrRun       | W810 true: pixelEncoding 10225: byte > 127 = run (count, index), else single pixel
+F Cls_e z_aS supportsPixelCodecRleLiteralRuns       | W810 true: pixelEncoding 22258: literal runs and repeat runs
+F Cls_e z_aT supportsPixelCodec8Bpp                 | W810 false: pixelEncoding 22018: one index byte per pixel
+F Cls_e z_aU supportsPixelCodec5BitIndex3BitAlpha   | W810 false: pixelEncoding 933: byte = 3 bit alpha + 5 bit palette index
+F Cls_e z_aV supportsPixelCodec3BitIndex5BitAlpha   | W810 false: pixelEncoding 1443: byte = 5 bit alpha + 3 bit palette index
+F Cls_e z_aW maybeSupportsPixelCodec6BitPacked      | W810 false: pixelEncoding -24476: indices packed 6 bits each (unconfirmed, sets translucent colours)
+F Cls_e z_aX maybeSupportsPixelCodec7BitPacked      | W810 false: pixelEncoding -24280: indices packed 7 bits each (unconfirmed, sets translucent colours)
+F Cls_e z_aY supportsPixelCodecIndexAndAlphaBytes   | W810 false: pixelEncoding -23198: two bytes per pixel, alpha byte then palette index
+F Cls_e z_aZ supportsPixelCodecIndexRunWithAlphaPlane| W810 false: pixelEncoding -22976: index+run stream (as 25840) followed by an RLE alpha plane (254 = run escape)
+F Cls_e z_ba supportsPixelCodecRleSingleOrRunWithAlphaPlane| W810 false: pixelEncoding -24281: 10225-style RLE stream followed by an RLE alpha plane (254 = run escape)
+F Cls_e z_ai padModuleSizeToEven                    | W810 false: module decode: odd widths/heights are rounded up to even and the transparent colour index is searched in palette 0
+# ---- PNG building / recolour / image variants ----
+F Cls_e z_Y buildPngFromModuleStreams               | W810 false: build PNG images in memory from the module pixel streams (buildPngImage, CRC table)
+F Cls_e z_Z usePrecomputedPngChecksums              | W810 false: built PNGs reuse stored CRC/Adler checksums per module (sprite feature bit 25)
+F Cls_e i_D pngBuildBufferSize                      | W810 256: 256 bytes: scratch buffer for building PNG chunks (only allocated with buildPngFromModuleStreams)
+F Cls_e i_z maxPaletteCount                         | W810 16: 16: maximum number of palettes per sprite (palettes[], baseImages[])
+F Cls_e z_ac disableModuleImageVariants             | W810 false: true would disable the pre-flipped module image variants
+F Cls_e z_ad usePrerenderedRotationVariants         | W810 false: module image variants include the rotate-90 transform (bit 4 of the flags)
+F Cls_e z_ae usePrerenderedFlipVariants             | W810 true: module images are pre-rendered per flip combination (moduleImageVariants[palette][module][flags]); frame offsets are mirrored by hand
+F Cls_e i_A moduleVariantCount                      | W810 3: 3: variants stored per module for the flip combinations
+F Cls_e z_by recordModuleVariantUsage               | W810 false: in draw mode 3 the used transform variants are recorded into moduleUsageMask
+F Cls_e z_bz useModuleUsageMasks                    | W810 false: only build the module variants that were recorded in moduleUsageMask
+F Cls_e z_bY supportsRecolorOnLoad                  | W810 false: palette recolour state (recolorLoadState) applied while the module images are built
+F Cls_e z_bU rebuildModulesLazilyOnPaletteChange    | W810 false: a module image is rebuilt on first draw after the palette generation changed
+F Cls_e i_G enabledPaletteEffectMask                | W810 16: 16: bit n enables palette effect n in applyPaletteEffect (1 red tint, 2 blue tint, 3 green tint, 4 grayscale, 5 darker); W810 = grayscale only
+# ---- sprite drawing ----
+F Cls_e z_ah allocateTransformBuffersPerCall        | W810 false: scaling and transforms allocate a fresh int[] instead of reusing the shared decode buffer
+F Cls_e z_aj clipAtlasModulesManually               | W810 false: atlas module draws are clipped against the Graphics clip by hand
+F Cls_e z_ar skipModuleSetClip                      | W810 false: do not set/restore the Graphics clip around module draws
+F Cls_e z_as usePreFlippedAtlasImages               | W810 false: atlas module images exist per midp transform (0..2): the source rect is mirrored by hand
+F Cls_e z_aA disableModuleClipCulling               | W810 false: true would disable skipping modules entirely outside the clip rectangle
+F Cls_e z_aG cacheLastDecodedModule                 | W810 false: the last decoded module (palette, module) is kept in the shared buffer and reused when drawn again
+F Cls_e z_bw supportsDrawCommandRecording           | W810 false: shouldDrawImage supports draw mode 0 (always draw) and mode 2 (record x/y/size of images into recorded* arrays)
+F Cls_e z_bx trackBoundsInBoundsMode                | W810 true: draw mode 1 accumulates the bounding box of the drawn modules
+F Cls_e z_bM drawRgbModulesViaCreateRgbImage        | W810 false: RGB module draws use createRGBImage + drawImage instead of drawRGB
+F Cls_e z_cb maybeSupportsLayerMaskModules          | W810 false: sprite render flag 2: type 5 modules select which following frame modules are drawn (mask i_S)
+F Cls_e z_bP trackImageMemoryStats                  | W810 false: counts created module images and their pixels (i_M, i_N)
+F Cls_e z_bO printDebugMessages                     | W810 false: System.out warnings (sprite without modules, missing char map, palette errors ...)
+F Cls_e z_bN debugPaletteFormat                     | W810 false: read in empty debug branches while reading RGB image palettes
+# ---- text / fonts ----
+F Cls_e z_bS useFrameBasedFont                      | W810 true: font glyphs are frames of the sprite (getGlyph via the char map); false: module based glyphs
+F Cls_e z_bT supportsTextStyleMarkup                | W810 false: wrapped text lines carry a 3rd value: palette and bold/underline state (\_ underline, \^ bold, \0-9 palette)
+F Cls_e z_bC ignoreBoldUnderlineToggles             | W810 false: \^ and \_ markup does not toggle bold/underline
+F Cls_e z_bD ignoreBackslashEscapes                 | W810 false: a '\' escape in text is skipped without interpreting the next char
+F Cls_e z_bA useFrameBoundsForCharWidth             | W810 false: glyph width = width of the glyph frame bounds
+F Cls_e z_bV useBitmapFontDelegate                  | W810 false: AnimatedSprite fonts may delegate drawing/measuring to a BitmapFont (useBitmapFontDelegate)
+F Cls_e z_bX useFastWrapWithBitmapFont              | W810 false: wrapText has an own loop when the BitmapFont delegate is used
+F Cls_e z_bW useGlyphCache                          | W810 false: BitmapFont draws glyphs through a glyph image cache (glyphCacheSize)
+F Cls_e i_H wrapLinesBufferSize                     | W810 100: 100: size of the short[] returned by wrapText (line break/width/state triples)
+F Cls_e z_al sleepAfterTextDraw                     | W810 false: drawWrappedText sleeps sleepAfterTextDrawMs at the end (device repaint workaround)
+F Cls_e i_E sleepAfterTextDrawMs                    | W810 1: 1: sleep in ms used with sleepAfterTextDraw
+# ---- unused ----
+F Cls_e z_R unusedFlagR                             | W810 false: never read
+F Cls_e i_x unusedIntX                              | W810 4: 4, never read
+F Cls_e z_bQ unusedFlagBQ                           | W810 false: never read

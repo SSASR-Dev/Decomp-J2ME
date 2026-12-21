@@ -1,0 +1,12 @@
+# Class names for the W810 reference build (SonicRacing_SonyEricsson_W810_EN_IGP_EU_116).
+# Format: see tools/ssasr_tools/naming.py. Only evidence-backed names are listed here;
+# anything uncertain starts with `maybe` and has a TODO(verify) in the comment.
+
+C Cls_e   DeviceConfig       | Gameloft per-device build configuration: screen size, key codes, feature flags (~200 static fields, no logic)
+C Cls_m   AnimatedSprite     | Gameloft "ASprite": sprite sheet with modules, frames, animations and palettes (log strings: "ASprite.Load()", "SetCurrentPalette")
+C Cls_q   BitmapFont         | Bitmap font renderer ("Not load data bitmap font yet")
+C Cls_v   InGamePromotion    | Gameloft IGP client: in-game promotion/ads store (strings: "ingameads.gameloft.com", "enterIGP", "IGP Class version")
+C Cls_y   SoundManager        | Multi-channel sound manager (static part) merged by ProGuard with a sprite animation instance (instance part); implements Runnable for the sound thread
+C Cls_ae  SimpleAudioPlayer   | Single javax.microedition.media Player for MIDI (ids < 8) and WAV (ids >= 8) with a small command queue
+C Cls_p   GameEngine         | Abstract Canvas + Runnable base of the game: loop, input, RMS save data, resource loading
+C Cls_i   RacingGame         | The game itself; extends GameEngine (race logic, menus, rendering, HUD, save data stores Sonic_Racing*)

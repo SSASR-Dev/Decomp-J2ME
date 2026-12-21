@@ -1,0 +1,5 @@
+{
+  "description": "Mid/lite builds merged into one //#if source (src/lite). Names are aligned with K1 (`propagate K1 <build>`, see tools/dev/lite_align.py).",
+  "base": "K1",
+  "devices": ["K1", "K750", "S60V2", "V3", "U8360", "U880", "L6", "SGHE250", "SGHJ700", "U8330", "S40V3", "S40V2AN5200", "S40V3AN5000D", "D900", "V3X", "U600"]
+}
